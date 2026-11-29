@@ -1,0 +1,35 @@
+﻿region,particion,n,graves,pct_grave
+Antofagasta,entrenamiento,10685,1001,9.37
+Antofagasta,prueba,2680,258,9.63
+Arica y Parinacota,entrenamiento,4903,577,11.77
+Arica y Parinacota,prueba,1226,144,11.75
+Atacama,entrenamiento,5170,551,10.66
+Atacama,prueba,1286,128,9.95
+Aysén del General Carlos Ibáñez del Campo,entrenamiento,1561,210,13.45
+Aysén del General Carlos Ibáñez del Campo,prueba,416,53,12.74
+Biobío,entrenamiento,30680,3308,10.78
+Biobío,prueba,7582,833,10.99
+Coquimbo,entrenamiento,12504,1292,10.33
+Coquimbo,prueba,3161,339,10.72
+La Araucanía,entrenamiento,21041,2418,11.49
+La Araucanía,prueba,5262,636,12.09
+Libertador General Bernardo O'Higgins,entrenamiento,20071,2239,11.16
+Libertador General Bernardo O'Higgins,prueba,5149,607,11.79
+Los Lagos,entrenamiento,18427,1774,9.63
+Los Lagos,prueba,4574,417,9.12
+Los Ríos,entrenamiento,7844,817,10.42
+Los Ríos,prueba,1966,217,11.04
+Magallanes y de la Antártica Chilena,entrenamiento,3976,362,9.1
+Magallanes y de la Antártica Chilena,prueba,985,97,9.85
+Maule,entrenamiento,26268,2447,9.32
+Maule,prueba,6527,626,9.59
+Metropolitana de Santiago,entrenamiento,83429,7889,9.46
+Metropolitana de Santiago,prueba,20716,1866,9.01
+Tarapacá,entrenamiento,6705,457,6.82
+Tarapacá,prueba,1675,114,6.81
+Valparaíso,entrenamiento,31388,2967,9.45
+Valparaíso,prueba,7963,752,9.44
+Ñuble,entrenamiento,9369,1139,12.16
+Ñuble,prueba,2338,274,11.72
+Total país,entrenamiento,294021,29448,10.02
+Total país,prueba,73506,7361,10.01

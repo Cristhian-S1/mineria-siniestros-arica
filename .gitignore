@@ -21,3 +21,6 @@ entregable/datos/crudos/*.csv
 entregable_final/datos/crudos/*.csv
 entregable_final/datos/procesados/*.csv
 entregable/datos/procesados/*.csv
+
+# Experimentación: vistas nacionales con coordenadas por siniestro (se regeneran con e01)
+experimentacion/datos/

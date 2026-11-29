@@ -1,0 +1,81 @@
+﻿anio,region,n,nulos_Latitud/longitud,fuera_chile_Latitud/longitud,atipicos_region_Latitud/longitud,nulos_lat/lon,fuera_chile_lat/lon,atipicos_region_lat/lon,pares_discrepan
+2020,Antofagasta,2167,0,0,1,0,0,1,0
+2020,Arica y Parinacota,896,0,0,0,0,0,0,0
+2020,Atacama,1127,0,0,0,0,0,0,0
+2020,Aysén del General Carlos Ibáñez del Campo,370,0,0,0,0,0,0,0
+2020,Biobío,5980,0,0,0,0,0,0,0
+2020,Coquimbo,2540,0,0,0,0,0,0,0
+2020,La Araucanía,4149,0,0,0,0,0,0,0
+2020,Libertador General Bernardo O'Higgins,4616,0,0,0,0,0,0,0
+2020,Los Lagos,3143,0,0,0,0,0,0,0
+2020,Los Ríos,1461,0,0,0,0,0,0,0
+2020,Magallanes y de la Antártica Chilena,639,0,0,6,0,0,6,0
+2020,Maule,5612,0,0,0,0,0,0,0
+2020,Metropolitana de Santiago,16367,0,0,0,0,0,0,10
+2020,Tarapacá,1309,0,0,0,0,0,0,0
+2020,Valparaíso,6633,0,0,56,0,0,56,0
+2020,Ñuble,1814,0,0,0,0,0,0,0
+2021,Antofagasta,2780,0,0,0,0,0,0,0
+2021,Arica y Parinacota,1247,0,0,0,0,0,0,0
+2021,Atacama,1173,0,0,0,0,0,0,0
+2021,Aysén del General Carlos Ibáñez del Campo,492,0,0,0,0,0,0,0
+2021,Biobío,7686,0,0,0,0,0,0,0
+2021,Coquimbo,3446,0,0,0,0,0,0,0
+2021,La Araucanía,5415,0,0,0,0,0,0,0
+2021,Libertador General Bernardo O'Higgins,6151,0,0,0,0,0,0,0
+2021,Los Lagos,4657,0,0,0,0,0,0,0
+2021,Los Ríos,2117,0,0,0,0,0,0,0
+2021,Magallanes y de la Antártica Chilena,1099,0,0,10,0,0,10,0
+2021,Maule,6708,0,0,0,0,0,0,0
+2021,Metropolitana de Santiago,22733,0,0,1,0,0,1,19
+2021,Tarapacá,2092,0,0,0,0,0,0,0
+2021,Valparaíso,8388,0,0,64,0,0,64,0
+2021,Ñuble,2221,0,0,0,0,0,0,0
+2022,Antofagasta,2952,0,0,0,0,0,0,0
+2022,Arica y Parinacota,1347,0,0,0,0,0,0,0
+2022,Atacama,1403,0,0,0,0,0,0,0
+2022,Aysén del General Carlos Ibáñez del Campo,404,0,0,1,0,0,1,0
+2022,Biobío,8854,0,0,0,0,0,0,0
+2022,Coquimbo,3540,0,0,1,0,0,1,0
+2022,La Araucanía,5981,0,0,1,0,0,1,0
+2022,Libertador General Bernardo O'Higgins,5762,0,0,1,0,0,1,0
+2022,Los Lagos,5129,0,0,3,0,0,3,0
+2022,Los Ríos,2228,0,0,0,0,0,0,0
+2022,Magallanes y de la Antártica Chilena,1168,0,0,1,0,0,1,0
+2022,Maule,7568,0,0,1,0,0,1,0
+2022,Metropolitana de Santiago,22846,0,0,1,0,0,1,13
+2022,Tarapacá,1984,0,0,0,0,0,0,0
+2022,Valparaíso,9115,0,0,52,0,0,52,0
+2022,Ñuble,2672,0,0,1,0,0,1,0
+2023,Antofagasta,2827,0,0,1,0,0,1,0
+2023,Arica y Parinacota,1227,0,0,0,0,0,0,0
+2023,Atacama,1394,0,0,2,0,0,2,0
+2023,Aysén del General Carlos Ibáñez del Campo,295,0,0,3,0,0,3,0
+2023,Biobío,7997,0,0,1,0,0,1,0
+2023,Coquimbo,3102,0,0,3,0,0,3,0
+2023,La Araucanía,5383,0,0,0,0,0,0,0
+2023,Libertador General Bernardo O'Higgins,4790,0,0,1,0,0,1,0
+2023,Los Lagos,5001,0,0,1,0,0,1,0
+2023,Los Ríos,2133,0,0,0,0,0,0,0
+2023,Magallanes y de la Antártica Chilena,1153,0,0,3,0,0,3,0
+2023,Maule,6556,0,0,0,0,0,0,0
+2023,Metropolitana de Santiago,21576,0,0,0,0,0,0,15
+2023,Tarapacá,1460,0,0,1,0,0,1,0
+2023,Valparaíso,7859,0,0,48,0,0,48,0
+2023,Ñuble,2550,0,0,2,0,0,2,0
+2024,Antofagasta,2639,0,0,0,0,0,0,0
+2024,Arica y Parinacota,1412,0,0,0,0,0,0,0
+2024,Atacama,1359,0,0,0,0,0,0,0
+2024,Aysén del General Carlos Ibáñez del Campo,416,0,0,1,0,0,1,0
+2024,Biobío,7745,0,0,0,0,0,0,0
+2024,Coquimbo,3037,0,0,0,0,0,0,0
+2024,La Araucanía,5375,0,0,1,0,0,1,0
+2024,Libertador General Bernardo O'Higgins,3901,0,0,0,0,0,0,0
+2024,Los Lagos,5071,0,0,0,0,0,0,0
+2024,Los Ríos,1871,0,0,0,0,0,0,0
+2024,Magallanes y de la Antártica Chilena,902,0,0,1,0,0,1,0
+2024,Maule,6351,0,0,0,0,0,0,0
+2024,Metropolitana de Santiago,20623,0,0,0,0,0,0,20
+2024,Tarapacá,1535,0,0,0,0,0,0,0
+2024,Valparaíso,7356,0,0,43,0,0,43,0
+2024,Ñuble,2450,0,0,1,0,0,1,0

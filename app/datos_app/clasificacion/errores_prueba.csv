@@ -1,0 +1,6 @@
+﻿tipo_grupo,siniestros,graves,verdaderos_positivos,falsos_negativos,falsos_positivos,predichos_graves,recall
+ATROPELLO,123,54,41,13,40,81,0.759
+CHOQUE,403,15,0,15,1,1,0.0
+COLISION,546,47,9,38,19,28,0.191
+OTRO TIPO,52,5,2,3,0,2,0.4
+VOLCADURA,102,23,17,6,58,75,0.739

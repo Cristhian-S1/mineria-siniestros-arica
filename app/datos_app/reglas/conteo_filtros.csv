@@ -1,0 +1,13 @@
+﻿paso,reglas,tipo
+"Conjuntos frecuentes (soporte >= 0,005)",78548,filtro
+"Reglas con confianza >= 0,25",302026,filtro
+Consecuente exactamente grave=1,482,filtro
+Sin 'grave=' ni solo desconocidos,482,filtro
+"Confianza >= 0,25",482,filtro
+"Lift >= 1,5",482,filtro
+Sin redundancia,186,filtro
+"Fisher con q de Benjamini-Hochberg < 0,05",186,filtro
+Se repiten (lift > 1 en 4 de 5 años),186,filtro
+"Finales (cobertura distinta, hasta 15)",15,filtro
+Lift > 1 en la prueba,177,informativo
+"Lift >= 1,5 en la prueba",155,informativo

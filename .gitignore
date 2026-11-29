@@ -17,3 +17,5 @@ entregable/datos/crudos/*.csv
 .superpowers/
 .pytest_cache/
 .playwright-mcp/
+
+entregable_final/datos/crudos/*.csv

@@ -159,12 +159,16 @@ def hexagonos_periodo(puntos: pd.DataFrame) -> pd.DataFrame:
     tabla["graves"] = tabla["graves"].fillna(0)
     porcentaje = (100.0 * tabla["graves"] / tabla["n"]).round(1)
     tabla["pct_grave"] = porcentaje.where(tabla["n"] >= MINIMO_PCT_HEX)
-    # El conteo de graves no se publica: con n < 10 delataría el resultado.
+    # El % solo se publica con n >= 10; la columna de graves no se publica.
     return tabla.drop(columns=["graves"])
 
 
 def exportar_hexagonos_exploracion() -> pd.DataFrame:
-    """Hexágonos de cada período continuo de años (15 períodos)."""
+    """Hexágonos de un solo período: todo 2020-2024.
+
+    No se publican períodos parciales. Si hubiera varios que se solapan,
+    restándolos se podrían reconstruir hexágonos con 1 siniestro.
+    """
     base = leer_csv(config.PROCESADOS / "base_integrada.csv")
     vista = leer_csv(config.PROCESADOS / "vista_clustering.csv")
     puntos = base[["id_siniestro", "anio", "grave"]].merge(
@@ -172,18 +176,10 @@ def exportar_hexagonos_exploracion() -> pd.DataFrame:
         on="id_siniestro",
         validate="one_to_one",
     )
-    anios = sorted(puntos["anio"].unique())
-    partes = []
-    for desde in anios:
-        for hasta in anios:
-            if hasta < desde:
-                continue
-            en_periodo = puntos["anio"].between(desde, hasta)
-            tabla = hexagonos_periodo(puntos[en_periodo])
-            tabla.insert(0, "anio_hasta", hasta)
-            tabla.insert(0, "anio_desde", desde)
-            partes.append(tabla)
-    resultado = centros_a_grados(pd.concat(partes, ignore_index=True))
+    tabla = hexagonos_periodo(puntos)
+    tabla.insert(0, "anio_hasta", int(puntos["anio"].max()))
+    tabla.insert(0, "anio_desde", int(puntos["anio"].min()))
+    resultado = centros_a_grados(tabla)
     resultado = resultado[
         [
             "anio_desde",
@@ -266,6 +262,10 @@ def verificar() -> int:
                 pocos = tabla["n"] < MINIMO_PCT_HEX
                 if tabla.loc[pocos, "pct_grave"].notna().any():
                     raise ValueError(f"{archivo.name}: % de graves con n < 10")
+    hexagonos = leer_csv(DATOS_APP / "exploracion" / "hexagonos.csv")
+    periodos = hexagonos[["anio_desde", "anio_hasta"]].drop_duplicates()
+    if len(periodos) != 1:
+        raise ValueError("hexagonos.csv debe tener un solo período")
     total = sum(a.stat().st_size for a in archivos)
     if total > LIMITE_BYTES:
         raise ValueError(f"datos_app pesa {total} bytes (> 50 MB)")
@@ -282,15 +282,10 @@ def main() -> None:
     total = verificar()
 
     print(f"Siniestros publicados: {len(siniestros)} filas")
-    periodo_completo = hexagonos[
-        (hexagonos["anio_desde"] == 2020) & (hexagonos["anio_hasta"] == 2024)
-    ]
     print(
-        "Hexágonos de exploración 2020-2024: "
-        f"{len(periodo_completo)} celdas, "
-        f"{int(periodo_completo['n'].sum())} siniestros"
+        "Hexágonos de exploración 2020-2024 (único período): "
+        f"{len(hexagonos)} celdas, {int(hexagonos['n'].sum())} siniestros"
     )
-    print(f"Hexágonos de exploración, todos los períodos: {len(hexagonos)} filas")
     print(f"Zonas densas del clustering: {len(zonas)} hexágonos")
     print(f"Puntos de curvas PR: {len(curvas)}")
     for archivo in sorted(DATOS_APP.rglob("*")):

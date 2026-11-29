@@ -57,8 +57,8 @@ st.title("Exploración de los siniestros")
 st.markdown(
     "Esta página describe los siniestros antes de aplicar las técnicas de "
     "minería de datos. Los filtros cambian todas las cifras y gráficos de la "
-    "página, salvo el mapa, que solo responde al período, y la comparación "
-    "nacional, que usa todo el período."
+    "página, salvo el mapa y la comparación nacional, que siempre usan todo "
+    "el período."
 )
 
 # ---------------------------------------------------------------------------
@@ -94,9 +94,6 @@ filtro = (
     & siniestros["tipo"].isin(elegidos_tipos)
 )
 seleccion = siniestros[filtro]
-texto_periodo = (
-    f"{periodo[0]}" if periodo[0] == periodo[1] else f"{periodo[0]}-{periodo[1]}"
-)
 
 # ---------------------------------------------------------------------------
 # Indicadores
@@ -287,13 +284,16 @@ else:
     )
 
 # ---------------------------------------------------------------------------
-# Mapa (solo depende del período)
+# Mapa (siempre el período completo; no responde a los filtros)
 # ---------------------------------------------------------------------------
-st.header(f"Dónde ocurren: hexágonos de {texto_periodo}")
 hexagonos = comun.cargar_csv("exploracion/hexagonos.csv")
-del_periodo = hexagonos[
-    (hexagonos["anio_desde"] == periodo[0]) & (hexagonos["anio_hasta"] == periodo[1])
-]
+periodo_mapa = (
+    f"{int(hexagonos['anio_desde'].min())}-{int(hexagonos['anio_hasta'].max())}"
+    if not hexagonos.empty
+    else ""
+)
+st.header(f"Dónde ocurren: hexágonos de {periodo_mapa}")
+del_periodo = hexagonos
 columnas = st.columns(2)
 color_mapa = columnas[0].radio(
     "Color", ["Siniestros", "% de graves"], horizontal=True, key="color_mapa_exp"
@@ -302,7 +302,7 @@ vista_mapa = columnas[1].radio(
     "Vista", list(comun.VISTAS_MAPA), horizontal=True, key="vista_mapa_exp"
 )
 if del_periodo.empty:
-    st.warning("No hay hexágonos con 2 o más siniestros en este período.")
+    st.warning("No hay hexágonos con 2 o más siniestros.")
 else:
     pct_hex = del_periodo["pct_grave"].where(
         del_periodo["n"] >= comun.MINIMO_PCT_HEX
@@ -329,9 +329,11 @@ else:
     comun.pie_mapa()
     st.caption(
         f"{comun.numero(len(del_periodo))} hexágonos con "
-        f"{comun.numero(int(del_periodo['n'].sum()))} siniestros. El mapa no "
-        "aplica los filtros de comuna, zona y tipo: al dividir más los datos "
-        "quedarían celdas con muy pocos casos."
+        f"{comun.numero(int(del_periodo['n'].sum()))} siniestros. El mapa "
+        f"muestra siempre todo {periodo_mapa} y no aplica los filtros de años, "
+        "comuna, zona ni tipo: al dividir los datos quedarían celdas con muy "
+        "pocos casos, y comparar mapas de distintos años permitiría deducir "
+        "siniestros individuales."
     )
 
 # ---------------------------------------------------------------------------

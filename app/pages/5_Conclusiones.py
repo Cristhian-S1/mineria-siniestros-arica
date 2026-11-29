@@ -230,6 +230,6 @@ contrastarlas con datos de tránsito y con quienes conocen el territorio.
 # Limitaciones
 # ---------------------------------------------------------------------------
 st.header("Limitaciones")
-st.markdown("\n".join(f"- {limitacion}" for limitacion in comun.LIMITACIONES))
+st.markdown("\n".join(f"- {limitacion}" for limitacion in comun.limitaciones()))
 
 comun.fuentes_pagina()

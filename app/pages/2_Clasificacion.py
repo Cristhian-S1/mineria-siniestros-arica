@@ -56,6 +56,8 @@ umbral = comun.cargar_json("clasificacion/umbral.json")
 comparacion_a = metricas_cv[metricas_cv["comparacion"] == "a"]
 comparacion_b = metricas_cv[metricas_cv["comparacion"] == "b"]
 linea_base = comparacion_a[comparacion_a["modelo"] == "dummy"]["pr_auc"].iloc[0]
+# Número de variables del conjunto completo, usado en la comparación (a).
+n_completo = int(comparacion_a["n_variables"].max())
 
 st.title("Clasificación de la gravedad")
 st.markdown(f"**RQ1.** {comun.RQ['RQ1']}")
@@ -130,7 +132,7 @@ else:
     mejor = comparacion_a.sort_values("pr_auc", ascending=False).iloc[0]
     st.caption(
         "Barras: media de los 5 pliegues; línea vertical: desviación estándar. "
-        f"La mayor PR-AUC con las 23 variables es de "
+        f"La mayor PR-AUC con las {n_completo} variables es de "
         f"{comun.NOMBRES_MODELOS[mejor['modelo']]} "
         f"({comun.NOMBRES_TRATAMIENTOS[mejor['tratamiento']].lower()}), "
         f"{comun.numero(mejor['pr_auc'], 3)} ± "
@@ -146,7 +148,7 @@ st.header("2. Curvas de precisión y recall")
 curvas = curvas.copy()
 curvas["nombre"] = curvas.apply(
     lambda f: (
-        f"{comun.NOMBRES_MODELOS[f['modelo']]}, 23 variables"
+        f"{comun.NOMBRES_MODELOS[f['modelo']]}, {n_completo} variables"
         if f["origen"] == "fuera_de_pliegue"
         else f"Modelo elegido ({comun.nombre_conjunto(f['conjunto'])}), "
         + ("validación cruzada" if f["origen"] != "prueba" else "prueba")
@@ -393,7 +395,9 @@ with columnas[0]:
         "grupo de la variable."
     )
 with columnas[1]:
-    st.markdown("**Razones de odds de la regresión logística (23 variables)**")
+    st.markdown(
+        f"**Razones de odds de la regresión logística ({n_completo} variables)**"
+    )
     cantidad = st.slider(
         "Términos a mostrar", 5, 30, 15, key="terminos_odds"
     )

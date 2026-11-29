@@ -111,6 +111,31 @@ def test_hexagonos_publicados_tienen_al_menos_dos_siniestros():
     assert archivos_hex >= 2
 
 
+def test_hexagonos_de_exploracion_tienen_un_solo_periodo():
+    """Con períodos que se solapan se podrían reconstruir celdas con n = 1."""
+    hexagonos = pd.read_csv(
+        DATOS_APP / "exploracion" / "hexagonos.csv", encoding="utf-8-sig"
+    )
+    periodos = hexagonos[["anio_desde", "anio_hasta"]].drop_duplicates()
+    assert len(periodos) == 1
+    assert periodos.iloc[0].tolist() == [2020, 2024]
+    assert hexagonos["hex_id"].is_unique
+
+
+def test_wilson_de_la_app_coincide_con_la_del_paquete():
+    """La app repite ``wilson`` para no instalar scikit-learn en la nube."""
+    import sys
+
+    if str(CARPETA_APP) not in sys.path:
+        sys.path.insert(0, str(CARPETA_APP))
+    import comun
+
+    from siniestros.evaluacion import wilson
+
+    for exitos, n in [(0, 10), (1, 2), (721, 6129), (54, 123), (10, 10)]:
+        assert comun.wilson(exitos, n) == pytest.approx(wilson(exitos, n))
+
+
 def test_datos_app_pesa_menos_de_50_mb_y_no_trae_el_modelo():
     archivos = [a for a in DATOS_APP.rglob("*") if a.is_file()]
     assert sum(a.stat().st_size for a in archivos) <= LIMITE_BYTES

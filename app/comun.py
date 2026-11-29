@@ -50,7 +50,9 @@ CITA_CONASET = (
 )
 CITA_OSM = "© OpenStreetMap contributors (ODbL)."
 
-LIMITACIONES = [
+# La limitación de OSM lleva {pct_velocidad}, que ``limitaciones()`` rellena
+# con el % de siniestros sin velocidad máxima leído de los datos.
+_LIMITACIONES = [
     "Son siniestros registrados por Carabineros. Los casos que no llegan al "
     "parte no están, y CONASET cuenta como fallecidos solo a quienes mueren "
     "dentro de las 48 horas.",
@@ -60,8 +62,9 @@ LIMITACIONES = [
     "Los ilesos casi no se registran: los porcentajes por rol valen solo para "
     "las personas registradas y no son un riesgo de la población.",
     "OpenStreetMap es una captura de 2026, posterior a los siniestros, y sus "
-    "etiquetas están incompletas (la velocidad máxima falta en el 37,5 % de "
-    "los siniestros). Los nulos se dejan como «desconocido».",
+    "etiquetas están incompletas (la velocidad máxima falta en el "
+    "{pct_velocidad} de los siniestros). Los nulos se dejan como "
+    "«desconocido».",
     "No hay datos de población, tránsito ni parque vehicular: no se calculan "
     "tasas por habitante ni por kilómetro.",
     "El registro de fugas y de vehículos de dos ruedas cambió desde 2023, y "
@@ -112,6 +115,16 @@ def cargar_csv(relativo: str) -> pd.DataFrame:
 @st.cache_data(show_spinner=False)
 def cargar_json(relativo: str) -> dict:
     return json.loads((DATOS / relativo).read_text(encoding="utf-8"))
+
+
+def limitaciones() -> list[str]:
+    """Limitaciones comunes, con las cifras leídas de ``datos_app/``."""
+    siniestros = cargar_csv("exploracion/siniestros.csv")
+    pct_velocidad = 100.0 * siniestros["maxspeed"].isna().mean()
+    return [
+        texto.replace("{pct_velocidad}", porcentaje(pct_velocidad))
+        for texto in _LIMITACIONES
+    ]
 
 
 FRANJAS = [

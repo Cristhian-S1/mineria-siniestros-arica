@@ -126,7 +126,7 @@ como contexto.
 
     with st.expander("Limitaciones que conviene tener presentes"):
         st.markdown(
-            "\n".join(f"- {limitacion}" for limitacion in comun.LIMITACIONES)
+            "\n".join(f"- {limitacion}" for limitacion in comun.limitaciones())
         )
 
     comun.fuentes_pagina()

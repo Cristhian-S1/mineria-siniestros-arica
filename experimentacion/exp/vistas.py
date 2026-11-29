@@ -95,7 +95,7 @@ VISTAS_NACIONALES = (
 # (se conoce en el parte), nunca por ``grave``.
 SEGMENTO_COLISIONES_CHOQUES = ("COLISION", "CHOQUE")
 
-# Pares de columnas que se cruzan como interacción explícita (plan T2, C08).
+# Pares de columnas que se cruzan como interacción explícita (plan T2, C07).
 # Todas existen en ``arica_detalle+composicion``; ``noche`` y ``fin_de_semana``
 # se derivan de ``hora`` y ``dia_semana`` dentro del pipeline, no son columnas.
 INTERACCIONES: dict[str, tuple[str, str]] = {

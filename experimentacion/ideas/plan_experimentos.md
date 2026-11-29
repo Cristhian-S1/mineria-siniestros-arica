@@ -37,7 +37,7 @@ sí, con 17.637 graves reales. De ahí sale la apuesta principal.
 
 **Apuesta.** El grueso del presupuesto va a variables que separen un choque o colisión
 grave de uno leve, a modelos segmentados y a datos nacionales. El desbalance queda en un
-bloque acotado de 15 filas (C26 a C40).
+bloque acotado de 13 configuraciones (C28 a C40).
 
 ### Qué tomamos de cada fuente
 
@@ -62,12 +62,13 @@ no mezcla años. Sigue pendiente la verificación de `ubicacion_detalle` y `n_ve
 - Modelos nacionales sin OSM. Todo remuestreo y todo target encoding van dentro del pliegue.
 
 **`V*`.** Vista ganadora del bloque A: la de mayor PR-AUC de CV entre C03 y C06; si los IC
-pareados la separan poco, gana la más simple. Las filas C07, C08, C09 a C13, C16, C17 y
-C26 a C40 usan `V*`. Se fija por escrito en el registro antes de correr el bloque B.
+pareados la separan poco, gana la más simple. Las filas C07 a C15, C18, C19 y
+C28 a C40 usan `V*`. Donde una fila aplica `INTERACCIONES` (C07, C13, C19), solo
+entran los pares cuyas dos columnas estén en `V*`; el resto se omite. Se fija por escrito en el registro antes de correr el bloque B.
 
 **Presupuesto de búsqueda.** 20 combinaciones aleatorias de hiperparámetros por
 configuración de A a E (spec 4, «Cómputo»). El bloque F no busca: reutiliza los
-hiperparámetros del control C26.
+hiperparámetros del control C28.
 
 **Métricas por experimento.** Todas llevan PR-AUC de CV (media y sd), ROC-AUC, Brier,
 recall y precisión al umbral de máximo F1 y precisión a recall 0,60 (spec 5.1).
@@ -89,7 +90,7 @@ igual; calibración isotónica del finalista.
 
 ## 3. Clasificación (40)
 
-### A. Variables sobre HGB, Arica (8)
+### A. Variables sobre HGB, Arica (10)
 
 | id | vista | datos | algoritmo | tratamiento | hipótesis | Sub |
 |---|---|---|---|---|---|---|
@@ -99,25 +100,35 @@ igual; calibración isotónica del finalista.
 | C04 | `arica_base+parte+composicion` | Arica | HGB | Composición de todos los conductores: `n_vehiculos`, pesado, bus, moto, bici, `servicio_grupo`, edad mínima y máxima, hombres | La combinación de vehículos (moto con pesado, pesado con liviano) explica la gravedad de la colisión | S1 |
 | C05 | `arica_base+parte+detalle+composicion` | Arica | HGB | Detalle más composición | Se suman: la mejora conjunta supera a cada bloque por separado | S1 |
 | C06 | `arica_base+osm+parte+detalle+composicion` | Arica | HGB | C05 más OSM (clase de vía, velocidad, carriles, distancias) | OSM aporta poco, como antes (+0,006), pero la velocidad máxima pesa más en colisiones | S1 |
-| C07 | `V*` | Arica | HGB | Interacciones de `INTERACCIONES` (tipo × zona, tipo × ruta, moto × ruta, pesado × tipo, tipo_detalle × ubicacion_detalle) más `noche` y `fin_de_semana` derivados | Las interacciones que un árbol pequeño no encuentra con 286 graves ayudan en S1 | S1 |
+| C07 | `V*` | Arica | HGB | Interacciones de `INTERACCIONES` cuyas dos columnas estén en `V*` (tipo × zona, tipo × ruta, moto × ruta, pesado × tipo, tipo_detalle × ubicacion_detalle) más `noche` y `fin_de_semana` derivados | Las interacciones que un árbol pequeño no encuentra con 286 graves ayudan en S1 | S1 |
 | C08 | `V*` | Arica | HGB | Hora cíclica (seno y coseno) y franjas, en lugar de la hora entera | Efecto pequeño. Se mide para decidir la codificación | S1 |
+| C09 | `V*` + `asimetria_masa` | Arica | HGB | **Asimetría de masa** entre los vehículos de todos los conductores, con cinco clases: un vehículo, solo livianos, liviano con pesado o bus, moto o bici con liviano, moto o bici con pesado o bus | Un choque entre masas muy distintas es más grave. Es la variable más directa para S1 | S1 |
+| C10 | `V*` + `categoria_detalle` | Arica | HGB | **Categoría detallada**: combinación ordenada de las categorías CONASET de todos los conductores (por ejemplo `AUTOMOVIL+CAMION`). Las combinaciones con menos de 20 casos pasan a `OTRA` dentro del pliegue | Distingue casos que `hay_pesado` y `hay_moto` mezclan (camión con camioneta o con taxi colectivo) | S1 |
+
+**Columnas derivadas de la tarea 3.** `asimetria_masa` y `categoria_detalle` salen de las filas de
+conductor y no existen todavía en la base nacional. La tarea 3 las agrega a
+`resumir_conductores` de `exp/base_nacional.py` (con pruebas), vuelve a ejecutar el
+cuaderno `e01_base_nacional.ipynb` y recién ahí crea las vistas `V* + asimetria_masa` y
+`V* + categoria_detalle` en `exp/vistas.py`. No se agregaron ahora porque no se pueden
+probar sin las columnas. `asimetria_masa` usa solo conteos por clase de vehículo de los
+conductores, sin pasajeros ni víctimas.
 
 ### B. Algoritmos sobre `V*`, Arica (5)
 
 | id | vista | datos | algoritmo | tratamiento | hipótesis | Sub |
 |---|---|---|---|---|---|---|
-| C09 | `V*` | Arica | LightGBM | Categóricas nativas, `min_data_in_leaf` y `cat_smooth` en la búsqueda | Maneja mejor el detalle de tipo y causa que el HGB con códigos ordinales | S1 |
-| C10 | `V*` | Arica | CatBoost | Profundidad 6 o menos, estadísticas de objetivo ordenadas | Gana en categóricas de cardinalidad alta con pocos datos | S1 |
-| C11 | `V*` | Arica | Logística L2 | Interacciones de `INTERACCIONES`, one-hot, `C` en la búsqueda | Candidata a mejor interpretable. Pierde poco frente a HGB | S1 |
-| C12 | `V*` | Arica | EBM (`interpret`) | Hasta 5 interacciones | Cercano a HGB, con explicación por variable. Otra candidata interpretable | S1 |
-| C13 | `V*` | Arica | Naive Bayes categórico | Variables discretizadas | Línea base rápida. Mide cuánto aportan las interacciones. No se espera como finalista | S1 |
+| C11 | `V*` | Arica | LightGBM | Categóricas nativas, `min_data_in_leaf` y `cat_smooth` en la búsqueda | Maneja mejor el detalle de tipo y causa que el HGB con códigos ordinales | S1 |
+| C12 | `V*` | Arica | CatBoost | Profundidad 6 o menos, estadísticas de objetivo ordenadas | Gana en categóricas de cardinalidad alta con pocos datos | S1 |
+| C13 | `V*` | Arica | Logística L2 | Interacciones de `INTERACCIONES` cuyas columnas estén en `V*`, one-hot, `C` en la búsqueda | Candidata a mejor interpretable. Pierde poco frente a HGB | S1 |
+| C14 | `V*` | Arica | EBM (`interpret`) | Hasta 5 interacciones | Cercano a HGB, con explicación por variable. Otra candidata interpretable | S1 |
+| C15 | `V*` | Arica | Naive Bayes categórico | Variables discretizadas | Línea base rápida. Mide cuánto aportan las interacciones. No se espera como finalista | S1 |
 
 ### C. Vistas de una fuente y antes del hecho (2)
 
 | id | vista | datos | algoritmo | tratamiento | hipótesis | Sub |
 |---|---|---|---|---|---|---|
-| C14 | `antes_del_hecho` | Arica | HGB | Solo lugar, fecha, hora y vía; sin tipo ni causa | PR-AUC cercano a 0,19 (la etapa anterior midió `base+osm` en 0,194). Es la gravedad dado que ocurre un siniestro. Finalista «antes del hecho» | S1 |
-| C15 | `minima_parte` | Arica | HGB | Seis variables | Pierde poco frente a `base+parte` (0,377). Si es así, el techo no depende de tener muchas variables | S1 |
+| C16 | `antes_del_hecho` | Arica | HGB | Solo lugar, fecha, hora y vía; sin tipo ni causa | PR-AUC cercano a 0,19 (la etapa anterior midió `base+osm` en 0,194). Es la gravedad dado que ocurre un siniestro. Finalista «antes del hecho» | S1 |
+| C17 | `minima_parte` | Arica | HGB | Seis variables | Pierde poco frente a `base+parte` (0,377). Si es así, el techo no depende de tener muchas variables | S1 |
 
 ### D. Modelos segmentados para colisiones + choques (4)
 
@@ -126,55 +137,66 @@ por el tipo del parte, nunca por `grave`.
 
 | id | vista | datos | algoritmo | tratamiento | hipótesis | Sub |
 |---|---|---|---|---|---|---|
-| C16 | `V*` | Arica (286 graves) | HGB | Un modelo propio del segmento | Mejora S2 frente a C01 restringido. Riesgo alto de sobreajuste por 286 graves | S2 |
-| C17 | `V*` | Arica | Logística L2 | Modelo propio del segmento, con interacciones | Con tan pocos graves, un modelo simple iguala o supera a C16 | S2 |
-| C18 | `nacional_detalle+composicion` | País a Arica (17.637 graves) | LightGBM | Un modelo propio del segmento, sin ajuste con Arica | Transferencia directa: detecta graves de Arica sin haberlos visto | S2 |
-| C19 | `nacional_detalle+composicion` | País + Arica | LightGBM | Especialista conjunto de colisión y choque, con `tipo_grupo` y `tipo_detalle` como predictores | Mejor apuesta del bloque: 17.637 graves reales más los de Arica | S2 |
+| C18 | `V*` | Arica (286 graves) | HGB | Un modelo propio del segmento | Mejora S2 frente a C01 restringido. Riesgo alto de sobreajuste por 286 graves | S2 |
+| C19 | `V*` | Arica | Logística L2 | Modelo propio del segmento, con las interacciones cuyas columnas estén en `V*` | Con tan pocos graves, un modelo simple iguala o supera a C18 | S2 |
+| C20 | `nacional_detalle+composicion` | País a Arica (17.637 graves) | LightGBM | Un modelo propio del segmento, sin ajuste con Arica | Transferencia directa: detecta graves de Arica sin haberlos visto | S2 |
+| C21 | `nacional_detalle+composicion` | País + Arica | LightGBM | Especialista conjunto de colisión y choque, con `tipo_grupo` y `tipo_detalle` como predictores | Mejor apuesta del bloque: 17.637 graves reales más los de Arica | S2 |
 
 ### E. Datos nacionales (6)
 
 | id | vista | datos | algoritmo | tratamiento | hipótesis | Sub |
 |---|---|---|---|---|---|---|
-| C20 | `nacional_base+parte` | País a Arica | HGB | Sin ajuste con Arica | Rinde menos que C02, pero cerca: los patrones de tipo y causa se parecen | S1 |
-| C21 | `nacional_base+parte` | País + Arica | HGB | Peso de muestra igual para todas las filas | Supera a C02 con más graves reales (IC pareado) | S1 |
-| C22 | `nacional_detalle+composicion` | País + Arica | LightGBM | Detalle y composición con 289.118 filas del país en el ajuste | Mayor ganancia en S1 que en lo global | S1 |
-| C23 | `nacional_detalle+composicion` | País + Arica | CatBoost | `comuna` con estadística de objetivo ordenada (target encoding dentro del pliegue) | La comuna aporta poco sobre `region` y `zona`. Se mide | S1 |
-| C24 | `nacional_detalle+composicion` | País + Arica | LightGBM | Submuestreo 1:4 de no graves del resto del país, con corrección de tasa base antes de fijar el umbral | Mismo PR-AUC que C22 en menos tiempo, con Brier bueno tras la corrección | S1 |
-| C25 | `nacional_base` | País + Arica | LightGBM | Solo lugar, fecha y hora (versión nacional de «antes del hecho») | Mejor que C14 sin OSM por los datos adicionales. Finalista nacional «antes del hecho» | S1 |
+| C22 | `nacional_base+parte` | País a Arica | HGB | Sin ajuste con Arica | Rinde menos que C02, pero cerca: los patrones de tipo y causa se parecen | S1 |
+| C23 | `nacional_base+parte` | País + Arica | HGB | Peso de muestra igual para todas las filas | Supera a C02 con más graves reales (IC pareado) | S1 |
+| C24 | `nacional_detalle+composicion` | País + Arica | LightGBM | Detalle y composición con 289.118 filas del país en el ajuste | Mayor ganancia en S1 que en lo global | S1 |
+| C25 | `nacional_detalle+composicion` | País + Arica | CatBoost | `comuna` con estadística de objetivo ordenada (target encoding dentro del pliegue) | La comuna aporta poco sobre `region` y `zona`. Se mide | S1 |
+| C26 | `nacional_detalle+composicion` | País + Arica | LightGBM | Submuestreo 1:4 de no graves del resto del país, con corrección de tasa base antes de fijar el umbral | Mismo PR-AUC que C24 en menos tiempo, con Brier bueno tras la corrección | S1 |
+| C27 | `nacional_base` | País + Arica | LightGBM | Solo lugar, fecha y hora (versión nacional de «antes del hecho») | Mejor que C16 sin OSM por los datos adicionales. Finalista nacional «antes del hecho» | S1 |
 
-### F. Desbalance, bloque acotado (15)
+### F. Desbalance, bloque acotado (13 configuraciones)
+
+**Cuenta final: 13 configuraciones, contando cada punto de cada barrido, sobre 2
+algoritmos (HGB y LightGBM).** Está dentro de las 10 a 15 de la spec (5.3, «Prioridad»).
+No hay sub-ids: cada fila es una configuración.
 
 Vista `V*`, preprocesamiento común (one-hot de las categóricas y hora cíclica) para que
-los métodos de vecinos tengan distancias numéricas. Algoritmos: **HGB** y **LightGBM**
-(este solo para la pérdida focal). Sin búsqueda de hiperparámetros: los de C26. Todo
-remuestreo va dentro del pliegue. Una fila es una técnica; si tiene un barrido, cada punto
-se registra como `id.a`, `id.b`, etc. Se informa PR-AUC, recall a 0,5, Brier y segundos
-para cada técnica (tabla del reporte).
+los métodos de vecinos tengan distancias numéricas. El ensamble balanceado usa HGB como
+estimador base, de modo que sigue siendo HGB. LightGBM solo corre la pérdida focal. Sin
+búsqueda de hiperparámetros: los de C28. Todo remuestreo va dentro del pliegue. Se
+informa PR-AUC, recall a 0,5, Brier y segundos para cada configuración (tabla del
+reporte).
 
 | id | vista | datos | algoritmo | tratamiento | hipótesis | Sub |
 |---|---|---|---|---|---|---|
-| C26 | `V*` | Arica | HGB | Solo umbral (máximo F1 y precisión a recall 0,60) más calibración sigmoide. Control del bloque | PR-AUC igual a C01 por construcción. La calibración mejora Brier | S1 |
-| C27 | `V*` | Arica | HGB | Pesos moderados con matriz de costos FN:FP de 3:1 (peso positivo 3) | Dentro del ruido en PR-AUC. Sube el recall y empeora la precisión | S1 |
-| C28 | `V*` | Arica | LightGBM | Pérdida focal con γ = 1 y calibración | Sin ganancia en PR-AUC. Mejora el recall en el segmento | S1 |
-| C29 | `V*` | Arica | HGB | Oversampling aleatorio de graves con estrategia 0,2, 0,3 y 0,4 (`.a` a `.c`) | Sin ganancia: duplica casos, no crea señal | S1 |
-| C30 | `V*` | Arica | HGB | SMOTENC parcial con estrategia 0,2 y 0,4 (`.a`, `.b`), solo categóricas | Menos daño que el 50/50 pero sin mejora clara | S1 |
-| C31 | `V*` | Arica | HGB | Submuestreo aleatorio de no graves a 1:1, 1:2, 1:4 y 1:8 (`.a` a `.d`) | El 1:8 es la razón natural (1:7,5) y sirve de control. Los más fuertes pierden PR-AUC | S1 |
-| C32 | `V*` | Arica | HGB | Tomek links | Efecto casi nulo: pocos pares en la frontera | S1 |
-| C33 | `V*` | Arica | HGB | ENN | Limpia ruido de frontera. Riesgo de borrar graves informativos | S1 |
-| C34 | `V*` | Arica | HGB | One-Sided Selection | Parecido a Tomek más limpieza de ruido. Sin ganancia esperada | S1 |
-| C35 | `V*` | Arica | HGB | NearMiss versión 1 a 1:4 | Peor que el azar en datos con categóricas. Entra para completar la tabla | S1 |
-| C36 | `V*` | Arica | HGB | Cluster Centroids a 1:4 | Pierde casos reales. Sin ganancia esperada | S1 |
-| C37 | `V*` | Arica | HGB | Instance Hardness Threshold con logística como estimador | Quita los no graves más fáciles. Mejor que NearMiss, sin superar a C26 | S1 |
-| C38 | `V*` | Arica | HGB | SMOTE + Tomek con estrategia 0,3 | Sin ganancia sobre C30 | S1 |
-| C39 | `V*` | Arica | HGB | SMOTE + ENN con estrategia 0,3 | Sin ganancia sobre C30 | S1 |
-| C40 | `V*` | Arica | EasyEnsemble, BalancedRF, BalancedBagging y RUSBoost (`.a` a `.d`) | Con parámetros por defecto, solo probabilidades calibradas | Competitivos en recall, no en PR-AUC | S1 |
+| C28 | `V*` | Arica | HGB | Solo umbral (máximo F1 y precisión a recall 0,60) más calibración sigmoide. Control del bloque | PR-AUC igual a C01 por construcción. La calibración mejora Brier | S1 |
+| C29 | `V*` | Arica | HGB | Pesos moderados con matriz de costos FN:FP de 3:1 (peso positivo 3) | Dentro del ruido en PR-AUC. Sube el recall y empeora la precisión | S1 |
+| C30 | `V*` | Arica | LightGBM | Pérdida focal con γ = 1 y calibración | Sin ganancia en PR-AUC. Mejora el recall en el segmento | S1 |
+| C31 | `V*` | Arica | HGB | Oversampling aleatorio de graves, estrategia 0,3 | Sin ganancia: duplica casos, no crea señal | S1 |
+| C32 | `V*` | Arica | HGB | SMOTENC parcial, estrategia 0,2, solo categóricas | Menos daño que el 50/50, sin mejora clara | S1 |
+| C33 | `V*` | Arica | HGB | SMOTENC parcial, estrategia 0,4, solo categóricas | Más sintéticos, peor que C32 | S1 |
+| C34 | `V*` | Arica | HGB | Submuestreo aleatorio de no graves a 1:1 | Deja solo unas 1.150 filas: pierde PR-AUC. Marca el extremo | S1 |
+| C35 | `V*` | Arica | HGB | Submuestreo aleatorio de no graves a 1:2 | Pierde PR-AUC, mejora el recall | S1 |
+| C36 | `V*` | Arica | HGB | Submuestreo aleatorio de no graves a 1:4 | Cercano a C28 en PR-AUC | S1 |
+| C37 | `V*` | Arica | HGB | ENN (limpieza de frontera) | Limpia ruido; riesgo de borrar graves informativos | S1 |
+| C38 | `V*` | Arica | HGB | Instance Hardness Threshold, con logística como estimador (submuestreo informado) | Mejor que el aleatorio al mismo tamaño, sin superar a C28 | S1 |
+| C39 | `V*` | Arica | HGB | SMOTE + Tomek, estrategia 0,3 | Sin ganancia sobre C32 | S1 |
+| C40 | `V*` | Arica | HGB como base de EasyEnsemble | Ensamble balanceado | Competitivo en recall, no en PR-AUC | S1 |
 
-**Cuenta del tope.** A (8) + B (5) + C (2) + D (4) + E (6) + F (15) = 40. El desbalance
-es el 37,5 % de las filas, pero con hiperparámetros fijos, solo 2 algoritmos y la vista ya
-elegida; los bloques A a E suman 25 filas, el 62,5 %, y concentran el trabajo nuevo de variables, algoritmos, segmentos y datos nacionales. Lectura del tope
-(spec 5.3): una fila de F es una técnica, y sus puntos de parámetro se registran como
-sub-ids. Si el controlador prefiere que el tope cuente cada punto, hay que sacar C29,
-C30 y C31 del barrido y dejar un solo punto por técnica.
+**Cobertura de las familias de la spec y lo que se dejó fuera de la ronda 1.**
+
+| Familia de la spec | Qué entra | Qué se deja fuera y por qué |
+|---|---|---|
+| Oversampling aleatorio y SMOTENC parcial | C31, C32, C33 | Oversampling a 0,2 y 0,4: el 0,3 representa la familia; SMOTENC 0,3: lo cubren 0,2 y 0,4 |
+| Submuestreo de no graves a varias razones | C34, C35, C36 | 1:8: es la razón natural (1:7,5) y no cambia nada |
+| Limpieza e informado | C37 (ENN), C38 (IHT), Tomek dentro de C39 | Tomek solo: ya va en SMOTE + Tomek. One-Sided Selection: es Tomek con una condensación y no agrega información. NearMiss: elige los no graves más cercanos a los graves y deja puro ruido en datos categóricos. Cluster Centroids: reemplaza casos reales por centroides sobre one-hot |
+| Combinaciones | C39 | SMOTE + ENN: variante de C39, con ENN ya medido por separado en C37 |
+| Ensambles balanceados | C40 | BalancedRF, BalancedBagging y RUSBoost: son algoritmos nuevos, superarían los dos algoritmos del bloque y repiten el submuestreo por árbol que ya mide C40 |
+| Pesos, costo, focal y `scale_pos_weight` | C29, C30 | `scale_pos_weight` con LightGBM: es el mismo peso positivo de C29 |
+| Solo umbral | C28 | Sin descarte |
+
+**Cuenta del tope.** A (10) + B (5) + C (2) + D (4) + E (6) + F (13) = 40. El desbalance es
+el 32,5 % de las filas; los bloques A a E suman 27 (67,5 %) y concentran el trabajo nuevo
+de variables, algoritmos, segmentos y datos nacionales.
 
 ## 4. Clustering (15)
 
@@ -196,7 +218,7 @@ prueba. No se publica ningún grupo con n < 10 ni hexágono con n < 2.
 | K03 | Tiempo + tipo (franja, fin de semana, `tipo_grupo`) | Arica | k-modes | `k` de 3 a 6 | Grupos fáciles de leer. Separación de gravedad baja salvo por tipo |
 | K04 | Entorno vial (`zona`, `en_ruta`, `clase_via`, `maxspeed_cat`) | Arica | Gower + PAM propio (sin `scikit-learn-extra`) | `k` de 3 a 6 | Separa por zona y vía. Sin ganancia de gravedad sobre tipo y zona |
 | K05 | Tipo + causa + vehículos (`tipo_detalle`, `causa_grupo`, `ubicacion_grupo`, pesado, moto, bici) | Arica | k-prototypes | `k` de 3 a 6 | Mejor separación que la vista actual por incluir el tipo detallado |
-| K06 | Tipo + causa + vehículos | Arica | Gower + jerárquico (enlace promedio) | Corte por silueta de Gower | Referencia para K05 |
+| K06 | Coordenadas UTM | Arica | DBSCAN | Barrido de `eps` en 100, 200, 300 y 500 m con `min_samples` = 10, elegido con el entrenamiento por silueta, número de grupos y proporción de ruido | El `eps` cambia mucho el resultado: con 100 m casi todo es ruido, con 500 m un solo bloque urbano. Se fija en el entrenamiento (spec 5.3) |
 | K07 | Tipo + causa + vehículos | Arica | Gower + HDBSCAN | `min_cluster_size` de 30 a 100 en entrenamiento | Muchos puntos de ruido. Útil para ver grupos extremos |
 | K08 | Tiempo + tipo + vehículos, en 10 componentes (PCA de one-hot) | Arica | Mezcla gaussiana (GMM), covarianza diagonal | `k` de 3 a 6 por BIC | Aproxima clases latentes. Sin ganancia sobre k-modes |
 | K09 | Detalle + composición, solo colisiones y choques | Arica | k-prototypes | `k` de 3 a 5 | Dentro del segmento hay grupos con tasa de graves que difiere de la media. Se mide con IC |
@@ -251,26 +273,27 @@ regla padre.
 
 | Punto de 5.3 | Dónde se cubre |
 |---|---|
-| SMOTENC u oversampling aleatorio parcial | C29, C30 |
-| Submuestreo de no graves a 1:1, 1:2, 1:4 y 1:8 | C31 |
-| Tomek, ENN, One-Sided Selection | C32, C33, C34 |
-| NearMiss, Cluster Centroids, Instance Hardness | C35, C36, C37 |
-| SMOTE + Tomek y SMOTE + ENN | C38, C39 |
-| EasyEnsemble, BalancedRF, BalancedBagging, RUSBoost | C40 |
-| Pesos moderados, costo y focal loss | C27, C28 |
-| Solo umbral, con y sin calibración | C26 |
-| Submuestreo nacional con corrección de tasa base | C24 |
+| SMOTENC u oversampling aleatorio parcial | C31, C32, C33 |
+| Submuestreo de no graves a 1:1, 1:2 y 1:4 (el 1:8 equivale a la razón natural) | C34, C35, C36 |
+| Tomek, ENN, One-Sided Selection | C37 (ENN), C39 (Tomek); One-Sided Selection descartado |
+| NearMiss, Cluster Centroids, Instance Hardness | C38 (IHT); NearMiss y Cluster Centroids descartados |
+| SMOTE + Tomek y SMOTE + ENN | C39 (SMOTE + ENN descartado) |
+| EasyEnsemble, BalancedRF, BalancedBagging, RUSBoost | C40 (EasyEnsemble); los otros tres descartados |
+| Pesos moderados, costo y focal loss | C29, C30 |
+| Solo umbral, con y sin calibración | C28 |
+| Submuestreo nacional con corrección de tasa base | C26 |
 | Tipo y causa con su detalle; ubicación detallada | C03, C05, C06 |
 | Composición de todos los conductores; edad y sexo de cada uno | C04, C05, C06 |
+| Asimetría de masa y categoría detallada de los vehículos | C09, C10 (columnas derivadas en la tarea 3) |
 | Contexto e interacciones; velocidad OSM | C06, C07 |
-| Modelos segmentados para colisiones + choques | C16 a C19 |
+| Modelos segmentados para colisiones + choques | C18 a C21 |
 | Métrica adicional en colisiones + choques | columna Sub de cada fila |
 | Hora cíclica o franjas | C08 |
 | Interacciones tipo × zona y moto × ruta | C07 |
-| Target encoding de comuna en la vista nacional | C23 |
+| Target encoding de comuna en la vista nacional | C25 |
 | Agrupamientos de `tipo_grupo` y `causa_grupo` | C03 frente a C02 |
 | `k` con criterio que incluya la gravedad; pesos 0/1 | K01, K02 |
-| Tamaño de hexágono y `eps` | K12 a K15 (`eps` queda en HDBSCAN, K07 y K14) |
+| Tamaño de hexágono y `eps` de DBSCAN | K12 a K15 (hexágonos); K06 (barrido de `eps`) |
 | Reglas: umbrales por percentil, soporte en conteo, reglas como clasificador | R01, R02, R09 |
 | Precisión a recall 0,60 junto al umbral de máximo F1 | todas las filas de clasificación |
 
@@ -279,19 +302,20 @@ regla padre.
 **Clasificación**
 
 - **SMOTENC y oversampling al 50/50, y SMOTENC con datos nacionales:** el 84 % de los graves del 50/50 es sintético, ya empeoró la PR-AUC entre 0,074 y 0,086 y no cabe en memoria con 367 mil filas.
-- **`class_weight='balanced'` y `scale_pos_weight = n0/n1`:** ya medidos, dentro del ruido en PR-AUC; sobrecorrigen. Solo entran los pesos moderados (C27).
+- **`class_weight='balanced'` y `scale_pos_weight = n0/n1`:** ya medidos, dentro del ruido en PR-AUC; sobrecorrigen. Solo entran los pesos moderados (C29).
 - **XGBoost:** redundante con LightGBM y CatBoost (misma familia).
 - **Stacking:** necesita los mejores modelos de la ronda 1; pasa a la ronda 2 con la calibración isotónica.
-- **Calibración isotónica:** con 577 graves en el entrenamiento se queda en la sigmoide (C26).
-- **GAM con splines:** EBM (C12) cubre el interpretable no lineal.
-- **Modelos separados para choque y para colisión:** el choque tiene 101 graves en el entrenamiento de Arica; el especialista conjunto (C19) usa el tipo como predictor.
+- **Calibración isotónica:** con 577 graves en el entrenamiento se queda en la sigmoide (C28).
+- **GAM con splines:** EBM (C14) cubre el interpretable no lineal.
+- **Modelos separados para choque y para colisión:** el choque tiene 101 graves en el entrenamiento de Arica; el especialista conjunto (C21) usa el tipo como predictor.
+- **One-Sided Selection, NearMiss, Cluster Centroids, SMOTE + ENN, BalancedRF, BalancedBagging, RUSBoost y los puntos extra de oversampling y de submuestreo (1:8):** ver la tabla de cobertura del bloque F.
 - **Modelo exclusivo de choques como primera apuesta (Codex):** misma razón.
-- **`solo_conductor`, `solo_osm`, `base+conductor`:** ya medidos en la etapa anterior (PR-AUC 0,254 y 0,194 para los dos últimos). Solo se reejecutan los que aportan al plan (C14, C15).
+- **`solo_conductor`, `solo_osm`, `base+conductor`:** ya medidos en la etapa anterior (PR-AUC 0,254 y 0,194 para los dos últimos). Solo se reejecutan los que aportan al plan (C16, C17).
 - **`arica_detalle+composicion` y `nacional_base+conductor+parte` (con atributos del conductor principal):** sensibilidad de la ronda 2; la composición ya resume a todos los conductores.
-- **Peso extra a las filas de Arica en el ajuste nacional:** es otro parámetro por buscar; ronda 2 si C21 a C23 muestran sesgo regional.
-- **Target encoding de `comuna_grupo` en Arica:** pocas categorías; se prueba solo en la vista nacional (C23).
+- **Peso extra a las filas de Arica en el ajuste nacional:** es otro parámetro por buscar; ronda 2 si C23 a C25 muestran sesgo regional.
+- **Target encoding de `comuna_grupo` en Arica:** pocas categorías; se prueba solo en la vista nacional (C25).
 - **CV anidada completa:** el costo no se justifica; la selección usa IC pareado sobre predicciones fuera de pliegue y la prueba se abre una sola vez.
-- **Naive Bayes como finalista:** entra a la lista (C13) solo como línea base.
+- **Naive Bayes como finalista:** entra a la lista (C15) solo como línea base.
 - **Variables de pasajeros, peatones o conteos de personas:** sesgo de registro y fuga.
 
 **Clustering**
@@ -300,7 +324,7 @@ regla padre.
 - **Clases latentes con librería propia:** no hay librería mantenida en los requisitos; el GMM sobre PCA (K08) es la aproximación.
 - **k-medoids de `scikit-learn-extra`:** no es compatible con scikit-learn 1.9; se implementa PAM sobre la matriz de Gower.
 - **Hexágonos de 100 m:** casi todas las celdas tendrían menos de 2 casos y no pasarían la regla de privacidad.
-- **DBSCAN con barrido de `eps` aparte:** HDBSCAN (K07, K14) lo reemplaza y evita fijar un `eps` único.
+- **Gower + jerárquico (enlace promedio):** repite lo que ya miden k-prototypes (K05) y Gower + HDBSCAN (K07) sobre la misma vista.
 - **Elegir `k` por el grupo con mayor % de graves:** sobreajusta al objetivo.
 
 **Reglas**
@@ -341,6 +365,7 @@ calcula con `scipy` en un módulo propio.
 - `arica_base+parte+detalle` (C03), `arica_base+parte+composicion` (C04),
   `arica_base+parte+detalle+composicion` (C05) y
   `arica_base+osm+parte+detalle+composicion` (C06).
-- `SEGMENTO_COLISIONES_CHOQUES` (C16 a C19, S1 y S2) e `INTERACCIONES` (C07, C11).
+- `SEGMENTO_COLISIONES_CHOQUES` (C18 a C21, S1 y S2) e `INTERACCIONES` (C07, C13, C19).
+- Pendiente para la tarea 3: columnas `asimetria_masa` y `categoria_detalle` en `resumir_conductores` y sus vistas (C09, C10).
 - Pasan `test_vistas_sin_prohibidas`, más una prueba nueva que comprueba que las
   interacciones usan columnas de la vista y ninguna prohibida.

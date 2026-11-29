@@ -111,7 +111,8 @@ st.markdown(
   graves tiene es el **{mas_grave["zona_dominante"].lower()}, de
   {mas_grave["tipo_dominante"].lower()} en vía {mas_grave["clase_via_dominante"]}**:
   {comun.porcentaje(mas_grave["pct_grave"])} de graves
-  (IC 95 %: {comun.intervalo(mas_grave["ic95_inferior"], mas_grave["ic95_superior"])} %),
+  (IC 95 %:
+  {comun.intervalo(mas_grave["ic95_inferior"], mas_grave["ic95_superior"])} %),
   frente a {comun.numero(resto["pct_grave"].min(), 1)} a
   {comun.porcentaje(resto["pct_grave"].max())} en los grupos urbanos, cuyos
   intervalos se solapan.
@@ -154,8 +155,8 @@ st.markdown(
   {int(peatonales.sum())} incluyen un atropello o la imprudencia del peatón, y
   {int(dos_ruedas.sum())} incluyen motocicletas o vehículos de dos ruedas. La
   de mayor lift es «{mejor["antecedente"].replace(" + ", " y ")}»: grave en el
-  {comun.porcentaje(100 * mejor["confianza"])} de los casos, {comun.numero(mejor["lift"], 2)}
-  veces la tasa general.
+  {comun.porcentaje(100 * mejor["confianza"])} de los casos,
+  {comun.numero(mejor["lift"], 2)} veces la tasa general.
 - **Se repiten en el tiempo.** {int(finales["se_repite"].sum())} de las
   {len(finales)} tienen lift mayor que 1 en al menos 4 de los 5 años.{texto_replica}
 """

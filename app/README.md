@@ -16,7 +16,9 @@ Aplicación del proyecto «Siniestros de tránsito en Arica y Parinacota, 2020-2
 | `datos_app/` | Únicos datos que lee la app. Los genera `scripts/exportar_app.py` |
 | `requirements.txt` | Dependencias mínimas para Streamlit Community Cloud |
 | `runtime.txt` | Versión de Python (3.12) |
-| `.streamlit/config.toml` | Tema |
+| `.streamlit/config.toml` | Tema y opciones del cliente. Es copia de `.streamlit/config.toml` de la raíz del repositorio |
+
+**Tema de Streamlit.** Streamlit busca `.streamlit/` en el directorio desde donde se lanza la app, y Community Cloud la ejecuta desde la raíz del repositorio (aquí `proyecto/`), no desde `app/`. Por eso el tema está en `.streamlit/config.toml` de la raíz y también en `app/.streamlit/config.toml`. Si cambias uno, copia el cambio al otro.
 
 ## Datos y privacidad
 
@@ -52,7 +54,7 @@ uv run --no-project --python 3.12 --with-requirements requirements.txt python -m
 
 El despliegue se hace a mano desde la cuenta de GitHub que tiene acceso al repositorio privado.
 
-1. Comprobar que en la rama `master` de `Cristhian-S1/mineria-siniestros-arica` están `app/` completa, incluida `app/datos_app/` y `app/.streamlit/config.toml`. `datos/procesados/` no se sube (está en `.gitignore`) y la app no la necesita.
+1. Comprobar que en la rama `master` de `Cristhian-S1/mineria-siniestros-arica` están `app/` completa, incluida `app/datos_app/` y `app/.streamlit/config.toml`, y en la raíz `.streamlit/config.toml`. `datos/procesados/` no se sube (está en `.gitignore`) y la app no la necesita.
 2. Entrar a <https://share.streamlit.io> con esa cuenta de GitHub. La primera vez, autorizar a Streamlit el acceso a repositorios privados cuando lo pida.
 3. Pulsar **Create app** y elegir **Deploy a public app from GitHub** (o «Yup, I have an app»).
 4. Completar:

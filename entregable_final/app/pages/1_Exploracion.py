@@ -382,9 +382,8 @@ for posicion, ambito in enumerate(datos["ambito"].unique()):
 figura.update_layout(barmode="group", yaxis_title="% de siniestros graves")
 st.plotly_chart(comun.estilo_figura(figura, alto=420), width="stretch")
 
-significativas = pruebas[
-    pruebas["significativa_5pct"] & (pruebas["contraste"].str.contains("resto del país"))
-]
+contra_el_resto = pruebas["contraste"].str.contains("resto del país")
+significativas = pruebas[pruebas["significativa_5pct"] & contra_el_resto]
 st.markdown(
     "Las barras muestran el % de graves con su intervalo del 95 %. Frente al "
     "resto del país, las diferencias que resisten la corrección por pruebas "

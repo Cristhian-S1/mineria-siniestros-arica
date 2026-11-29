@@ -7,10 +7,10 @@ import pandas as pd
 from siniestros import config
 
 
-def test_grupos_suman_23_y_existen_en_la_vista():
+def test_grupos_suman_23_y_existen_en_la_vista(ruta_procesada):
     """Los cuatro grupos cubren 23 predictores presentes en la vista."""
     vista = pd.read_csv(
-        config.PROCESADOS / "vista_clasificacion.csv",
+        ruta_procesada("vista_clasificacion.csv"),
         encoding="utf-8-sig",
         nrows=0,
     )

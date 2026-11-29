@@ -120,7 +120,7 @@ def test_resultados_sin_coordenadas():
         assert coordenadas.isdisjoint(columnas), ruta.name
 
 
-def test_pipeline_ajusta_en_pliegue():
+def test_pipeline_ajusta_en_pliegue(ruta_procesada):
     """El modelo guardado es un pipeline que transforma los datos crudos.
 
     Si el pipeline usa SMOTENC, el remuestreador va antes del
@@ -145,7 +145,7 @@ def test_pipeline_ajusta_en_pliegue():
     assert columnas_usadas <= set(config.CONJUNTOS["base+conductor+osm+parte"])
 
     vista = pd.read_csv(
-        config.PROCESADOS / "vista_clasificacion.csv",
+        ruta_procesada("vista_clasificacion.csv"),
         encoding="utf-8-sig",
         nrows=20,
     )

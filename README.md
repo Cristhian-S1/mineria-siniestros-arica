@@ -30,7 +30,9 @@ proyecto/
 ├── siniestros/               paquete común: configuración, métricas, privacidad y reglas
 ├── tests/                    pruebas con pytest del paquete, de los resultados y de la app
 ├── app/                      aplicación Streamlit (Inicio.py, pages/, comun.py y datos_app/)
-├── scripts/                  descargar_siniestros.py, descargar_osm.py, exportar_app.py, generar_informe.ps1 (+ informe_cuerpo.py, informe_ensamblar.ps1)
+├── .streamlit/               tema de Streamlit (copia de app/.streamlit/; Community Cloud lo lee desde la raíz)
+├── scripts/                  descargar_siniestros.py, descargar_osm.py, exportar_app.py, generar_informe.ps1 (+ informe_cuerpo.py, informe_ensamblar.ps1),
+│                             construir_presentacion.js (pptxgenjs) y generadores/ de los notebooks 04 a 06 (ver scripts/README.md)
 ├── informe/                  informe.md (fuente), informe.docx e informe.pdf (plantilla UTA: formato_informe.docx) y figuras/
 ├── presentacion/             presentacion_final.pptx y .pdf, capturas_app/ y la presentación de la fase 1
 ├── docs/                     explicación simple: qué se hizo y por qué
@@ -70,7 +72,12 @@ uv run --no-project --python 3.12 --with-requirements requirements.txt python -m
 uv run --no-project --python 3.12 --with-requirements requirements.txt python scripts/exportar_app.py
 ```
 
-Los CSV de `datos/` pesan más de 100 MB y no van a git: se regeneran con estos pasos.
+### Qué está versionado y qué no
+
+- **Versionado:** el código, los notebooks (con sus salidas), el informe, la presentación, `resultados/`, `app/datos_app/` (sin coordenadas por siniestro) y el snapshot de OpenStreetMap `datos/crudos/osm_arica_<fecha>.json.gz`.
+- **No versionado:** ningún CSV de `datos/crudos/` ni de `datos/procesados/`, ni de `entregable/datos/` ni de `entregable_final/datos/`. Los crudos pesan más de 100 MB. Los procesados traen coordenadas, fecha, hora y datos del conductor de cada siniestro, y el proyecto se comprometió a no publicar siniestros individuales. Están en `.gitignore`.
+- **Cómo regenerarlos:** con los pasos 1 y 2 de arriba. Los scripts de descarga (`scripts/descargar_siniestros.py` y `scripts/descargar_osm.py`) crean los crudos, y los notebooks 01 a 03 crean los CSV de `datos/procesados/`. Los notebooks 04 a 07 y los pasos siguientes necesitan esos CSV.
+- **Pruebas en un clon nuevo:** las que leen `datos/procesados/` se saltan solas si faltan los CSV. Regenera los datos para correrlas todas.
 
 ## Pruebas
 
@@ -98,7 +105,7 @@ o, con un entorno que tenga las dependencias instaladas, `streamlit run app/Inic
 ## Informe, explicación y tareas
 
 - [`informe/informe.md`](informe/informe.md): informe final con estructura de artículo (resumen, capítulos I a VIII y referencias). El `.docx` se genera con `powershell -ExecutionPolicy Bypass -File scripts/generar_informe.ps1` (requiere Word). El informe de la fase 1 está en `entregable/informe_fase1.docx`.
-- [`presentacion/presentacion_final.pptx`](presentacion/presentacion_final.pptx): presentación final (15 diapositivas), con su PDF y las capturas de la app en `presentacion/capturas_app/`.
+- [`presentacion/presentacion_final.pptx`](presentacion/presentacion_final.pptx): presentación final (15 diapositivas), con su PDF y las capturas de la app en `presentacion/capturas_app/`.  Se regenera con `scripts/construir_presentacion.js` (pasos en [`scripts/README.md`](scripts/README.md)).
 - [`entregable_final/`](entregable_final/README.md): copia para la entrega final, con su propio README para reproducir todo de punta a punta.
 - [`docs/`](docs/): explicación simple para humanos: qué se hizo y por qué.
 - [`docs/diccionario_datos.md`](docs/diccionario_datos.md): definición de cada columna de la base integrada y de las vistas. Se mantiene a mano, no lo genera ningún notebook.

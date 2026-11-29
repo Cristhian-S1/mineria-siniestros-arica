@@ -139,7 +139,9 @@ figura = go.Figure(
         x=perfiles["pct_grave"],
         y=perfiles["etiqueta"],
         orientation="h",
-        marker_color=[COLORES_GRUPOS.get(g, comun.COLOR_NEUTRO) for g in perfiles["grupo_kmeans"]],
+        marker_color=[
+            COLORES_GRUPOS.get(g, comun.COLOR_NEUTRO) for g in perfiles["grupo_kmeans"]
+        ],
         error_x=dict(
             type="data",
             symmetric=False,

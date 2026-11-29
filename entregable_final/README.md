@@ -93,7 +93,7 @@ o, con el entorno de pip activado, `streamlit run app/Inicio.py`. La app se abre
 
 ## Datos
 
-Los datos crudos se incluyen en esta entrega para que los resultados se puedan repetir exactamente. Los CSV de `datos/crudos/` pesan más de 100 MB y no van al repositorio de git (están en `.gitignore`); se entregan junto a esta carpeta.
+Los datos crudos se incluyen en esta entrega para que los resultados se puedan repetir exactamente. Los CSV de `datos/crudos/` pesan más de 100 MB y no van al repositorio de git (están en `.gitignore`); se entregan junto a esta carpeta. Los CSV de `datos/procesados/` tampoco van a git, porque traen coordenadas por siniestro: se regeneran con los notebooks 01 a 03 (ver arriba).
 
 | Archivo | Fuente | Descarga |
 | :---- | :---- | :---- |
@@ -105,10 +105,10 @@ Los datos crudos se incluyen en esta entrega para que los resultados se puedan r
 Para volver a descargarlos:
 
 ```sh
-python scripts/descargar_siniestros.py --out datos/crudos/siniestros_arica_2020_2025.csv
-python scripts/descargar_siniestros.py --nacional --out datos/crudos/siniestros_nacional_2020_2025.csv
-python scripts/descargar_siniestros.py --personas --nacional --out datos/crudos/personas_vehiculos_2020_2024.csv
-python scripts/descargar_osm.py
+uv run --no-project --python 3.12 --with-requirements requirements.txt python scripts/descargar_siniestros.py --out datos/crudos/siniestros_arica_2020_2025.csv
+uv run --no-project --python 3.12 --with-requirements requirements.txt python scripts/descargar_siniestros.py --nacional --out datos/crudos/siniestros_nacional_2020_2025.csv
+uv run --no-project --python 3.12 --with-requirements requirements.txt python scripts/descargar_siniestros.py --personas --nacional --out datos/crudos/personas_vehiculos_2020_2024.csv
+uv run --no-project --python 3.12 --with-requirements requirements.txt python scripts/descargar_osm.py
 ```
 
 CONASET y OpenStreetMap cambian con el tiempo, así que una descarga nueva puede dar cifras algo distintas a las del informe.

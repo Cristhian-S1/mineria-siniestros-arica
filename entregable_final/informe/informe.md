@@ -304,7 +304,7 @@ La Figura 9 agrega los siniestros de la ciudad en hexágonos de 250 m. Hay 355 h
 
 La Tabla 8 muestra cuántas reglas quedan tras cada filtro. FP-Growth encontró 78.548 conjuntos frecuentes y 302.026 reglas con confianza de al menos 0,25. De ellas, 482 terminan en `grave = 1`, y el filtro de redundancia las reduce a 186.
 
-Los filtros de lift, significancia y repetición no descartaron ninguna regla. Una confianza de 0,25 ya implica un lift cercano a 2,1, todas las reglas tienen q menor que 0,05, y las 186 tienen lift mayor que 1 en al menos 4 años (170 en los cinco y 16 en cuatro). En la prueba, que no se usó para filtrar, 177 de las 186 mantienen un lift mayor que 1 y 155 de al menos 1,5.
+Los filtros de lift, significancia y repetición no descartaron ninguna regla. Una confianza de 0,25 ya implica un lift cercano a 2,1, todas las reglas tienen q menor que 0,05, y las 186 tienen lift mayor que 1 en al menos 4 años (170 en los cinco y 16 en cuatro). En la prueba, que no se usó para filtrar, 177 de las 186 mantienen un lift mayor que 1 y 155 de al menos 1,5. Como los valores p se calculan sobre los mismos datos que ya se filtraron por lift, deben leerse como algo optimistas.
 
 **Tabla 8.** Reglas que quedan tras cada paso (entrenamiento; las dos últimas filas son informativas).
 
@@ -410,7 +410,7 @@ Los conteos indican un probable cambio desde 2023 en la forma de registrar el ve
 
 El cambio afecta sobre todo a lo que usa el grupo `conductor`. Las reglas con ítems de dos ruedas o de fuga (27 de las 186 y 3 de las 15 finales) pueden reflejar el registro y no solo el siniestro, y por eso se marcan. El modelo elegido (`base + osm + parte`) no usa la familia del vehículo del conductor, así que el cambio no lo afecta de forma directa.
 
-En el mismo período ocurre otro hecho que sí afecta al modelo. Los siniestros con motocicleta de 2024, según la marca del parte, fueron menos graves: el 23,6 % de los 55 de ese año, frente al 37,9 % de los 214 de 2020-2023 (36,8 % a 39,4 % por año). Como el modelo aprendió que la motocicleta se asocia a la gravedad, esa caída baja su precisión en 2024. No se sabe si se debe al registro o a un cambio real. La mayor proporción de alertas en 2024 (18,3 % frente a 15,3 % en la prueba) no queda explicada con estos datos.
+En el mismo período ocurre otro hecho que sí afecta al modelo. Los siniestros con motocicleta de 2024, según la marca del parte, fueron menos graves: el 23,6 % de los 55 de ese año, frente al 37,9 % de los 214 de 2020-2023 (36,8 % a 39,4 % por año). Como el modelo aprendió que la motocicleta se asocia a la gravedad, esa caída probablemente contribuye a la baja de precisión en 2024 (p = 0,057). No se sabe si se debe al registro o a un cambio real. La mayor proporción de alertas en 2024 (18,3 % frente a 15,3 % en la prueba) no queda explicada con estos datos.
 
 Este hallazgo coincide con la advertencia de Mannering (2018) sobre la inestabilidad temporal. Con una partición aleatoria el cambio queda repartido entre entrenamiento y prueba y no se nota; la revisión de los conteos y de las reglas por año permitió verlo.
 

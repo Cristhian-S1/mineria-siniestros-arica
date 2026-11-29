@@ -98,7 +98,9 @@ reglas["items"] = reglas["antecedente"].str.split(SEPARADOR, regex=False)
 todos_items = sorted(
     {
         item
-        for antecedente in pd.concat([finales["antecedente"], candidatas["antecedente"]])
+        for antecedente in pd.concat(
+            [finales["antecedente"], candidatas["antecedente"]]
+        )
         for item in antecedente.split(SEPARADOR)
     }
 )

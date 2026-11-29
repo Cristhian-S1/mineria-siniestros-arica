@@ -20,3 +20,4 @@ entregable/datos/crudos/*.csv
 
 entregable_final/datos/crudos/*.csv
 entregable_final/datos/procesados/*.csv
+entregable/datos/procesados/*.csv

@@ -59,9 +59,19 @@ VISTAS: dict[str, list[str]] = {
     ],
     "solo_conductor": list(CONDUCTOR),
     "solo_osm": BASE_TEMPORAL + OSM,
+    # Ablaciones para separar colisiones y choques graves de leves (plan T2):
+    # primero el detalle del parte, después la composición de los conductores.
+    "arica_base+parte+detalle": BASE_ARICA + PARTE + DETALLE_PARTE,
+    "arica_base+parte+composicion": BASE_ARICA + PARTE + COMPOSICION,
+    "arica_base+parte+detalle+composicion": (
+        BASE_ARICA + PARTE + DETALLE_PARTE + COMPOSICION
+    ),
     # Arica con el detalle del parte y la composición de los conductores.
     "arica_detalle+composicion": (
         BASE_ARICA + PARTE + DETALLE_PARTE + CONDUCTOR + COMPOSICION
+    ),
+    "arica_base+osm+parte+detalle+composicion": (
+        BASE_ARICA + OSM + PARTE + DETALLE_PARTE + COMPOSICION
     ),
     # Nacionales: sin OpenStreetMap y con region y comuna.
     # nacional_base es también la vista nacional "antes del hecho".
@@ -79,3 +89,19 @@ VISTAS_NACIONALES = (
     "nacional_base+conductor+parte",
     "nacional_detalle+composicion",
 )
+
+# Segmento donde se pierde el rendimiento: de los 75 graves no detectados en la
+# prueba de Arica, 53 son colisiones y choques. Se define por ``tipo_grupo``
+# (se conoce en el parte), nunca por ``grave``.
+SEGMENTO_COLISIONES_CHOQUES = ("COLISION", "CHOQUE")
+
+# Pares de columnas que se cruzan como interacción explícita (plan T2, C08).
+# Todas existen en ``arica_detalle+composicion``; ``noche`` y ``fin_de_semana``
+# se derivan de ``hora`` y ``dia_semana`` dentro del pipeline, no son columnas.
+INTERACCIONES: dict[str, tuple[str, str]] = {
+    "tipo_x_zona": ("tipo_grupo", "zona"),
+    "tipo_x_ruta": ("tipo_grupo", "en_ruta"),
+    "moto_x_ruta": ("hay_moto", "en_ruta"),
+    "pesado_x_tipo": ("hay_pesado", "tipo_grupo"),
+    "tipo_detalle_x_ubicacion_detalle": ("tipo_detalle", "ubicacion_detalle"),
+}

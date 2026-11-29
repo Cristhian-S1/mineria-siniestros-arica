@@ -415,3 +415,13 @@ def test_auditar_coordenadas(base_nacional):
     assert {"anio", "region", "n"} <= set(auditoria.columns)
     assert auditoria["n"].sum() == len(base_nacional)
     assert auditoria.attrs["par_elegido"] in {"Latitud/longitud", "lat/lon"}
+
+
+def test_interacciones_y_segmento_usan_columnas_de_las_vistas():
+    from exp.vistas import INTERACCIONES, SEGMENTO_COLISIONES_CHOQUES, VISTAS
+
+    columnas = set(VISTAS["arica_detalle+composicion"])
+    for nombre, par in INTERACCIONES.items():
+        assert set(par) <= columnas, f"{nombre} usa columnas fuera de la vista"
+        assert not set(par) & PROHIBIDAS, nombre
+    assert set(SEGMENTO_COLISIONES_CHOQUES) == {"COLISION", "CHOQUE"}

@@ -10,9 +10,11 @@ Los choques de tránsito en Arica y Parinacota entre 2020 y 2024. Queremos saber
 
 Las preguntas de investigación, aprobadas por el equipo el 16-11-2026, son:
 
-1. **RQ1:** ¿Qué atributos del siniestro, del conductor y de la vía se asocian a que un siniestro sea grave, y cuánto mejora la clasificación al sumar la información del parte policial, del conductor y de OSM, con validación temporal?
+1. **RQ1:** ¿Qué atributos del siniestro, del conductor y de la vía se asocian a que un siniestro sea grave, y cuánto mejora la clasificación al sumar la información del parte policial, del conductor y de OSM?
 2. **RQ2:** ¿Qué tipologías de siniestros existen en Arica y Parinacota, dónde se concentran y cómo se distribuye la gravedad en cada una?
 3. **RQ3:** ¿Qué combinaciones de condiciones (tipo, causa, horario, zona, vía y conductor) se asocian con que un siniestro sea grave, y cuáles de ellas se repiten en los distintos años del período 2020-2024?
+
+El 28-11-2026 el equipo quitó «con validación temporal» de RQ1. La validación es ahora una partición estratificada 80/20 por año y gravedad, con validación cruzada de 5 pliegues dentro del entrenamiento y una comprobación temporal aparte (entrenar con 2020-2023 y probar con 2024).
 
 ## 2. Las tres fuentes y cómo se unen
 
@@ -95,11 +97,16 @@ CRISP-DM permite volver atrás, y eso nos pasó: algunos cortes y descartes del 
 - **Decidimos** dejar fuera las fuentes de datos.gob de feriados, colegios y urgencias, porque OSM ya trae colegios y centros de salud.
 - **Decidimos** no guardar la calle ni la dirección exacta, porque no aportan al análisis y no queremos publicar direcciones.
 
-## 5. Próximas etapas del proyecto
+## 5. Qué encontramos: respuestas a las preguntas
 
-- **Modelos** de clasificación, clustering y reglas de asociación. Son las etapas 2, 3 y 4.
-- **Aplicación Streamlit** e **informe final**. Llegan después. El informe de la entrega parcial está en [`informe/informe.md`](../informe/informe.md).
-- **Fijar los modelos y sus parámetros antes de mirar 2024.** Si los cambiamos después de ver la prueba, la prueba deja de valer.
+El detalle está en [`04_clasificacion.md`](04_clasificacion.md), [`05_clustering.md`](05_clustering.md), [`06_reglas.md`](06_reglas.md) y [`07_contexto_nacional.md`](07_contexto_nacional.md). El informe final está en [`informe/informe.md`](../informe/informe.md); la copia del informe de la entrega parcial quedó en `entregable/informe_fase1.docx`.
+
+- **RQ1.** Lo que más se asocia a que un siniestro sea grave es el tipo (atropello y volcadura), que participe una motocicleta, la causa (imprudencia del peatón, velocidad, alcohol) y la hora. El parte policial es la fuente que más aporta: con él la PR-AUC sube de 0,17 a 0,38. El conductor ayuda solo si falta el parte, y OSM casi no suma. El mejor modelo (HGB) encuentra 69 de los 144 graves de la prueba con una precisión de 0,37. Sirve para describir, no para anticipar, porque el parte se escribe después del choque.
+- **RQ2.** Hay un grupo rural (volcaduras en vías troncales) con 18,1 % de graves y tres grupos urbanos con 9 % a 12 %, que casi no se diferencian. La ciudad de Arica es una sola gran zona de concentración, y los siniestros aislados del campo tienen el doble de graves. Las celdas con más siniestros tienden a tener menos graves.
+- **RQ3.** Quedaron 186 reglas que terminan en grave y se repiten casi todos los años. De las 15 finales, 12 hablan de atropellos o de la imprudencia del peatón (de noche, de madrugada, en fin de semana) y 3 de motocicletas.
+- **Contexto nacional.** Arica tiene más graves que el resto del país (11,76 % frente a 9,99 %), pero la diferencia está solo en la zona urbana, y cerca de la mitad se explica porque Arica tiene más atropellos. En todos los ámbitos los atropellos y las volcaduras son los tipos más graves, el choque el menos grave, y la zona rural tiene más graves que la urbana.
+
+Falta publicar la aplicación Streamlit en Streamlit Community Cloud y poner el enlace en el informe.
 
 ## 6. ¿Dónde está cada cosa?
 

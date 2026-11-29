@@ -62,7 +62,7 @@ try {
         $par = $f.Parent.Paragraphs.Item(1)
         $par.Range.InsertParagraphAfter()
         $sub = $par.Next().Range
-        $sub.Text = "Informe de la fase 1: comprensión y preprocesamiento de los datos"
+        $sub.Text = "Informe final: clasificación, clustering y reglas de asociación con datos de CONASET y OpenStreetMap"
         $sub.Font.Bold = $false; $sub.Font.Italic = $false; $sub.Font.Size = 13
         $sub.ParagraphFormat.Alignment = 1
         $sub.ParagraphFormat.SpaceBefore = 6

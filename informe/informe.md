@@ -1,104 +1,63 @@
-<!-- Fuente del informe de la fase 1. El .docx se genera con scripts/generar_informe.ps1 y la plantilla informe/formato_informe.docx. -->
+<!-- Fuente del informe final (estructura de artículo). El .docx se genera con scripts/generar_informe.ps1 y la plantilla informe/formato_informe.docx. La copia del informe de la fase 1 está en entregable/informe_fase1.docx. -->
+
+# RESUMEN
+
+Los siniestros de tránsito de Arica y Parinacota, región fronteriza del norte de Chile, tienen una proporción de casos graves mayor que la del resto del país, pero no se habían estudiado con minería de datos. Este trabajo identifica los factores asociados a la gravedad de 6.129 siniestros registrados entre 2020 y 2024, integrando la base de siniestros y la de personas y vehículos de CONASET con la red vial de OpenStreetMap. Siguiendo CRISP-DM y con control explícito de las variables que revelan el resultado, se compararon cinco clasificadores con validación cruzada estratificada, una prueba única y una comprobación temporal; se agruparon los siniestros con k-means, DBSCAN y HDBSCAN; y se extrajeron reglas con FP-Growth y umbrales fijados de antemano. El mejor modelo, HistGradientBoosting, alcanzó una PR-AUC de 0,375 en la prueba (0,118 al azar) y detectó 69 de los 144 graves. El parte policial explicó casi todo ese desempeño: la PR-AUC subió de 0,172 a 0,377 al agregarlo, mientras que OpenStreetMap sumó 0,006. El clustering separó un grupo rural con 18,1 % de graves de tres grupos urbanos con 9,3 % a 11,6 %. De 186 reglas significativas y estables entre años, 12 de las 15 finales combinan atropellos o imprudencia del peatón con la noche, el fin de semana u otras condiciones. Arica supera al resto del país (11,76 % frente a 9,99 %) solo en zona urbana, y se detectó un cambio de registro en 2023. Los resultados se publican en una aplicación Streamlit.
+
+**Palabras clave:** siniestros de tránsito; gravedad; minería de datos; reglas de asociación; OpenStreetMap; Chile.
 
 # I. INTRODUCCIÓN
 
-Los siniestros de tránsito dejan cada año personas fallecidas y lesionadas en Chile. CONASET publica los registros de Carabineros sobre estos hechos, y con ellos se puede estudiar en qué condiciones un siniestro termina siendo grave. Este proyecto estudia la región de Arica y Parinacota entre 2020 y 2024.
+Los siniestros de tránsito dejan cada año personas fallecidas y lesionadas en Chile. La Comisión Nacional de Seguridad de Tránsito (CONASET) publica los registros que Carabineros levanta sobre estos hechos, y con ellos se puede estudiar en qué condiciones un siniestro termina siendo grave.
 
-Este informe presenta la primera fase del proyecto, que consiste en comprender y preparar los datos. Se unen tres fuentes públicas: la base de siniestros y la de personas y vehículos de CONASET, y la red vial de OpenStreetMap (OSM). El resultado es una base integrada y una versión preparada para cada técnica que se aplicará después: clasificación, clustering y reglas de asociación.
+Arica y Parinacota es la región más al norte del país y limita con Perú y Bolivia. Entre 2020 y 2024 CONASET registró en ella 6.129 siniestros, de los cuales 721 (11,76 %) dejaron al menos un fallecido o un lesionado grave. En el mismo período, el porcentaje del resto del país fue de 9,99 %. Saber qué condiciones acompañan a los siniestros graves de la región sirve para orientar la fiscalización y la información a la ciudadanía.
 
-# II. PLANTEAMIENTO DEL PROYECTO
+La literatura sobre gravedad de siniestros usa sobre todo modelos que combinan muchos árboles de decisión. Varios trabajos advierten que los patrones cambian con el tiempo (Mannering, 2018), que las clases están desbalanceadas (Wen et al., 2021) y varias evaluaciones usan atributos que solo se conocen después del hecho. Para Chile hay estudios con CONASET a escala nacional (Córdova et al., 2025), y los datos de la vía tomados de OpenStreetMap (OSM) se han usado en ciudades grandes (Huang et al., 2023).
 
-## 2.1. Contexto y problema
+Entre los trabajos revisados no hay estudios sobre Arica y Parinacota, ni uno que combine siniestros, personas y OSM, ni uno que aplique clasificación, clustering y reglas de asociación sobre la misma base. Los datos de CONASET se publican en tablas separadas y sin describir la vía, de modo que unirlos es un trabajo previo a cualquier análisis.
 
-Arica y Parinacota es la región más al norte de Chile y limita con Perú y Bolivia. Entre 2020 y 2024 CONASET registró en ella 6.129 siniestros de tránsito, el 1,67 % de los 367.527 del país. De ellos, 721 (11,76 %) dejaron un fallecido o un lesionado grave.
+Este trabajo responde tres preguntas de investigación:
 
-El porcentaje de siniestros graves difiere por zona: 17,9 % en la rural y 10,5 % en la urbana. Conocer qué condiciones se asocian a los siniestros graves permite orientar la fiscalización y la información a la ciudadanía.
-
-Los datos de CONASET son públicos, pero se publican en tablas separadas (siniestros y personas o vehículos) y sin describir la vía. OSM describe la vía, con cobertura desigual.
-
-La literatura usa sobre todo modelos que combinan muchos árboles de decisión, como Random Forest; pocos trabajos validan en el tiempo y varios usan atributos conocidos solo después del hecho. Para Chile hay estudios con CONASET a escala nacional.
-
-Entre los trabajos revisados no hay estudios sobre Arica y Parinacota, ni uno que combine siniestros, personas y OSM, ni uno que aplique clasificación, clustering y reglas sobre la misma base.
-
-El problema que aborda el proyecto es, por tanto, identificar qué condiciones del siniestro, del conductor y de la vía se asocian a la gravedad en la región, con datos públicos que hoy están dispersos. Esta primera fase prepara esos datos para responderlo.
-
-## 2.2. Preguntas de investigación
-
-- RQ1. ¿Qué atributos del siniestro, del conductor y de la vía se asocian a que un siniestro sea grave, y cuánto mejora la clasificación al sumar la información del parte policial, del conductor y de OSM, con validación temporal?
+- RQ1. ¿Qué atributos del siniestro, del conductor y de la vía se asocian a que un siniestro sea grave, y cuánto mejora la clasificación al sumar la información del parte policial, del conductor y de OSM?
 - RQ2. ¿Qué tipologías de siniestros existen en Arica y Parinacota, dónde se concentran y cómo se distribuye la gravedad en cada una?
 - RQ3. ¿Qué combinaciones de condiciones (tipo, causa, horario, zona, vía y conductor) se asocian con que un siniestro sea grave, y cuáles de ellas se repiten en los distintos años del período 2020-2024?
 
-Ninguna busca riesgo por habitante ni causalidad: no hay datos de población ni de tránsito. Son asociaciones entre siniestros registrados.
+Ninguna busca riesgo por habitante ni causalidad, porque no hay datos de población ni de tránsito. Son asociaciones entre siniestros registrados.
 
-## 2.3. Objetivos
+El objetivo general es identificar y caracterizar, mediante clasificación, clustering y reglas de asociación, los factores asociados a la gravedad de los siniestros de tránsito en Arica y Parinacota (2020-2024), integrando la base de siniestros y la de personas y vehículos de CONASET con la red vial de OSM, contrastarlos con el Norte, el Centro-Sur y el país, y ponerlos a disposición de la ciudadanía en una aplicación Streamlit. Los objetivos específicos son:
 
-El objetivo general es identificar y caracterizar, mediante clasificación, clustering y reglas de asociación, los factores asociados a la gravedad de los siniestros de tránsito en Arica y Parinacota (2020-2024), integrando la base de siniestros y la de personas y vehículos de CONASET con la red vial de OpenStreetMap, y ponerlos a disposición de la ciudadanía en una aplicación Streamlit. El total nacional se usa solo como contexto.
+1. Construir una base integrada de siniestros, conductor y vía, reproducible y sin fuga, y prepararla según cada técnica.
+2. Comparar clasificadores de gravedad y medir cuánto aportan el parte policial, el conductor y OSM (RQ1).
+3. Encontrar tipologías y concentraciones espaciales de siniestros y describir su gravedad (RQ2).
+4. Extraer reglas interpretables que terminen en `grave = 1` y comprobar si se repiten entre años (RQ3).
+5. Comprobar si los patrones de Arica se repiten en el Norte, el Centro-Sur y el país.
+6. Construir una aplicación Streamlit que explique los resultados y sus límites.
 
-Hay un objetivo específico por cada etapa del proyecto, y cada uno tiene sus tareas.
+Las principales contribuciones de este trabajo son: (i) una base integrada y reproducible de siniestros, conductores y vía para Arica y Parinacota, con control explícito de las variables que revelan el resultado; (ii) una comparación de clasificadores que mide por separado el aporte del parte policial, del conductor y de OSM, y que muestra que el parte explica casi toda la capacidad de clasificar; (iii) una tipología de siniestros y un mapa de concentraciones, agregado para no exponer ubicaciones exactas, que separa un grupo rural de mayor gravedad; (iv) un conjunto de 15 reglas con umbrales fijados antes de minar, corrección por comparaciones múltiples y revisión año a año; (v) la identificación de un cambio en el registro de 2023 que afecta a la fuga y a los vehículos de dos ruedas; y (vi) una aplicación web que pone estos resultados a disposición de la ciudadanía.
 
-1. Preprocesamiento (fase 1, este informe). Construir una base integrada de siniestros, conductor y vía, reproducible y sin fuga, y prepararla según cada técnica.
-   - Integrar siniestros, personas y OSM por llave y por ubicación, midiendo la calidad del enlace.
-   - Tratar nulos, atípicos y categorías raras sin usar la validación ni la prueba.
-   - Definir `grave`, excluir las columnas con fuga, fijar la partición temporal y generar una vista por técnica.
+El capítulo II revisa los trabajos relacionados. El III describe las fuentes, la metodología y el diseño experimental. El IV presenta los resultados ordenados por pregunta de investigación y el V los discute. El VI describe la aplicación web, el VII las limitaciones y el VIII las conclusiones.
 
-2. Clasificación (RQ1). Comparar clasificadores de gravedad con validación temporal y medir cuánto aportan el conductor y OSM.
-   - Entrenar una línea base, regresión logística, árbol, random forest y gradient boosting con 2020-2022.
-   - Ajustar los hiperparámetros y el umbral con 2023 y evaluar una sola vez en 2024.
-   - Comparar los conjuntos de variables, con y sin `parte`, con PR-AUC, F1 y recall de la clase grave.
+# II. TRABAJOS RELACIONADOS
 
-3. Clustering (RQ2). Encontrar tipologías y concentraciones espaciales de siniestros y describir su gravedad.
-   - Agrupar con k-means, elegir *k* con métricas internas y medir cuánto cambian los grupos según el peso de las variables 0/1.
-   - Detectar concentraciones con DBSCAN y HDBSCAN sobre las coordenadas.
-   - Describir cada grupo según `grave` y comprobar su estabilidad entre 2020-2022 y 2023-2024.
+Este capítulo compara los trabajos sobre gravedad de siniestros según los datos que usan, las técnicas que aplican, sus resultados y sus limitaciones. La Tabla 1 resume los más cercanos a este trabajo.
 
-4. Reglas de asociación (RQ3). Extraer reglas interpretables que terminen en `grave = 1`.
-   - Generar reglas con FP-Growth y umbrales fijados antes de mirar los resultados.
-   - Descartar las reglas cuyas condiciones no agregan información, comparando su lift con el de cada condición por separado.
-   - Comprobar si se repiten en los distintos años y controlar los falsos hallazgos que aparecen al probar muchas reglas, con el procedimiento de Benjamini-Hochberg.
+## 2.1. Clasificación de la gravedad
 
-5. Comparación territorial y contexto nacional. Situar a Arica frente al total nacional, de forma descriptiva.
-   - Calcular el porcentaje anual de graves de Arica y del país con la misma definición.
-   - Repetir la descripción por tipo de siniestro y zona con el total nacional.
-   - Acompañar las diferencias con intervalos de confianza y declarar las diferencias de registro como limitación.
+Las revisiones coinciden en que los modelos que combinan muchos árboles de decisión son los más usados. Santos et al. (2022), con 56 estudios, encuentran que Random Forest fue el mejor algoritmo en el 29 % de los trabajos, pero advierten que faltan estudios sobre causas, sobre diferencias entre casos que los datos no registran y sobre cómo cambian los patrones con el tiempo. Mannering (2018) muestra que los factores asociados a la gravedad no son estables entre años, lo que obliga a revisar la estabilidad temporal de cualquier resultado.
 
-6. Aplicación web. Construir una aplicación Streamlit que explique a la ciudadanía los resultados y sus límites.
-   - Leer los CSV procesados y los resultados calculados de antemano, sin entrenar modelos dentro de la aplicación.
-   - Organizarla en seis módulos (presentación, exploración, clasificación, clustering, reglas y conclusiones), con fuentes y limitaciones en cada uno.
-   - Mostrar los mapas por zonas agrupadas, para no exponer ubicaciones exactas.
+Wen et al. (2021) señalan que se usan técnicas para equilibrar las clases (sobremuestreo y submuestreo) a pesar de sus límites, y Ali et al. (2024), que las clases de gravedad se definen de forma inconsistente. Kotsyubynska et al. (2026), en un metaanálisis de 74 estudios, reportan que el 45 % se validó solo con una división de los datos o con validación cruzada dentro de la misma fuente, y que combinar el remuestreo con dar más peso a la clase minoritaria subió la detección de casos fatales de 42,1 % a 73,6 %.
 
-## 2.4. Alcance y resultados esperados
+## 2.2. Chile y Latinoamérica
 
-Se analizan siniestros ya ocurridos y reportados en 2020-2024. La unidad es el siniestro, y la persona se usa solo para obtener atributos de los conductores. Los siniestros de 2025 se conservan aparte.
+Para Chile, Córdova et al. (2025) usan la base de CONASET 2017-2022 a escala nacional para estudiar la gravedad de las lesiones de peatones: k-means para agrupar siniestros fatales y graves, y Random Forest y SVM para predecir la gravedad. Su resumen no describe validación temporal ni atributos de la vía. En Colombia, Angarita-Zapata et al. (2021) comparan AutoML y aprendizaje clásico en tres ciudades; AutoGluon y CatBoost resultan competitivos con clases desbalanceadas, y el estudio se centra en elegir el modelo.
 
-No se predice dónde ocurrirá un siniestro, porque la base no incluye los casos en que no pasó nada. Tipo, causa y personas se conocen después del hecho, así que los modelos solo describen asociaciones. No se usan población, parque vehicular ni clima, y esta fase no incluye modelos.
+Gabardo et al. (2025) obtienen un AUC-ROC de 0,99 al clasificar si hubo fallecidos en rutas federales del sur de Brasil (2021-2024) con RF, kNN, MLP y SMOTE; el resumen no aclara si la partición fue temporal ni qué variables posteriores al hecho se excluyeron. Merino-Vivanco et al. (2026), en Loja (Ecuador), entrenan con 2020-2024, prueban en 2025 y limitan los predictores para reducir la fuga, con un AUC de 0,766. Como los datos y diseños difieren, los valores de AUC no son comparables entre estudios, aunque la fuga es una de las posibles fuentes de resultados optimistas.
 
-Se espera obtener (i) los factores asociados a la gravedad y su estabilidad en el tiempo, (ii) cuánto aportan el conductor y la vía a la clasificación, (iii) un número reducido de tipologías con su perfil de gravedad y (iv) un conjunto acotado de reglas con soporte, confianza y lift verificados.
+## 2.3. Datos de la vía y del entorno urbano
 
-## 2.5. Organización del informe
+Huang et al. (2023) unen 2,8 millones de siniestros de EE. UU. (2016-2021) con datos de las vías de OSM y predicen gravedad por nodo con redes neuronales de grafos, que superan a las líneas base. J. Wang et al. (2023) combinan registros policiales de Shenyang (2.022 siniestros) con la densidad de puntos de interés y de red vial en 500 m; con RF-SHAP, la densidad de comercios y servicios figura entre los factores de mayor peso. En ambos casos el entorno ayuda a explicar la gravedad, aunque se trata de ciudades grandes.
 
-El capítulo III revisa el estado del arte y el IV describe las fuentes. El V presenta la metodología y el VI, la unión de las tres fuentes. El VII analiza la base integrada y el VIII justifica el preprocesamiento de cada técnica a partir de ese análisis. Los capítulos IX y X presentan las limitaciones y las conclusiones.
-
-# III. ESTADO DEL ARTE
-
-Este capítulo compara los trabajos sobre gravedad de siniestros según los datos que usan, las técnicas que aplican, sus resultados y sus limitaciones. La Tabla 1 resume los más cercanos a este proyecto.
-
-## 3.1. Clasificación de la gravedad
-
-Las revisiones coinciden en que los modelos que combinan muchos árboles de decisión son los más usados. Santos et al. (2022), con 56 estudios, encuentran que Random Forest fue el mejor algoritmo en el 29 % de los trabajos, pero advierten que faltan estudios sobre causas, sobre diferencias entre casos que los datos no registran y sobre cómo cambian los patrones con el tiempo (Mannering, 2018).
-
-Wen et al. (2021) señalan que se usan técnicas para equilibrar las clases (sobremuestreo y submuestreo) a pesar de sus límites, y Ali et al. (2024), que las clases de gravedad se definen de forma inconsistente. Kotsyubynska et al. (2026), en un metaanálisis de 74 estudios, reportan que el 45 % se validó solo con una división de los datos o con validación cruzada dentro de la misma fuente, y que combinar el remuestreo (repetir o quitar casos para equilibrar las clases) con dar más peso a la clase minoritaria subió la detección de casos fatales de 42,1 % a 73,6 %.
-
-## 3.2. Chile y Latinoamérica
-
-Para Chile, Córdova et al. (2025) usan la base de CONASET 2017-2022 a escala nacional: k-means para agrupar siniestros fatales y graves, y Random Forest y SVM para predecir gravedad. Su resumen no describe validación temporal ni atributos de la vía. En Colombia, Angarita-Zapata et al. (2021) comparan AutoML y aprendizaje clásico en tres ciudades; AutoGluon y CatBoost resultan competitivos con clases desbalanceadas, y el estudio se centra en elegir el modelo.
-
-Gabardo et al. (2025) obtienen AUC-ROC de 0,99 al clasificar si hubo fallecidos en rutas federales del sur de Brasil (2021-2024) con RF, kNN, MLP y SMOTE; el resumen no aclara si la partición fue temporal ni qué variables posteriores al hecho se excluyeron. Merino-Vivanco et al. (2026), en Loja (Ecuador), entrenan con 2020-2024, prueban en 2025 y limitan los predictores para reducir fuga. Informan un AUC de 0,766. Como los datos y diseños difieren, los valores de AUC no son comparables entre estudios, aunque la fuga es una de las posibles fuentes de resultados optimistas.
-
-## 3.3. Datos de la vía y del entorno urbano
-
-Huang et al. (2023) unen 2,8 millones de siniestros de EE. UU. (2016-2021) con datos de las vías de OSM y predicen gravedad por nodo con redes neuronales de grafos, que superan a las líneas base. J. Wang et al. (2023) combinan registros policiales de Shenyang (2.022 siniestros) con densidad de puntos de interés y de red vial en 500 m; con RF-SHAP, la densidad de comercios y servicios figura entre los factores de mayor peso. En ambos casos el entorno ayuda a explicar la gravedad, aunque se trata de ciudades grandes.
-
-## 3.4. Clustering y reglas de asociación
+## 2.4. Clustering y reglas de asociación
 
 En clustering espacial, D. Wang et al. (2023) identifican 39 puntos negros en Hangzhou con HDBSCAN (3.536 siniestros en tres meses), que supera a DBSCAN y k-means. Roy et al. (2026) lo aplican en Siliguri (India), ciudad ubicada en una ruta de transporte entre países, y agrupan el 81,9 % de los incidentes. Según sus resúmenes, ambos ubican dónde se concentran los siniestros, sin medir su gravedad.
 
@@ -108,22 +67,24 @@ En reglas, Gu et al. (2022) extraen 1.452 reglas con el algoritmo Apriori a part
 
 | Trabajo | Datos | Técnicas | Limitación |
 |----------------|--------------------|----------------|----------------------------|
-| Córdova et al. (2025) | CONASET, 2017-2022, nacional | k-means, RF, SVM | Escala nacional; el resumen no describe validación temporal ni variables de la vía |
+| Córdova et al. (2025) | CONASET, 2017-2022, nacional; peatones | k-means, RF, SVM | Escala nacional; el resumen no describe validación temporal ni variables de la vía |
 | Merino-Vivanco et al. (2026) | Loja (Ecuador), 3.349 eventos | Regresión logística, RF, XGBoost | Una ciudad intermedia; sin datos de tránsito |
 | Huang et al. (2023) | 2,8 millones de siniestros de EE. UU. y OSM | Redes neuronales de grafos | No evalúa la calidad de OSM |
 | J. Wang et al. (2023) | Shenyang, 2.022 siniestros, POI y red | RF-SHAP, Apriori | Una ciudad; muestra pequeña |
 | Gu et al. (2022) | 1.068 siniestros con varios fallecidos, China | Apriori | Umbrales por ensayo y error; solo casos graves |
 | D. Wang et al. (2023) | 3.536 siniestros de Hangzhou | HDBSCAN | Ubica dónde se concentran, sin gravedad |
 
-## 3.5. Vacío identificado
+## 2.5. Brecha de investigación
 
-Los trabajos revisados muestran cuatro vacíos. Casi no hay evidencia para regiones fronterizas del norte de Chile. Ninguno de ellos combina siniestros, personas o vehículos y atributos de OSM. Pocos validan en el tiempo o declaran qué variables posteriores al hecho excluyeron. Y ninguno reúne clasificación, clustering y reglas de asociación sobre la misma base.
+Los trabajos revisados dejan cuatro vacíos. Casi no hay evidencia para regiones fronterizas del norte de Chile. Ninguno combina siniestros, personas o vehículos y atributos de OSM. Pocos declaran qué variables posteriores al hecho excluyeron o miden cuánto dependen de ellas. Y ninguno reúne clasificación, clustering y reglas de asociación sobre la misma base.
 
-Este proyecto estudia Arica y Parinacota (2020-2024) e integra siniestros y personas o vehículos de CONASET con atributos de la vía tomados de OSM. Su diseño compara clasificadores con partición temporal y sin conteos de víctimas, agrupa con k-means, DBSCAN y HDBSCAN, y extrae reglas que terminan en `grave = 1`. Los resultados se publicarán en una aplicación Streamlit abierta a la ciudadanía.
+Este trabajo se diferencia en esos cuatro puntos. Estudia Arica y Parinacota con las tres fuentes integradas, compara clasificadores midiendo por separado el aporte del parte policial, del conductor y de OSM, agrupa con k-means, DBSCAN y HDBSCAN describiendo la gravedad de cada grupo, y extrae reglas con umbrales fijados antes de minar. Además contrasta la región con el Norte, el Centro-Sur y el país, y publica los resultados en una aplicación web.
 
-# IV. FUENTES DE DATOS
+# III. MATERIALES Y MÉTODOS
 
-Se usan tres fuentes (Tabla 2). Las dos de CONASET provienen del mismo servicio ArcGIS (`https://services3.arcgis.com/vaJl1B5HEzZj7154/ArcGIS/rest/services`, registros OS2 de Carabineros) y se unen por accidente. OSM no tiene llave común con los siniestros y se enlaza por ubicación.
+## 3.1. Fuentes de datos
+
+Se usan tres fuentes públicas (Tabla 2). Las dos de CONASET provienen del mismo servicio ArcGIS (registros OS2 de Carabineros) y se unen por accidente. OSM no tiene llave común con los siniestros y se enlaza por ubicación.
 
 **Tabla 2.** Fuentes de datos.
 
@@ -131,366 +92,417 @@ Se usan tres fuentes (Tabla 2). Las dos de CONASET provienen del mismo servicio 
 |--------|--------------------|--------------------|--------------------|
 | Origen | Capa `Base_SINIESTROS_2020_2025` (ArcGIS) | Capa `Base_de_persona_vehiculo_4` (ArcGIS) | Overpass API, área administrativa de la región |
 | Período y descarga | 2020-2025 (análisis 2020-2024); Arica 22-10-2026, país 09-11-2026 | 2020-2024; 10-11-2026 | Captura del 13-11-2026 |
-| Registros | Arica: 7.673 (6.129 en 2020-2024, 1.544 en 2025). País 2020-2024: 367.527 | País: 770.414 filas. Arica: 13.554 filas, 6.340 accidentes | 13.730 vías (12.105 para vehículos); 177 puntos de interés (159 colegios y universidades, 18 centros de salud) |
-| Atributos | 38 columnas: fecha, hora, comuna, zona, tipo, causa, ubicación, coordenadas, conteos de víctimas | 22 columnas: rol (`Calidad`), sexo, edad, vehículo, servicio, lesión por persona | `highway`, `maxspeed`, `lanes`, `lit`, `oneway`, `surface`; `amenity` |
+| Registros | Arica: 7.673 (6.129 en 2020-2024 y 1.544 en 2025). País 2020-2024: 367.527 | País: 770.414 filas. Arica: 13.554 filas, 6.340 accidentes | 13.730 vías (12.105 para vehículos); 177 puntos de interés (159 colegios y universidades, 18 centros de salud) |
+| Atributos | 38 columnas: fecha, hora, comuna, zona, tipo, causa, ubicación, coordenadas, conteos de víctimas | 22 columnas: rol, sexo, edad, vehículo, servicio, lesión por persona | `highway`, `maxspeed`, `lanes`, `lit`, `oneway`, `surface`; `amenity` |
 | Unidad | Un siniestro | Una persona o vehículo | Una vía o un punto de interés |
-| Licencia y restricciones | Públicos, sin nombres ni RUT. Licencia explícita no confirmada; se atribuye a CONASET | Igual | ODbL: citar «© OpenStreetMap contributors» y mantener la licencia en las bases derivadas que se publiquen |
+| Licencia | Públicos, sin nombres ni RUT. Licencia explícita no confirmada; se atribuyen a CONASET | Igual | ODbL: «© OpenStreetMap contributors» |
 
-Las fuentes se citan como CONASET (s. f.-a, s. f.-b) y «© OpenStreetMap contributors (ODbL)».
+El período de análisis es 2020-2024, los años en que todos los siniestros tienen registros en la tabla de personas. Los 1.544 siniestros de 2025 no tienen personas y se guardan aparte, sin entrar en las estadísticas. La base nacional de siniestros se usa solo para el contexto territorial.
 
-# V. METODOLOGÍA
+La variable objetivo es `grave = 1` si el siniestro tiene al menos un fallecido o un lesionado grave. Con esa definición hay 721 siniestros graves en Arica y Parinacota (11,76 %).
 
-## 5.1. Modelo de proceso CRISP-DM
+## 3.2. Metodología: CRISP-DM
 
-Se sigue CRISP-DM (Chapman et al., 2000), que organiza un proyecto de minería de datos en seis fases: comprensión del problema, comprensión de los datos, preparación de los datos, modelado, evaluación y despliegue (Tabla 3). Schröer et al. (2021) lo describen como el estándar de hecho para proyectos de minería de datos, aplicable en cualquier sector.
+Se sigue CRISP-DM (Chapman et al., 2000), que organiza un proyecto de minería de datos en seis fases (Tabla 3). Schröer et al. (2021) lo describen como el estándar de hecho para estos proyectos. Se eligió frente a KDD (Fayyad et al., 1996) porque incluye una fase de comprensión del problema, separa la evaluación del modelado y termina en el despliegue, que aquí es la aplicación Streamlit.
 
-Se eligió frente a KDD (Fayyad et al., 1996) por tres razones. Incluye una fase de comprensión del problema, donde caben el contexto, las preguntas de investigación y los objetivos del capítulo II. Separa la evaluación del modelado, lo que corresponde a la validación temporal y a la prueba única en 2024. Y termina en el despliegue, que según la guía puede ser desde un informe hasta una herramienta de uso continuo; en este proyecto es la aplicación Streamlit.
+El modelo se adaptó en tres puntos. El control de fuga es un paso explícito de la preparación. La preparación produce una vista distinta para cada técnica. Y cada paso está en un notebook numerado que se ejecuta completo, de modo que toda cifra del informe sale de una celda ejecutada o de un archivo de `resultados/`. CRISP-DM admite volver a fases anteriores, y así ocurrió: el cambio de partición descrito en la sección 3.5 llevó a re-ejecutar la preparación.
 
-CRISP-DM también admite volver a una fase anterior. Así ocurrió en este trabajo: varias decisiones de preparación, como los cortes de distancia y las variables que se descartan, salieron del análisis exploratorio.
+**Tabla 3.** Fases de CRISP-DM y notebooks que las cubren.
 
-Esta fase del proyecto cubre las tres primeras fases de CRISP-DM. El modelo se adaptó en tres puntos: el control de fuga es un paso explícito de la preparación, la preparación produce una vista por técnica, y cada paso está en un notebook numerado que se ejecuta completo, de modo que toda cifra del informe sale de una celda ejecutada.
+| Fase CRISP-DM | Actividad | Notebook o producto |
+|----------------|----------------------------|----------------|
+| Comprensión del problema | Contexto, preguntas, objetivos y alcance | Capítulo I |
+| Comprensión de los datos | Fuentes, llave y análisis exploratorio | `01_integracion`, `02_eda` |
+| Preparación de los datos | Unión con personas y OSM, limpieza, control de fuga, partición y vistas por técnica | `01_integracion`, `03_preprocesamiento` |
+| Modelado | Clasificación, clustering y reglas de asociación | `04_clasificacion`, `05_clustering`, `06_reglas` |
+| Evaluación | Validación cruzada, prueba única, comprobación temporal, estabilidad y contexto nacional | `04` a `07_contexto_nacional` |
+| Despliegue | Aplicación Streamlit | `app/` |
 
-**Tabla 3.** Fases de CRISP-DM y parte del proyecto que las cubre.
+## 3.3. Preprocesamiento
 
-| Fase CRISP-DM | Actividad | Capítulo o notebook | Fase del proyecto |
-|----------------|----------------------------|----------------|--------|
-| Comprensión del problema | Contexto, preguntas, objetivos y alcance | Capítulo II | 1 |
-| Comprensión de los datos | Fuentes, período, unidad, llave y análisis exploratorio | `01_integracion`, `02_eda` | 1 |
-| Preparación de los datos | Unión con personas y OSM, limpieza, control de fuga, partición temporal y una vista por técnica | `01_integracion`, `03_preprocesamiento` | 1 |
-| Modelado | Clasificación, clustering y reglas de asociación | Fases 2 a 4 | 2 a 4 |
-| Evaluación | Validación temporal, prueba en 2024 y estabilidad entre años | Fases 2 a 4 | 2 a 4 |
-| Despliegue | Aplicación Streamlit | Aplicación | Final |
+El preprocesamiento se describió en detalle en el informe de la fase 1. Aquí se resumen las decisiones que afectan a los resultados.
 
-## 5.2. Herramientas y entorno
+**Integración.** La llave es `AÑO + ID` en siniestros y `Año + Idaccidente` en personas. Las personas se reducen a una fila por siniestro antes de unir, para no repetir los conteos de víctimas. El cruce es completo: el 100,0 % de los siniestros de 2020-2024 tiene filas en personas. Cada siniestro se asigna a la vía de OSM más cercana, con coordenadas en UTM 19S. La mediana de distancia a la vía es de 2,7 m, y los 14 siniestros (0,23 %) a más de 50 m quedan con atributos de vía «desconocido».
 
-El trabajo se ejecuta en Python 3.12, gestionado con `uv`, en notebooks que se ejecutan con `nbconvert`. Las versiones fijadas en `requirements.txt` son: pandas 3.1.1, numpy 2.5.4, matplotlib 3.11.2, scikit-learn 1.9.1, shapely 2.2.0, pyproj 3.8.0, ipykernel 7.4.0, nbconvert 7.17.2, nbclient 0.11.0, nbformat 5.11.1 y jupyter-core 5.9.1. La aplicación web se desarrollará con Streamlit. Los notebooks se ejecutan en orden (`01_integracion`, `02_eda` y `03_preprocesamiento`) y regeneran todas las cifras, tablas y figuras de este informe.
+**Personas y sesgo de registro.** En Arica figura con lesión o fallecimiento el 79,8 % de los pasajeros y el 78,2 % de los peatones, frente al 25,8 % de los conductores: los ilesos casi no se registran. Por eso no se cuentan personas ni pasajeros por siniestro, y a nivel siniestro se usan solo atributos del conductor. El conductor principal es el de menor `ObjectId`, una regla fija que no implica responsabilidad. La variable `simetria_vehicular` resume los vehículos de todos los conductores del siniestro en cinco clases.
 
-# VI. INTEGRACIÓN DE LAS FUENTES
+**Nulos y categorías.** La edad 999 pasa a nulo y se rellena con la mediana del entrenamiento (37 años), con una bandera `edad_desconocida`. Los nulos de OSM pasan a «desconocido», porque la falta de etiqueta no es aleatoria: `lit` falta en el 65,9 % de los siniestros y `maxspeed` en el 37,5 %. Se excluyen `lit`, `oneway` y `surface`. Las categorías de menos de 1 % del entrenamiento se agrupan en «otra»: comuna pasa de 4 a 3 categorías, causa de 16 a 9, tipo de 7 a 5 y ubicación de 23 a 9. El vehículo se agrupa en cinco familias (liviano, pesado, dos ruedas, fuga u otro y sin conductor).
 
-Este capítulo describe cómo se unen las tres fuentes en una base de una fila por siniestro. Las cifras salen del notebook `01_integracion`.
+**Control de fuga.** Los conteos de víctimas (`fallecidos`, `graves`, `total_lesionados` y los demás de ambas tablas) nunca son predictores, y tampoco los identificadores, las coordenadas ni nada derivado del resultado. La lista se define a mano y se comprueba al guardar y al leer cada vista. El tipo, la causa y la ubicación forman el grupo `parte`, porque se conocen después del hecho; su aporte se mide por separado.
 
-## 6.1. Llaves y unión de siniestros con personas
+**Vistas por técnica.** `vista_clasificacion.csv` tiene 6.129 filas y 23 predictores en cuatro grupos: `base` (hora, mes, día, zona, comuna, ruta y período COVID), `parte` (tipo, causa, ubicación, bicicleta y motocicleta), `conductor` (sexo, edad, bandera de edad, vehículo, presencia de conductor y simetría) y `osm` (clase de vía, velocidad máxima, pistas y distancias al colegio y al centro de salud más cercanos). `vista_clustering.csv` tiene 23 columnas para k-means (4 numéricas escaladas con el entrenamiento, `fin_semana` y 18 variables 0/1) y las coordenadas en metros para DBSCAN y HDBSCAN. `transacciones_reglas.csv` tiene 6.129 transacciones de 15 a 17 ítems `atributo=valor`, con 76 ítems distintos.
 
-La llave es `AÑO + ID` en siniestros y `Año + Idaccidente` en personas. Los nombres de año difieren y se renombran antes de unir. La llave es única en siniestros (0 duplicados en 7.673 filas).
+## 3.4. Técnicas y algoritmos
 
-Un siniestro tiene varias personas, y unir todas las filas repetiría los conteos de víctimas en cada una (un accidente con 3 fallecidos y 7 personas sumaría 21). Por eso las personas se reducen a una fila por siniestro y la unión se valida con `validate="one_to_one"`.
+### 3.4.1. Clasificación (RQ1)
 
-El cruce es exacto: el 100,0 % de los siniestros de 2020-2024 tiene filas en personas. En sentido inverso, 211 accidentes de personas de Arica no figuran en siniestros; se documentan y no se rellenan.
+Se comparan cinco clasificadores: una línea base que asigna a todos la proporción de graves (Dummy), regresión logística, árbol de decisión, Random Forest y HistGradientBoosting (HGB). Cada modelo es un pipeline que codifica las categorías en columnas 0/1, escala las numéricas en la logística y luego clasifica, de modo que todo se ajusta solo con los pliegues de entrenamiento.
 
-Extracto de `01_integracion.ipynb`:
+El desbalance se trata de tres formas: sin corregir, con más peso para la clase grave (`class_weight="balanced"`) y con SMOTENC, que crea graves sintéticos respetando las variables categóricas. SMOTENC se aplica dentro del pipeline, solo sobre los pliegues de entrenamiento.
 
-```python
-# Conductor principal: primer registro (menor ObjectId) de cada accidente
-conductor_principal = conductores.drop_duplicates(LLAVE, keep="first")
+Para cada combinación se prueban 20 juegos de hiperparámetros al azar (`RandomizedSearchCV`) y se elige el de mayor PR-AUC. Los espacios de búsqueda incluyen la regularización `C` de la logística, la profundidad y el tamaño mínimo de hoja del árbol y del Random Forest, y la tasa de aprendizaje, el número de hojas, el tamaño mínimo de hoja, la regularización L2 y el número de iteraciones del HGB.
 
-base = base.merge(
-    conductor_principal[COLUMNAS_CONDUCTOR],
-    on=LLAVE,
-    how="left",
-    validate="one_to_one",
-)
-assert len(base) == len(siniestros)  # la unión no duplica ni pierde siniestros
-```
+La interpretación usa dos herramientas. La importancia por permutación mide cuánto cae la PR-AUC al desordenar una variable (10 repeticiones en cada pliegue). Los coeficientes de la logística, con las 23 variables, se leen como razones de odds.
 
-## 6.2. Filtro temporal y año 2025
+### 3.4.2. Clustering (RQ2)
 
-El análisis usa 2020-2024, los años en que todos los siniestros tienen registros en la tabla de personas. Los 1.544 siniestros de 2025 no tienen personas y usan otro rango de `ID`. Se guardan en `extra_2025_siniestros.csv` (34 columnas, solo variables de siniestro y de OSM) y no entran en las estadísticas principales. El costo es dejar fuera del análisis un año reciente.
+Para las tipologías se usa k-means, con *k* de 2 a 10, 20 inicializaciones y semilla 42. *k* se elige con la inercia, la silueta (muestra de 3.000 siniestros), los índices de Davies-Bouldin y Calinski-Harabasz, y la estabilidad medida con el índice de Rand ajustado (ARI) entre 50 remuestreos. k-means se ajusta con el entrenamiento y a la prueba se le asigna el centroide más cercano. `grave` no entra en el agrupamiento: solo describe los grupos después.
 
-Se marca `periodo_covid = 1` en 2020-2021 (restricciones de movilidad), para que un modelo no atribuya ese efecto a otros factores. `FECHA` viene en milisegundos a medianoche UTC; no se convierte a hora de Santiago porque la fecha se movería un día.
+Para las concentraciones espaciales se usa DBSCAN, con `min_samples = 10` y `eps` tomado del codo de la distancia al 10.º vecino, y HDBSCAN, con `min_cluster_size = 15`, que no necesita fijar `eps`. Ambos trabajan con las coordenadas en metros de los 6.129 siniestros, porque no asignan casos nuevos y sus zonas son solo descriptivas.
 
-## 6.3. Personas: conductor principal y sesgo de registro
+La gravedad de cada grupo se describe con el porcentaje de graves, su intervalo de Wilson al 95 % y el lift frente al 11,76 % global. Para publicar mapas, los siniestros se agregan en hexágonos de 250 m; solo se muestran los que tienen 2 o más siniestros, y el porcentaje de graves solo en los que tienen 10 o más.
 
-De personas se usa solo al conductor. En Arica figura con lesión o fallecimiento el 79,8 % de los pasajeros y el 78,2 % de los peatones, frente al 25,8 % de los conductores (calculado sobre la tabla de personas de Arica). Los datos sugieren que los ilesos casi no se registran.
+### 3.4.3. Reglas de asociación (RQ3)
 
-De ello se siguen tres reglas. No se cuentan personas ni pasajeros por siniestro, porque revelan el resultado. A nivel siniestro se usan solo atributos de conductores. Y los porcentajes por rol valen solo para las personas registradas, no para la población.
+Las reglas se extraen con FP-Growth sobre el entrenamiento. Se conservan solo las que terminan exactamente en `grave = 1` y cuyo antecedente no está formado solo por ítems «desconocido». Una regla se descarta por redundante si otra con un subconjunto propio de su antecedente tiene un lift igual o mayor.
 
-Las 13.554 filas de Arica incluyen 10.537 conductores, 2.132 pasajeros, 866 peatones y 19 sin rol. De los 6.340 accidentes de la tabla de personas, 6.272 tienen al menos un conductor y 6.067 de ellos están en la base de siniestros. De esos 6.067, 3.850 (63,5 %) tienen dos o más conductores.
+Cada regla se prueba con la prueba exacta de Fisher unilateral, y los valores p se corrigen con el procedimiento de Benjamini-Hochberg para controlar los falsos hallazgos que aparecen al probar muchas reglas. Una regla «se repite» si su lift es mayor que 1 en al menos 4 de los 5 años. Finalmente se eligen hasta 15 reglas, ordenadas por lift, que cubran siniestros distintos (similitud de Jaccard menor que 0,5 entre sus coberturas).
 
-El conductor principal es el de menor `ObjectId`: una regla arbitraria, pero fija y repetible, que no implica responsabilidad. Su riesgo es que afecta a más de la mitad de los siniestros con conductor. Los 62 siniestros sin conductor (1,0 %) se conservan con `con_conductor = 0`.
+### 3.4.4. Comparación territorial
 
-Como esa regla descarta a los demás conductores, se agrega `simetria_vehicular`, calculada con todos los conductores del siniestro antes de elegir uno. Sus cinco clases son `un_conductor`, `multiple_con_vulnerable` (alguno en moto, bicicleta o patín motorizado), `multiple_con_pesado` (con camión, bus o minibús, sin vulnerables), `multiple_livianos` (el resto, incluida la fuga) y `sin_conductor`. No hay clase de fuga: solo 8 siniestros del entrenamiento (0,23 %) la tendrían.
+El contexto nacional es descriptivo y no entrena modelos. Se comparan cuatro ámbitos: Arica y Parinacota; el Norte (Arica y Parinacota, Tarapacá, Antofagasta, Atacama y Coquimbo); el Centro-Sur (las otras once regiones); y el país. El porcentaje de graves se acompaña del intervalo de Wilson. Las diferencias se prueban con chi cuadrado frente al resto del país (país menos Arica), para no comparar a la región consigo misma, con corrección de Bonferroni dentro de cada grupo de pruebas (años, tipos o zonas).
 
-Como cuenta solo conductores, que se registran de forma más pareja, se ve menos afectada por el sesgo de pasajeros y peatones, aunque no lo elimina por completo. Es del grupo `conductor` y se conoce después del hecho.
+## 3.5. Diseño experimental
 
-## 6.4. Unión con OpenStreetMap
+**Partición.** Los 6.129 siniestros se dividen en 80 % de entrenamiento (4.903 siniestros, 577 graves, 11,77 %) y 20 % de prueba (1.226, 144 graves, 11,75 %), estratificando por año y gravedad con semilla 42. Al inicio se usó una partición temporal (2020-2022, 2023 y 2024), pero se reemplazó el 22-11-2026, por sugerencia del profesor: con ella la proporción de graves cambiaba entre particiones (11,89 %, 13,28 % y 10,13 %) y la validación quedaba en un solo año con 163 graves. Con la nueva partición, todas las medianas, frecuencias y escalados se recalcularon con el nuevo entrenamiento.
 
-Se descargó una copia de OSM con la API Overpass, limitado al área administrativa de la región para no traer vías de Perú ni Bolivia. De las 13.730 vías de OSM se descartan sendas, escaleras, peatonales y ciclovías (quedan 12.105), porque un siniestro en una calle podría asignarse a la vereda paralela.
+**Validación.** Los hiperparámetros, el tratamiento del desbalance, el modelo y el umbral se eligen con validación cruzada estratificada de 5 pliegues dentro del entrenamiento. La prueba se usa una sola vez, al final y con el umbral ya fijado.
 
-El tipo de vía se agrupa en cinco clases (`troncal`, `secundaria`, `local`, `servicio`, `camino_rural`) para evitar categorías con pocos casos. Las coordenadas se convierten al sistema UTM zona 19S (EPSG:32719), que mide en metros, y cada siniestro se asigna a la vía más cercana con un índice espacial, una estructura que encuentra esa vía con rapidez. En una esquina el índice entrega siempre la misma vía; los empates afectan a 19 siniestros (Tabla 6).
+**Comprobación temporal.** Como la partición mezcla los años, se agrega un experimento aparte: el modelo elegido se entrena con todos los siniestros de 2020-2023 (4.717) y se evalúa con todos los de 2024 (1.412, 143 graves). Así se ve qué pasaría al aplicar el modelo a un año nuevo.
 
-Extracto de `01_integracion.ipynb`:
+**Comparaciones.** La clasificación tiene dos comparaciones. En la primera (a), los cinco modelos y los tres tratamientos del desbalance usan las 23 variables. En la segunda (b), HGB y la logística sin corregir se entrenan con ocho conjuntos de variables, todos con `base`: con y sin `parte`, `conductor` y `osm`. Todos los modelos usan los mismos pliegues y las mismas métricas.
 
-```python
-# WGS84 (grados) a UTM 19S (metros)
-transformador = Transformer.from_crs(4326, 32719, always_xy=True)
-arbol_vias = shapely.STRtree([linea_en_metros(via) for via in vias])
+**Métricas.** Un modelo que dijera siempre «no grave» acertaría el 88,2 % de la prueba sin detectar ningún grave. Por eso la métrica principal es la PR-AUC (área bajo la curva de precisión y recall), cuyo valor al azar es la proporción de graves (0,118). Se informan también la ROC-AUC, el F1, el recall y la precisión de la clase grave y el puntaje de Brier. En la prueba, los intervalos de confianza se calculan con 1.000 remuestreos (bootstrap).
 
-x, y = transformador.transform(base["lon"].values, base["lat"].values)
-puntos_siniestros = shapely.points(x, y)
-indices, distancias = arbol_vias.query_nearest(
-    puntos_siniestros, return_distance=True, all_matches=False
-)
-base["dist_via_m"] = distancias.round(1)
-```
+**Umbrales fijados de antemano.** El umbral de decisión del clasificador se fija como el que maximiza el F1 en las predicciones fuera de pliegue del entrenamiento (0,213) y se guarda antes de mirar la prueba. Los umbrales de las reglas se fijaron antes de minar: soporte mínimo 0,005 (al menos 25 siniestros), antecedente de hasta 3 ítems, confianza mínima 0,25, lift mínimo 1,5 y q de Benjamini-Hochberg menor que 0,05. El umbral de Jaccard de la selección final (0,5) se fijó después del minado, y se informa su sensibilidad.
 
-Cada siniestro queda muy cerca de su vía asignada: la mediana de distancia a la vía es de 2,7 m, el percentil 90 de 9,4 m y el 99 de 36,6 m. Solo 14 siniestros (0,23 %) quedan a más de 50 m (13 urbanos y 1 rural; el máximo es de 218,6 m). Se marcan con `via_baja_confianza = 1`, porque probablemente cayeron en una vía no mapeada o tienen coordenada imprecisa.
+## 3.6. Herramientas y entorno
 
-También se calcula la distancia al colegio o universidad (159 puntos) y al hospital o clínica (18 puntos) más cercanos; la mediana es de 254 m y de 768 m (633 m en zona urbana, 13.428 m en zona rural).
+El trabajo se ejecuta en Python 3.12, gestionado con `uv`, en notebooks que se ejecutan completos con `nbconvert` en un computador portátil con Windows 11, sin GPU. Las versiones están fijadas en `requirements.txt`: pandas 3.1.1, numpy 2.5.4, scikit-learn 1.9.1 (incluye HDBSCAN y HistGradientBoosting), imbalanced-learn 0.14.2 (SMOTENC), mlxtend 0.25.0 (FP-Growth), scipy 1.18.1 (pruebas de Fisher y chi cuadrado, y Benjamini-Hochberg), shapely 2.2.0 y pyproj 3.8.0 (unión espacial), matplotlib 3.11.2, joblib 1.6.0 y pytest 9.2.0. La aplicación usa streamlit 1.67.0, plotly 7.1.0 y pydeck 0.9.3.
 
-La distancia mide cercanía y no confirma que la vía asignada sea la correcta, porque no se validó contra otra fuente. Todas las asignaciones tienen clase de vía, pero las demás etiquetas están incompletas (Tabla 4), algo que también se observa en OSM a escala mundial. OSM es una captura de 2026 y la red puede haber cambiado desde 2020-2024.
+Toda operación aleatoria usa la semilla 42. Los notebooks se ejecutan en orden (`01_integracion` a `07_contexto_nacional`) y regeneran las vistas, los archivos de `resultados/` y las figuras. El código, la configuración de los algoritmos y las instrucciones de reproducción están en el repositorio del equipo (https://github.com/Cristhian-S1/mineria-siniestros-arica, privado).
 
-**Tabla 4.** Porcentaje de siniestros de 2020-2024 con el atributo OSM presente.
+# IV. RESULTADOS
 
-| Atributo OSM | Urbana (%) | Rural (%) | Total (%) |
-|----------------|-----------:|----------:|----------:|
-| `clase_via` | 100,0 | 100,0 | 100,0 |
-| `surface` | 97,5 | 99,2 | 97,8 |
-| `lanes` | 95,6 | 97,7 | 96,0 |
-| `oneway` | 79,4 | 53,6 | 75,1 |
-| `maxspeed` | 68,3 | 33,8 | 62,5 |
-| `lit` | 40,4 | 2,6 | 34,1 |
+Los resultados se ordenan por pregunta de investigación. Como punto de partida, la Figura 1 muestra que la gravedad difiere sobre todo por tipo de siniestro y por zona: atropello 35,2 % y volcadura 27,6 % de graves, frente a 9,2 % en colisión y 4,9 % en choque; zona rural 17,9 % y urbana 10,5 %.
 
-# VII. ANÁLISIS EXPLORATORIO
+![Figura 1. Porcentaje de graves según tipo de siniestro, zona y comuna (2020-2024).](figuras/fig04_tipo_zona_comuna.png)
 
-Este capítulo presenta el análisis exploratorio de la base integrada, ordenado según la pregunta de investigación a la que aporta. Sus resultados son descriptivos: las diferencias entre categorías no se acompañan aquí de pruebas estadísticas y orientan el preprocesamiento del capítulo siguiente.
+## 4.1. RQ1: atributos asociados a la gravedad y aporte de cada fuente
 
-La exploración describe el período 2020-2024 completo, incluida la prueba de 2024. Los valores que se calculan con datos (medianas, frecuencias de categorías y escalado) usan solo el entrenamiento, pero algunas decisiones de diseño, como los cortes de distancia y las variables que se conservan, se apoyaron en esta exploración. Se declara como limitación.
+### 4.1.1. Modelos y tratamiento del desbalance
 
-## 7.1. Base integrada y contexto nacional
+La Tabla 4 resume la comparación (a). HGB y Random Forest quedan empatados arriba (PR-AUC 0,376 y 0,375), la logística muy cerca (0,353) y el árbol más atrás (0,305). Todos superan con holgura a la línea base (0,118). Las diferencias entre los tres mejores son menores que la variación entre pliegues.
 
-La base integrada tiene 6.129 siniestros y 40 columnas; 721 son graves (11,76 %). El volumen anual sube de 896 en 2020 a 1.347 en 2022, baja a 1.227 en 2023 y llega a 1.412 en 2024 (Figura 1). El total bajo de 2020 se debe probablemente a las restricciones de movilidad.
+Corregir el desbalance no ayuda. Con más peso para la clase grave la PR-AUC queda igual o baja levemente, y con SMOTENC baja en todos los modelos, por ejemplo de 0,376 a 0,296 en HGB.
 
-![Figura 1. Siniestros por año en Arica y Parinacota, graves y no graves.](figuras/fig01_siniestros_por_anio.png)
+**Tabla 4.** PR-AUC en validación cruzada de 5 pliegues (media ± desviación), con las 23 variables.
 
-El porcentaje de graves de Arica varía entre 10,1 % (2024) y 13,3 % (2023). El del país baja de 10,4 % en 2020 a 9,4 % en 2024. Arica queda sobre el país los cinco años, por entre 0,6 y 3,4 puntos (Figura 2).
+| Modelo | Sin corregir | Peso de clase | SMOTENC |
+|----------------|--------:|--------:|--------:|
+| Dummy | 0,118 | 0,118 | 0,118 |
+| Regresión logística | 0,353 ± 0,053 | 0,350 ± 0,050 | 0,278 ± 0,034 |
+| Árbol de decisión | 0,305 ± 0,034 | 0,296 ± 0,035 | 0,231 ± 0,016 |
+| Random Forest | 0,375 ± 0,057 | 0,365 ± 0,064 | 0,289 ± 0,033 |
+| HGB | 0,376 ± 0,049 | 0,364 ± 0,041 | 0,296 ± 0,024 |
 
-Con entre 896 y 1.412 siniestros por año, variaciones de uno o dos puntos son poco precisas, y la diferencia puede reflejar cómo se registra. No se presenta como hallazgo.
+Las curvas de precisión y recall de HGB, Random Forest y la logística casi se superponen (Figura 2). Para encontrar la mitad de los graves, la precisión es de 0,351 en Random Forest y 0,341 en HGB: unas dos de cada tres alertas serían falsas. Una precisión de 0,5 o más solo se alcanza con un recall de hasta 0,25.
 
-![Figura 2. Porcentaje de siniestros graves por año: Arica y Parinacota frente al total del país.](figuras/fig02_tasa_grave_arica_vs_pais.png)
+![Figura 2. Curvas de precisión y recall de los modelos sin corregir, con predicciones fuera de pliegue del entrenamiento.](figuras/fig10_curvas_pr_modelos.png)
 
-## 7.2. Diferencias de gravedad (RQ1)
+### 4.1.2. Aporte de cada fuente
 
-Hay más siniestros de día (las horas con más casos son las 17, 19, 8 y 18 h), pero la gravedad es mayor de madrugada (14,3 %) y de noche (13,5 %) que de mañana (11,0 %) y de tarde (10,5 %) (Figura 3). Por día de la semana va de 9,2 % (miércoles) a 13,2 % (lunes); con 770 a 970 siniestros por día, la diferencia es modesta.
+La Tabla 5 y la Figura 3 muestran la comparación (b). El parte policial es lo que más aporta: con HGB, la PR-AUC pasa de 0,172 con `base` a 0,377 con `base + parte`. El conductor ayuda cuando falta el parte (de 0,172 a 0,254), pero cuando el parte está no suma, porque el parte ya indica si participó una motocicleta o una bicicleta y qué tipo de siniestro fue. OSM aporta poco: 0,021 sin el parte y 0,006 junto a él, menos que la desviación entre pliegues.
 
-![Figura 3. Siniestros por hora y porcentaje de graves por franja horaria y día de la semana.](figuras/fig03_hora_y_dia_semana.png)
+**Tabla 5.** PR-AUC en validación cruzada según el conjunto de variables (modelos sin corregir).
 
-El tipo de siniestro es la variable con mayores diferencias (Figura 4): atropello 35,2 % y volcadura 27,6 % de graves, contra 9,2 % en colisión y 4,9 % en choque. La zona rural tiene 17,9 % y la urbana 10,5 %.
+| Conjunto | Variables | HGB | Logística |
+|----------------|-----:|--------:|--------:|
+| base | 7 | 0,172 | 0,182 |
+| base + conductor | 13 | 0,254 | 0,255 |
+| base + osm | 12 | 0,194 | 0,179 |
+| base + conductor + osm | 18 | 0,266 | 0,248 |
+| base + parte | 12 | 0,377 | 0,363 |
+| base + conductor + parte | 18 | 0,373 | 0,356 |
+| base + osm + parte | 17 | 0,383 | 0,359 |
+| base + conductor + osm + parte | 23 | 0,376 | 0,353 |
 
-Camarones (39,3 %, 112 casos) supera a Arica (11,1 %), pero con pocos casos y rutas largas, de modo que comuna y zona se confunden. Los tipos con menos de 30 casos (caída, 17; incendio, 4) y General Lagos (17 casos) quedan fuera de la comparación por su tamaño.
+![Figura 3. PR-AUC por conjunto de variables (media ± desviación en 5 pliegues). La línea punteada es la proporción de graves.](figuras/fig11_pr_auc_por_conjunto.png)
 
-![Figura 4. Porcentaje de graves según tipo de siniestro, zona y comuna.](figuras/fig04_tipo_zona_comuna.png)
+### 4.1.3. Modelo elegido, prueba y comprobación temporal
 
-Las variables de OSM también muestran diferencias (Figura 5). Las vías troncales tienen 14,7 % de graves, frente a 11,3 % de las secundarias y 10,4 % de las locales. Las de 80 km/h o más, 23,6 % (208 casos), contra 8,9 % y 10,1 % en las de 50 km/h o menos. Los siniestros sin dato de velocidad (2.296) tienen 13,2 %. Por número de pistas las diferencias son menores (de 6,9 % a 12,3 %).
+Se eligió la fila de mayor PR-AUC de la comparación (b): HGB sin corregir con `base + osm + parte` (17 variables). Su umbral, fijado antes de mirar la prueba, es 0,213. La Tabla 6 presenta su desempeño en la prueba y en la comprobación temporal.
 
-El 98 % de los siniestros en vías de 80 km/h o más y el 35 % de los de vías troncales están en zona rural. Clase de vía, velocidad y zona se confunden, y ninguna explica por sí sola la gravedad.
+En la prueba, el modelo detecta 69 de los 144 graves (recall 0,479) con 118 falsas alarmas (precisión 0,369). Su PR-AUC (0,375) coincide con la de validación cruzada, así que no se sobreajustó a los pliegues. Los intervalos son anchos porque hay pocos graves.
 
-![Figura 5. Porcentaje de graves según clase de vía, velocidad máxima y número de pistas (OSM).](figuras/fig05_osm_clase_via_velocidad_pistas.png)
+En la comprobación temporal, el modelo entrenado con 2020-2023 ordena los siniestros de 2024 casi igual de bien (PR-AUC 0,353, ROC-AUC 0,814). Con el umbral fijo, el recall sube a 0,615 y la precisión baja a 0,340: el modelo marca como graves al 18,3 % de los siniestros de 2024, frente al 15,3 % de la prueba, en un año con menos graves (10,1 %).
 
-Dentro de cada zona, las diferencias por clase de vía son menores (rural, de 17,1 % a 19,0 %; urbana, de 10,1 % a 12,3 %). En zona rural la velocidad mantiene diferencias, con 24,0 % a 80 km/h o más (204 casos) frente a 10,0 % a 60-70 km/h (80 casos).
+**Tabla 6.** Desempeño del modelo elegido (HGB, `base + osm + parte`, umbral 0,213), con intervalos bootstrap del 95 %.
 
-También hay diferencias según el conductor (Figura 6). Con el principal en dos ruedas es grave el 28,2 % (277 casos), frente a 10,7 % con un liviano y 13,7 % con un pesado. La simetría vehicular muestra diferencias mayores: 26,5 % con dos o más conductores y alguno vulnerable (452 casos), 17,9 % con uno solo (2.217), 10,1 % con algún pesado y 5,3 % con solo livianos (3.002). El sexo (de 8,6 % a 12,5 %) y la edad (de 11,5 % a 16,1 %) muestran diferencias menores. Estos atributos se conocen después del hecho y no se ajustan por tipo.
+| Métrica | Prueba (1.226 siniestros, 144 graves) | 2020-2023 → 2024 (1.412 siniestros, 143 graves) |
+|----------------|--------------------|--------------------|
+| PR-AUC | 0,375 (0,302-0,461) | 0,353 (0,285-0,442) |
+| ROC-AUC | 0,816 (0,781-0,852) | 0,814 (0,776-0,848) |
+| F1 | 0,417 (0,346-0,486) | 0,438 (0,373-0,498) |
+| Recall de grave | 0,479 (0,394-0,569) | 0,615 (0,531-0,692) |
+| Precisión | 0,369 (0,294-0,440) | 0,340 (0,281-0,400) |
+| Brier | 0,088 (0,076-0,099) | 0,077 (0,067-0,087) |
 
-![Figura 6. Porcentaje de graves según simetría vehicular y familia del vehículo del conductor principal.](figuras/fig09_conductor_y_simetria.png)
+### 4.1.4. Atributos asociados a la gravedad
 
-Por causa destacan la imprudencia del peatón (50,3 %, 181 casos) y la velocidad imprudente (17,7 %, 632); por ubicación, las curvas (26,0 % y 31,1 %, contra 12,4 % en el tramo recto). La gravedad sube con la distancia al colegio y al centro de salud (18,4 % a más de 5 km), pero esos tramos son sobre todo rurales (98,4 % de los que están a más de 5 km).
+La importancia por permutación del HGB (Figura 4, izquierda) muestra que el tipo de siniestro domina: al desordenarlo la PR-AUC cae 0,195. Le siguen la participación de una motocicleta (0,054), la causa (0,045), la hora (0,035) y la distancia al colegio más cercano (0,027). Las variables de OSM sobre la vía (clase, velocidad y pistas) casi no cambian la PR-AUC.
 
-La Tabla 5 resume las diferencias más claras y su lift como regla simple: el porcentaje de graves de la categoría dividido por el de toda la base (11,76 %). Atropello y volcadura más que duplican la tasa base; choque y colisión quedan bajo ella. Tres condiciones limitan RQ1: los nulos de OSM se relacionan con la gravedad (Tabla 6), la edad tiene 11,3 % de nulos y la prueba tendrá 143 graves.
+Los coeficientes de la logística (Figura 4, derecha) apuntan en la misma dirección. Aumentan la chance de grave el atropello (razón de odds 4,02), la comuna de Camarones (2,48), la imprudencia del peatón (2,04), la curva horizontal (1,50), la volcadura (1,44), la velocidad imprudente (1,42) y el conductor dado a la fuga u otro vehículo (1,40). La disminuyen el choque (0,47), la distracción del conductor (0,63) y los siniestros con varios vehículos livianos (0,68). El sexo y la edad del conductor casi no influyen.
 
-**Tabla 5.** Gravedad por categoría (2020-2024) y lift de la regla simple categoría → `grave = 1`.
+![Figura 4. Importancia por permutación del HGB (izquierda) y razones de odds de la regresión logística (derecha).](figuras/fig12_importancia_y_odds.png)
 
-| Categoría | Siniestros | Graves | % grave | Lift |
-|-----------------------------|-------:|------:|-------:|-----:|
-| Toda la base | 6.129 | 721 | 11,76 | 1,00 |
-| Atropello | 628 | 221 | 35,2 | 3,0 |
-| Conductor principal en dos ruedas | 277 | 78 | 28,2 | 2,4 |
-| Volcadura | 486 | 134 | 27,6 | 2,3 |
-| Dos o más conductores, alguno vulnerable | 452 | 120 | 26,5 | 2,3 |
-| Velocidad máxima de 80 km/h o más | 208 | 49 | 23,6 | 2,0 |
-| Zona rural | 1.027 | 184 | 17,9 | 1,5 |
-| Vía troncal | 1.507 | 221 | 14,7 | 1,2 |
-| Madrugada (0-6 h) | 1.002 | 143 | 14,3 | 1,2 |
-| Colisión | 2.674 | 247 | 9,2 | 0,8 |
-| Choque | 2.080 | 101 | 4,9 | 0,4 |
+Los errores de la prueba se concentran en los tipos comunes (Figura 5). El modelo encuentra el 76 % de los atropellos graves (41 de 54) y el 74 % de las volcaduras graves (17 de 23), pero solo el 19 % de las colisiones graves (9 de 47) y ninguno de los 15 choques graves. Colisiones y choques suman 53 de los 75 graves no detectados.
 
-## 7.3. Estructura espacial (RQ2)
+![Figura 5. Aciertos y errores del modelo elegido en la prueba, por tipo de siniestro.](figuras/fig13_errores_prueba.png)
 
-La Figura 7 muestra la densidad de siniestros en la ciudad de Arica: el recuadro cubre 5.075 de los 5.102 siniestros urbanos y 534 de los graves. Los siniestros se concentran en el centro-poniente (cerca de los 70,31° de longitud oeste y los 18,48° de latitud sur) y a lo largo de las vías principales. Los graves están más dispersos y no siempre coinciden con los hexágonos de más siniestros.
+## 4.2. RQ2: tipologías, concentraciones y gravedad
 
-Los siniestros rurales no caben en un mapa urbano. Para no mostrar ubicaciones exactas se agrupan en hexágonos y no se dibuja ninguno con menos de 2 casos. Es una lectura visual; la fase 3 la estudia con clustering.
+### 4.2.1. Elección de k
 
-![Figura 7. Densidad de siniestros (izquierda) y de siniestros graves (derecha) en la ciudad de Arica. Red vial: © OpenStreetMap contributors.](figuras/fig06_mapa_siniestros_arica.png)
+Con *k* = 2 las métricas internas son las mejores (silueta 0,379, Davies-Bouldin 1,147), pero ese corte solo reproduce la zona rural o urbana (Figura 6). Desde *k* = 3 la silueta queda entre 0,12 y 0,17, y el codo de la inercia es ambiguo. Se eligió *k* = 4 por criterio: es el mayor *k* con una partición estable (ARI medio 0,958 y mínimo 0,849 en 50 remuestreos), mientras que con *k* = 3 el ARI mínimo es 0,251 y desde *k* = 5 el ARI medio es 0,803 o menos. La silueta de 0,153 indica una estructura débil: los grupos son descripciones útiles y no grupos bien separados.
 
-## 7.4. Valores de referencia para las reglas (RQ3)
+![Figura 6. Métricas internas y estabilidad de k-means para k de 2 a 10.](figuras/fig14_seleccion_k.png)
 
-La vista de reglas tiene 6.129 transacciones de 15 a 17 ítems y 77 ítems distintos. Con una tasa base de 11,76 %, un lift de 1,5 exige al menos 17,6 % de confianza.
+### 4.2.2. Tipologías
 
-Las reglas simples de la Tabla 5 dan una referencia: una regla con varias condiciones aporta información nueva solo si su lift supera al de sus condiciones por separado. Como zona, clase de vía y velocidad se confunden, en la fase 4 se filtran las reglas cuyas condiciones repiten la misma información.
+La Tabla 7 y la Figura 7 describen los cuatro grupos. Tres son urbanos y se distinguen por la vía y la hora; el cuarto es rural, con volcaduras en vías troncales. La gravedad difiere entre grupos (chi cuadrado 48,26, p = 1,9 × 10⁻¹⁰), pero casi toda la diferencia es del grupo rural, con 18,1 % de graves y un lift de 1,54. Entre los tres urbanos los intervalos se solapan. Los porcentajes de la prueba son parecidos a los del entrenamiento en los cuatro grupos.
 
-## 7.5. Interpretación
+**Tabla 7.** Tipologías de k-means (k = 4) y su gravedad.
 
-La gravedad se concentra en atropellos y volcaduras, en la zona rural y en las vías rápidas, pero estas tres cosas se confunden: una vía de 80 km/h o más es casi siempre rural (98 %). Dentro de cada zona las diferencias por clase de vía son menores, y en lo rural solo la velocidad mantiene diferencias. Por eso la fase 2 mide la relación de la velocidad con la gravedad controlando por zona y tipo de siniestro, sin interpretarla como causa.
+| Grupo | Siniestros | Perfil dominante | % grave (IC 95 %) | Lift |
+|-----|-------:|----------------------------|----------------|-----:|
+| 0 | 1.825 | Urbano, colisión, vía secundaria de 40-50 km/h, de mañana | 9,26 (8,01-10,68) | 0,79 |
+| 1 | 1.700 | Urbano, choque, vía local con velocidad desconocida, de tarde | 11,12 (9,71-12,70) | 0,95 |
+| 2 | 1.659 | Urbano, colisión, vía secundaria de 40-50 km/h, de tarde | 11,57 (10,12-13,20) | 0,98 |
+| 3 | 945 | Rural, volcadura, vía troncal | 18,10 (15,77-20,68) | 1,54 |
 
-Que las variables de la vía muestren diferencias coincide con estudios de ciudades más grandes revisados en el capítulo III. Las etiquetas de OSM están incompletas (la iluminación figura solo en el 34,1 % de los siniestros). Como un nulo de OSM se asocia con la gravedad, el patrón puede deberse a que unas zonas están mejor mapeadas que otras, y no conviene tratarlo como un dato perdido al azar.
+![Figura 7. Gravedad de cada grupo de k-means con su intervalo de Wilson (izquierda) y composición de cada grupo (derecha).](figuras/fig15_perfiles_kmeans.png)
 
-Arica queda sobre el país los cinco años, pero la diferencia puede ser de registro y no se interpreta. La regla del conductor principal afecta a más de la mitad de los siniestros con conductor (63,5 % tiene dos o más). Si en la fase 2 el desempeño cae mucho al quitar el grupo `parte`, indicará que el modelo depende de variables conocidas después del hecho. En todos los casos, los resultados describen asociaciones entre siniestros registrados.
+Los grupos son estables al remuestrear (ARI medio 0,958) y se reconocen en la prueba (ARI 0,872 entre los centroides del entrenamiento y un k-means ajustado solo con la prueba). En cambio, cambian al igualar el peso de las variables 0/1 con el de las numéricas (ARI 0,535): el grupo rural y el de vías locales se mantienen, pero la separación por hora entre los grupos 0 y 2 desaparece. La estructura firme son tres grupos, y el cuarto es una descripción adicional.
 
-# VIII. PREPROCESAMIENTO
+### 4.2.3. Concentraciones espaciales
 
-Este capítulo justifica la preparación de los datos para cada técnica, a partir de la exploración del capítulo anterior. Primero se describen las decisiones comunes y luego la preparación de cada técnica. Las cifras salen del notebook `03_preprocesamiento`.
+DBSCAN, con `eps` de 273 m tomado del codo en escala logarítmica (Figura 8), encuentra 21 zonas y 12,9 % de ruido. La zona mayor reúne 5.000 siniestros (81,6 %): es la ciudad de Arica, conectada en una sola zona, con 10,4 % de graves. Los siniestros que quedan como ruido son sobre todo rurales (92,5 %) y tienen 20,4 % de graves, el doble que los de dentro de las zonas (10,5 %).
 
-## 8.1. Limpieza, nulos y valores atípicos
+HDBSCAN encuentra 132 zonas y deja 36,1 % de ruido; la zona mayor de DBSCAN contiene 108 de ellas. De las 132, 12 tienen el límite inferior de su intervalo sobre el 11,76 % global (7 urbanas y 5 rurales, de 15 a 113 siniestros y de 18,6 % a 39,1 % de graves). Por azar se esperarían unas 3,3, y las zonas se eligieron después de mirar, por lo que son candidatas y no hallazgos confirmados. El ARI entre ambos métodos es 0,025: responden a escalas distintas.
 
-Los nulos de OSM significan que la vía no tiene la etiqueta. Los del conductor, que no hay conductor registrado o que la edad es 999. Cada tipo exige un tratamiento distinto (Tabla 6, Figura 8).
+![Figura 8. Distancia al 10.º vecino con el codo elegido (izquierda) y sensibilidad de DBSCAN a eps (derecha).](figuras/fig16_dbscan_eps.png)
 
-![Figura 8. Porcentaje de nulos por variable (2020-2024) y edad de los conductores sin el código 999.](figuras/fig07_nulos_y_edad_conductor.png)
+La Figura 9 agrega los siniestros de la ciudad en hexágonos de 250 m. Hay 355 hexágonos con 2 o más siniestros, que cubren 5.911 de los 6.129 siniestros; 138 tienen 10 o más y muestran su porcentaje de graves. Los hexágonos más densos tienen porcentajes de graves bajos, y la correlación de Spearman entre el número de siniestros y el porcentaje de graves es de -0,32 (p = 0,00015): donde hay más siniestros, una menor parte es grave.
 
-**Tabla 6.** Decisiones de limpieza y alternativas descartadas, con su justificación y su costo.
+![Figura 9. Hexágonos de 250 m con 2 o más siniestros en la ciudad de Arica: siniestros, porcentaje de graves y zonas de DBSCAN. © OpenStreetMap contributors (ODbL). CONASET, a partir de registros de Carabineros (OS2).](figuras/fig17_mapa_hexagonos.png)
 
-| Decisión (alternativa descartada) | Justificación | Costo o riesgo | Efecto observado |
-|--------------|--------------|--------------|--------------|
-| `Edad = 999` pasa a nulo, con bandera `edad_desconocida`; la edad nula toma la mediana del entrenamiento, 36 años (se descartó dejar 999, borrar filas o usar la mediana global) | 999 significa «no informada»; la mediana no debe mirar validación ni prueba | Edades rellenadas y reales comparten columna; la bandera las distingue | 1.050 de 10.537 conductores (10,0 %); edad desconocida en 690 siniestros (11,3 %: 628 con edad 999 o nula y 62 sin conductor); edades válidas de 1 a 87 |
-| Nulos de OSM pasan a «desconocido» (se descartó rellenar con la moda o la mediana) | Falta de etiqueta no es falta de característica. El nulo se relaciona con la gravedad: 13,3 % de graves con `lit` nulo frente a 8,9 % con dato; 13,2 % frente a 10,9 % en `maxspeed` | La categoría puede reflejar el mapeo (las rutas rurales tendrían menos etiquetas) | `lit` 65,9 %, `maxspeed` 37,5 %, `oneway` 24,9 %, `lanes` 4,0 % de nulos |
-| Se excluyen `lit`, `oneway` y `surface` de las vistas (se descartó incluirlas) | Demasiados nulos (`lit`, `oneway`) o casi todo pavimentado (`surface`) | Se pierde la iluminación, aunque su nulo se asociaba con la gravedad | Quedan `clase_via`, `maxspeed_cat`, `lanes_cat` y las distancias |
-| Vía a más de 50 m: atributos «desconocido» (se descartó conservarlos) | La vía asignada no es confiable | Se descartan atributos quizá correctos, en pocos casos | 14 siniestros (0,23 %) |
-| Categorías de menos de 1 % se agrupan en «otra» (se descartó dejarlas) | Una categoría con pocos casos no se puede estimar bien y multiplica las variables 0/1; las frecuencias se toman del entrenamiento | Se pierde el detalle de las categorías raras | Comuna 4 a 3, causa 16 a 9, tipo 7 a 5, ubicación 23 a 10. El vehículo no usa el umbral |
-| `highway=unclassified` queda en `local` (se descartó una clase propia) | En Arica funciona como vía local: 138 de sus 156 siniestros son urbanos | Los 18 rurales quedan con las locales | 11,5 % graves |
-| `lit` no se reconstruye (se descartó mapear `24/7` o `-1`) | Esos valores no existen en la copia descargada: `lit` solo tiene `yes` y `no` | No hay iluminación utilizable | `lit` es `no` en 3 siniestros |
-| Empates de `query_nearest` en esquinas sin regla de desempate | Solo 19 siniestros (0,31 %) tienen dos o más vías a la misma distancia, y en todos ellos las vías empatadas son de la misma clase | Otras etiquetas de la vía (velocidad, pistas) pueden diferir en esos 19 casos | 0,31 % de los siniestros |
+## 4.3. RQ3: reglas asociadas a la gravedad y su repetición entre años
 
-Los 62 siniestros sin conductor tienen 6,5 % de graves frente a 11,8 % con conductor. Con tan pocos casos la estimación es poco precisa, y `con_conductor` se conserva como variable; su aporte se mide en la clasificación.
+La Tabla 8 muestra cuántas reglas quedan tras cada filtro. FP-Growth encontró 78.548 conjuntos frecuentes y 302.026 reglas con confianza de al menos 0,25. De ellas, 482 terminan en `grave = 1`, y el filtro de redundancia las reduce a 186.
 
-## 8.2. Variable objetivo y control de fuga
+Los filtros de lift, significancia y repetición no descartaron ninguna regla. Una confianza de 0,25 ya implica un lift cercano a 2,1, todas las reglas tienen q menor que 0,05, y las 186 tienen lift mayor que 1 en al menos 4 años (170 en los cinco y 16 en cuatro). En la prueba, que no se usó para filtrar, 177 de las 186 mantienen un lift mayor que 1 y 155 de al menos 1,5.
 
-La variable objetivo es `grave = 1` si el siniestro tiene fallecidos o lesionados graves: 721 casos en 2020-2024. Los conteos de víctimas se guardan solo para calcular `grave` y describir. Una columna que ya contiene el resultado haría que el modelo acierte sin aprender nada.
+**Tabla 8.** Reglas que quedan tras cada paso (entrenamiento; las dos últimas filas son informativas).
 
-Por eso la lista de exclusiones se define a mano y se comprueba al guardar cada vista (Tabla 7). De las 40 columnas de la base integrada, 10 se excluyen de los predictores y quedan 30 candidatas; 12 variables nunca se cargan desde los crudos. El costo es renunciar a variables informativas, como el número de personas, y una lista manual solo protege contra lo que contiene, por lo que se comprueba otra vez al leer los archivos guardados.
+| Paso | Reglas |
+|----------------------------|-------:|
+| Conjuntos frecuentes (soporte ≥ 0,005) | 78.548 |
+| Reglas con confianza ≥ 0,25 | 302.026 |
+| Consecuente exactamente `grave = 1`, sin antecedentes solo «desconocido» | 482 |
+| Lift ≥ 1,5 | 482 |
+| Sin redundancia | 186 |
+| Fisher con q de Benjamini-Hochberg < 0,05 | 186 |
+| Se repiten (lift > 1 en 4 de 5 años) | 186 |
+| Finales (cobertura distinta, hasta 15) | 15 |
+| Lift > 1 en la prueba | 177 |
+| Lift ≥ 1,5 en la prueba | 155 |
 
-**Tabla 7.** Columnas excluidas de los predictores.
+La Tabla 9 lista las 15 reglas finales. Doce incluyen el atropello o la imprudencia del peatón, combinados, entre otras condiciones, con la noche o la madrugada, el fin de semana, el conductor hombre o la vía troncal. Las otras tres incluyen una motocicleta o un vehículo de dos ruedas; esas tres se marcan porque el registro de esos vehículos cambió en 2023 (sección 5.4). La regla más general, `tipo = ATROPELLO`, tiene 505 siniestros en el entrenamiento, confianza 33,1 % y lift 2,81, y queda entre las 186 candidatas.
 
-| Columnas | Origen | Motivo | Tratamiento |
-|------------------|----------|--------------------------|------------------|
-| `fallecidos`, `graves`, `total_lesionados` | Siniestros | Definen `grave` | Grupo «resultado»; fuera de las vistas |
-| `MENOS_GRAV`, `LEVES`, `Siniestro` | Siniestros | Conteos de víctimas y marca de fallecimiento | No se cargan |
-| `Fallecidos`, `Lesionados_total`, `Graves`, `Menos_Graves`, `Leves`, `Pres_falle` | Personas | Lesión por persona: es el resultado | No se cargan |
-| Número de personas o pasajeros por siniestro | Personas | Delata el resultado (sesgo de registro) | No se calcula |
-| `id_siniestro`, `anio`, `fecha`, `osm_way_id`, `tiene_personas`, `particion` | Control | Identifican filas o el cruce | Solo `id_siniestro`, `anio` y `particion` quedan como control; los demás no aparecen en las vistas |
-| `lat`, `lon` | Siniestros | Permitirían memorizar ubicaciones | No son predictores; solo sirven para mapas |
-| Calles y dirección | Siniestros | Privacidad | No se cargan |
-| Tipo, causa, ubicación y marcas de atropello, bicicleta y moto | Parte policial | Se conocen tras el hecho; pueden estar influidas por la propia gravedad | Grupo `parte`, con y sin él |
-| Puntos críticos y tramos de CONASET | ArcGIS | Se construyeron con los resultados de los propios siniestros | No se usan |
+**Tabla 9.** Reglas finales hacia `grave = 1`, ordenadas por lift en el entrenamiento. n: siniestros que cumplen el antecedente. Las marcadas con * incluyen ítems de dos ruedas.
 
-Los 23 predictores de la vista de clasificación quedan en cuatro grupos: `base` (hora, día, zona, comuna, ruta, período COVID), `parte`, `conductor` y `osm`.
+| Antecedente | n | Confianza | Lift | n prueba | Lift prueba |
+|------------------------------------|----:|-----:|-----:|----:|-----:|
+| franja = madrugada, sexo = masculino, tipo = atropello | 43 | 0,67 | 5,73 | 9 | 3,78 |
+| causa = imprudencia del peatón, dist. colegio > 300 m, tipo = atropello | 63 | 0,59 | 4,99 | 14 | 5,47 |
+| causa = imprudencia del peatón, simetría = un conductor, ubicación = tramo recto | 95 | 0,57 | 4,83 | 21 | 4,46 |
+| causa = imprudencia del peatón, velocidad = desconocida, tipo = atropello | 47 | 0,53 | 4,52 | 9 | 5,68 |
+| causa = imprudencia del peatón, clase de vía = local, simetría = un conductor | 50 | 0,50 | 4,25 | 9 | 5,68 |
+| clase de vía = troncal, sexo = masculino, tipo = atropello | 79 | 0,44 | 3,76 | 20 | 4,26 |
+| franja = mañana, motocicleta = 1, sexo = masculino * | 58 | 0,43 | 3,66 | 11 | 3,87 |
+| motocicleta = 1, tipo = colisión, vehículo = liviano * | 70 | 0,43 | 3,64 | 9 | 3,78 |
+| edad = 25-44, velocidad = desconocida, tipo = atropello | 60 | 0,42 | 3,54 | 17 | 2,50 |
+| día = domingo, tipo = atropello | 60 | 0,42 | 3,54 | 15 | 3,97 |
+| día = sábado, tipo = atropello | 65 | 0,42 | 3,53 | 23 | 4,07 |
+| franja = noche, sexo = masculino, tipo = atropello | 85 | 0,41 | 3,50 | 22 | 4,64 |
+| dist. colegio > 300 m, vehículo = dos ruedas * | 71 | 0,41 | 3,47 | 15 | 2,27 |
+| día = lunes, sexo = masculino, tipo = atropello | 67 | 0,40 | 3,42 | 14 | 2,43 |
+| dist. colegio > 300 m, tipo = atropello, ubicación = tramo recto | 103 | 0,40 | 3,38 | 26 | 4,26 |
 
-## 8.3. Partición temporal
+Las 15 reglas mantienen un lift mayor que 1 en la prueba, entre 2,27 y 5,68 (Figura 10). Como cada una cubre entre 9 y 26 siniestros de la prueba, ese lift es muy variable.
 
-La partición es temporal: entrenamiento 2020-2022, validación 2023 y prueba 2024 (Tabla 8). Una partición aleatoria mezclaría años y podría dar una estimación optimista del desempeño, porque los patrones cambian con el tiempo. El costo es una prueba pequeña, con 143 graves.
+![Figura 10. Lift de las reglas finales en el entrenamiento y en la prueba.](figuras/fig18_reglas_lift_entrenamiento_prueba.png)
 
-La proporción de graves cambia entre particiones (Figura 9), así que las métricas que dependen de esa proporción no se pueden comparar directamente entre 2023 y 2024.
+Las 15 reglas tienen un lift mayor que 1 en los cinco años (Figura 11). El lift varía entre años, por ejemplo de 2,2 a 6,8 en la regla de imprudencia del peatón en vía local, pero con una mediana de 22 casos por regla y año esas variaciones no son tendencias. La regla de dos ruedas lejos de un colegio tiene su menor lift en 2020 (1,2).
 
-**Tabla 8.** Partición temporal y desbalance.
+![Figura 11. Lift de cada regla final por año, calculado con el entrenamiento.](figuras/fig19_reglas_lift_por_anio.png)
 
-| Partición | Años | Siniestros | Graves | % grave | No graves por grave |
-|--------------|-----------|--------:|-----:|------:|-----:|
-| Entrenamiento | 2020-2022 | 3.490 | 415 | 11,89 | 7,4 |
-| Validación | 2023 | 1.227 | 163 | 13,28 | 6,5 |
-| Prueba | 2024 | 1.412 | 143 | 10,13 | 8,9 |
-| Aparte | 2025 | 1.544 | 150 | 9,72 | n. d. |
+La lista de 15 depende del umbral de Jaccard. Sin diversificar, las 15 primeras cubren 175 siniestros y todas son de atropello o imprudencia del peatón; con 0,5 cubren 528 y entran las de motocicleta. Con un umbral de 0,3 coinciden 12 de las 15 finales, y con 0,9 coinciden 8.
 
-![Figura 9. Desbalance del objetivo por partición.](figuras/fig08_desbalance_particiones.png)
+## 4.4. Contexto nacional
 
-Un modelo que dijera siempre «no grave» acertaría el 89,9 % en prueba sin detectar ningún grave. Por eso la fase 2 usará métricas centradas en la clase grave, como PR-AUC, F1 y recall. En esta fase el desbalance solo se mide; en la fase 2 se comparará no corregirlo, usar `class_weight` y usar SMOTE dentro del entrenamiento.
+Arica y Parinacota tiene un porcentaje de graves mayor que el de los otros tres ámbitos en el total del período, y su intervalo no se cruza con ninguno (Tabla 10, Figura 12). Frente al resto del país la diferencia es de 1,78 puntos (11,76 % frente a 9,99 %; p = 4,3 × 10⁻⁶). Por año, Arica queda sobre el país los cinco años, pero la diferencia solo es significativa tras la corrección en 2022 (13,07 %) y 2023 (13,28 %).
 
-## 8.4. Preparación por técnica
+**Tabla 10.** Porcentaje de siniestros graves por ámbito, 2020-2024.
 
-Cada técnica exige una forma distinta de los datos, por lo que `03_preprocesamiento` genera tres vistas (Tabla 9). Todas parten de la misma base, filtrada a 2020-2024 y sin conteos de víctimas ni otras columnas que revelen el resultado. `grave` se conserva como etiqueta en clasificación, para describir los grupos en clustering y como resultado de las reglas. Las Tablas 10 a 12 indican, para cada técnica, qué se decidió, por qué y con qué costo o riesgo.
+| Ámbito | % grave | IC 95 % | % grave urbano | % grave rural |
+|----------------|------:|----------|------:|------:|
+| Arica y Parinacota | 11,76 | 10,98-12,59 | 10,53 | 17,92 |
+| Norte | 9,72 | 9,47-9,99 | 7,27 | 20,01 |
+| Centro-Sur | 10,06 | 9,96-10,17 | 8,15 | 16,87 |
+| País | 10,02 | 9,92-10,11 | 8,03 | 17,26 |
 
-**Tabla 9.** Vistas preparadas por técnica.
+![Figura 12. Porcentaje de siniestros graves por año y total del período, por ámbito, con intervalos de Wilson del 95 %.](figuras/fig20_porcentaje_grave_por_ambito.png)
 
-| Vista | Técnica | Filas × columnas | Contenido |
-|-------------------|----------|----------|--------------------------------|
-| `vista_clasificacion.csv` | Clasificación | 6.129 × 28 | 23 predictores (7 `base`, 5 `parte`, 6 `conductor`, 5 `osm`) + `grave` + 4 de control (`id_siniestro`, `anio`, `particion`, `dist_via_cat`); sin nulos |
-| `vista_clustering.csv` | Clustering | 6.129 × 30 | 23 columnas de k-means (4 variables escaladas, 18 variables 0/1 y `fin_semana`) + `x_utm_m` e `y_utm_m` (DBSCAN) + `lat` y `lon` (solo mapas) + `grave` (solo para describir) + `id_siniestro` y `particion` |
-| `transacciones_reglas.csv` | Reglas | 6.129 × 4 | 15 ítems por transacción (14 atributos y `grave`), más `motocicleta=1` o `bicicleta=1` cuando valen 1; 77 ítems distintos |
+La brecha está en la zona urbana: 10,53 % en Arica frente a 7,99 % en el resto del país (p ajustado = 7,3 × 10⁻¹¹). En la zona rural no hay diferencia (17,92 % frente a 17,25 %). Por tipo, Arica supera al resto del país en atropellos (35,19 % frente a 31,72 %) y volcaduras (27,57 % frente a 22,68 %), pero ninguna diferencia por tipo es significativa tras la corrección; la más cercana es la de volcaduras (p ajustado = 0,055).
 
-La definición de cada columna de la base integrada y de las vistas está en `docs/diccionario_datos.md` del repositorio.
+Arica tiene además otra mezcla de tipos: los atropellos son el 10,2 % de sus siniestros, frente al 6,9 % en el país. Con su mezcla de tipos y los porcentajes por tipo del país, Arica tendría 10,91 % de graves en lugar de 11,76 %, de modo que la mezcla explica cerca de la mitad de la diferencia.
 
-### 8.4.1. Clasificación (RQ1)
+Los patrones de gravedad sí se repiten en los cuatro ámbitos (Figura 13). En todos, el atropello y la volcadura son los tipos con más graves, el choque el de menos, y la zona rural supera a la urbana.
 
-La clasificación debe predecir `grave` con validación temporal y medir cuánto aporta cada fuente. Su preparación evita que un predictor contenga el resultado y que algo calculado con la validación o la prueba entre en el ajuste.
+![Figura 13. Porcentaje de siniestros graves por tipo de siniestro y por zona, en los cuatro ámbitos.](figuras/fig21_porcentaje_grave_tipo_zona.png)
 
-**Tabla 10.** Decisiones de preparación para clasificación.
+# V. DISCUSIÓN
 
-| Decisión | Por qué, según el objetivo de la técnica | Costo o riesgo |
-|----------------|--------------------------|--------------------------|
-| Predictores en cuatro grupos: `base`, `parte`, `conductor` y `osm` | Permiten medir cuánto aporta cada fuente y cuánto depende de variables conocidas tras el hecho | `parte` puede estar influido por la propia gravedad |
-| Nulos con categorías explícitas y bandera `edad_desconocida`; edad nula igual a la mediana del entrenamiento | La vista no debe tener nulos (se comprueba) y la mediana de 2020-2022 evita que la validación y la prueba influyan | Edades rellenadas y reales comparten columna en 690 siniestros (11,3 %) |
-| Vehículo en cinco familias (`liviano`, `pesado`, `dos_ruedas`, `fuga_u_otro`, `sin_conductor`) en vez del umbral de 1 % | El umbral juntaba categorías opuestas (jeep, minibús y patín en una «otra»); cada familia tiene un perfil de riesgo | `fuga_u_otro` queda en 0,89 % del entrenamiento; se mantiene como familia propia porque la masa del vehículo es desconocida y no corresponde unirla a otra familia |
-| `simetria_vehicular` en el grupo `conductor` | Recoge los vehículos de todos los conductores; sus cinco clases superan el 1 % del entrenamiento | Se conoce después del hecho |
-| Vista sin duplicados: sin `atropello` ni distancias categóricas | `atropello` coincide con `tipo_grupo = ATROPELLO` | Las distancias categóricas quedan en las transacciones |
-| Desbalance medido y sin corregir (peso de clase de 7,41) | La corrección depende del modelo: en la fase 2 se comparan sin corregir, `class_weight` y SMOTE, aplicados solo dentro del entrenamiento | La proporción de graves cambia entre particiones, así que las métricas que dependen de ella no se comparan directamente |
+## 5.1. Interpretación de los resultados
 
-### 8.4.2. Clustering (RQ2)
+Las tres técnicas llegan a la misma imagen. La gravedad de un siniestro en Arica y Parinacota depende sobre todo de quién recibe el impacto y de dónde ocurre. Los atropellos y los siniestros con motocicleta, en que la víctima no tiene la protección de un vehículo, encabezan la importancia del clasificador y aparecen en las 15 reglas finales. La zona rural, con volcaduras en vías troncales, forma el único grupo de k-means con más gravedad, y los siniestros aislados del territorio rural tienen el doble de graves que los de la ciudad.
 
-El clustering debe encontrar tipologías y concentraciones espaciales sin variable objetivo. Su preparación busca que la distancia entre siniestros refleje su semejanza y que ninguna variable domine.
+El clasificador separa los graves bastante mejor que el azar (PR-AUC 0,375 frente a 0,118), pero con una precisión baja: de cada tres alertas, dos son falsas. Casi toda su capacidad viene del parte policial. Por eso el modelo describe qué siniestros resultaron graves y no anticipa cuáles lo serán: el tipo y la causa se escriben después del hecho, y la propia gravedad puede influir en cómo se registran.
 
-**Tabla 11.** Decisiones de preparación para clustering.
+En la ciudad, la gravedad no sigue a la cantidad de siniestros. Los hexágonos con más siniestros tienen menos graves en proporción, y los tres grupos urbanos de k-means tienen porcentajes de graves que no se distinguen. Los lugares con muchos siniestros, que suelen ser los que se atienden primero, no son necesariamente los de siniestros más graves.
 
-| Decisión | Por qué, según el objetivo de la técnica | Costo o riesgo |
-|----------------|--------------------------|--------------------------|
-| Hora con seno y coseno, divididos por √2 tras el escalado | La hora es circular (las 23 h y las 0 h quedan cerca) y, con la división, pesa como una variable | La hora ocupa dos columnas |
-| Cuatro variables numéricas (seno y coseno de la hora y dos distancias con `log1p`) escaladas con `StandardScaler` ajustado solo con el entrenamiento | La distancia que usa k-means depende de la unidad de cada variable; `log1p` reduce el efecto de las distancias muy grandes. Ajustar con 2020-2022 permite medir la estabilidad frente a 2023-2024 | En 2023-2024 las distancias escaladas tienen media de -0,19 y -0,23 |
-| Tipo de siniestro, zona, clase de vía y velocidad máxima como 18 variables 0/1, más `fin_semana` | Tienen señal de gravedad en la exploración y caracterizan los grupos | Por variable pesan más las numéricas (varianza 1 frente a 0,25 como máximo), pero la varianza total queda casi por mitades: 53,2 % numéricas y 46,8 % variables 0/1. La fase 3 mide cuánto cambian los grupos con este peso |
-| Sin atributos del conductor | Faltan en parte de los siniestros y su registro está sesgado | Las tipologías no describen al conductor |
-| Sin coordenadas en k-means; `x_utm_m` e `y_utm_m` (metros, sin escalar) para DBSCAN y HDBSCAN; `lat` y `lon` solo para mapas; `grave` solo para describir los grupos | Estandarizadas, las coordenadas llegaban a \|z\| de 9,9 y dominaban k-means; dejar `grave` fuera mantiene los grupos independientes del resultado | Los grupos pueden no coincidir con la gravedad; se revisa al describirlos |
+## 5.2. Comparación con trabajos anteriores
 
-### 8.4.3. Reglas de asociación (RQ3)
+**Atropellos y usuarios vulnerables.** Córdova et al. (2025) estudian la gravedad de las lesiones de peatones con CONASET a escala nacional (Tabla 1). Este trabajo encuentra el mismo foco en la región: el atropello tiene la mayor razón de odds (4,02), 12 de las 15 reglas finales lo incluyen a él o a la imprudencia del peatón, y la comparación territorial muestra que el atropello es el tipo con más graves en los cuatro ámbitos (de 30,4 % a 35,2 %). Lo que agrega este trabajo es que, en Arica, el atropello pesa más por frecuencia que por gravedad: la región tiene una proporción mayor de atropellos (10,2 % frente a 6,9 %), y esa mezcla explica cerca de la mitad de su brecha con el país.
 
-Las reglas deben ser interpretables y terminar en `grave = 1`. Cada siniestro es una transacción con 15 ítems básicos `atributo=valor` (14 atributos y `grave`) y hasta dos adicionales cuando participa una motocicleta o una bicicleta, con 77 ítems distintos en total, y `grave` solo aparece como resultado de la regla.
+**Velocidad, vía y zona.** Huang et al. (2023) y J. Wang et al. (2023) encuentran que el entorno vial ayuda a explicar la gravedad en ciudades grandes. Aquí los atributos de OSM agregan poco cuando la zona ya está en el modelo: 0,021 de PR-AUC sin el parte y 0,006 con él. La exploración de la fase 1 ya mostraba por qué: el 98 % de los siniestros en vías de 80 km/h o más ocurre en zona rural, de modo que la velocidad de la vía y la zona dicen casi lo mismo. La causa «velocidad imprudente», registrada en el parte, sí se asocia a la gravedad (razón de odds 1,42). En una región pequeña, con una ciudad y un territorio rural extenso, la diferencia que importa es ciudad o ruta, y la etiqueta de la vía la repite.
 
-**Tabla 12.** Decisiones de preparación para reglas de asociación.
+**Desbalance.** Kotsyubynska et al. (2026) reportan que combinar remuestreo y pesos sube la detección de casos fatales. Aquí corregir el desbalance no mejoró la PR-AUC, y SMOTENC la empeoró en todos los modelos. No es una contradicción: la detección depende del umbral, y bajar el umbral a 0,213 basta para encontrar la mitad de los graves sin alterar cómo el modelo ordena los siniestros. Con muchas variables categóricas, los graves sintéticos de SMOTENC agregan casos que no se parecen a los reales.
 
-| Decisión | Por qué, según el objetivo de la técnica | Costo o riesgo |
-|----------------|--------------------------|--------------------------|
-| Distancia al colegio en `<100 m`, `100-300 m` y `>300 m`; edad en cuatro tramos más «desconocida»; hora en cuatro franjas | FP-Growth necesita ítems categóricos; los cortes de 100 y 300 m separan «al lado», «cerca» y «lejos» | Se pierde el detalle numérico |
-| Distancia a salud con cortes propios (`<=500 m`, `500-1500 m`, `1.5-5 km`, `>5 km`) | Con los cortes del colegio, el 82,8 % caía en `>300 m` | Los tramos lejanos son rurales y se confunden con la zona |
-| `motocicleta=1` y `bicicleta=1` solo cuando valen 1; `vehiculo` en familias y `simetria` | En 247 de 508 siniestros con moto o bicicleta, el conductor principal es de otro vehículo; un ítem `=0` estaría casi siempre | Transacciones de 15 a 17 ítems |
-| Sin `en_ruta` ni `lit` | `en_ruta` coincide con la zona rural (98,6 %); `lit` vale `no` en 3 siniestros | Se pierde la iluminación |
-| Valores «desconocido» conservados como ítems | Rellenarlos inventaría vías con velocidad o iluminación conocidas | Pueden aparecer reglas que solo hablan de datos faltantes; en la fase 4 se descartan las reglas cuyas condiciones son solo ítems «desconocido» |
-| Categorías de menos de 1 % agrupadas, con frecuencias del entrenamiento | Una categoría con pocos casos genera reglas de soporte mínimo | Se pierde el detalle de las categorías poco frecuentes |
+**Modelos.** Como en la revisión de Santos et al. (2022), los modelos de árboles combinados (HGB y Random Forest) quedan arriba, pero la regresión logística queda a menos de 0,03 de PR-AUC, dentro de la variación entre pliegues. Con 577 graves en el entrenamiento, un modelo lineal interpretable rinde casi igual. Los valores de AUC no son comparables con los de Gabardo et al. (2025) o Merino-Vivanco et al. (2026), por las diferencias de datos y diseño, pero la ROC-AUC de 0,816 queda en el orden del trabajo de Loja, que también limitó los predictores para reducir la fuga.
 
-# IX. LIMITACIONES
+**Concentraciones.** D. Wang et al. (2023) prefieren HDBSCAN para ubicar puntos negros, y Roy et al. (2026) agrupan el 81,9 % de los incidentes. Aquí DBSCAN junta el 81,6 % de los siniestros en una sola zona, la ciudad, y HDBSCAN la divide en más de cien núcleos pequeños. Ninguno de los dos trabajos mide la gravedad de sus zonas; al medirla, solo 12 de 132 zonas de HDBSCAN superan la tasa global con su intervalo, y por azar se esperarían unas 3. La concentración de siniestros y la de gravedad son cosas distintas.
 
-Los datos policiales no cubren todos los casos, y CONASET cuenta como fallecidos solo a quienes mueren dentro de las 48 horas. Por rol, figura con lesión o fallecimiento el 79,8 % de los pasajeros y el 78,2 % de los peatones, frente al 25,8 % de los conductores. Por eso, los porcentajes por rol valen solo para las personas registradas.
+**Reglas.** Gu et al. (2022) ajustaron los umbrales por ensayo y error hasta obtener reglas útiles. Aquí se fijaron antes de minar, y aun así resultaron laxos: la confianza mínima de 0,25 hizo inactivo el filtro de lift, y la significancia y la repetición no descartaron ninguna regla. Lo que redujo de verdad el conjunto fue el filtro de redundancia (de 482 a 186) y la selección por cobertura distinta. Fijar umbrales de antemano evita elegirlos según el resultado, pero no garantiza que filtren.
 
-Tipo, causa y personas se conocen después del hecho. Los modelos solo describen asociaciones, y la causa registrada puede depender de la propia gravedad.
+## 5.3. Resultados inesperados
 
-La prueba de 2024 tiene 143 graves, así que las métricas serán inestables. También cambia la proporción de graves entre particiones (11,89 %, 13,28 % y 10,13 %).
+Tres resultados no se esperaban. El primero es que OSM aporte tan poco, pese a que la exploración mostraba diferencias claras por clase de vía y velocidad. Esas diferencias eran, en buena parte, la diferencia entre ciudad y ruta. El segundo es que la brecha de Arica con el país esté solo en la zona urbana; en la rural, Arica (17,92 %) queda bajo el Norte (20,01 %). El tercero es el cambio de registro de 2023, que se describe a continuación.
 
-OSM es una captura de 2026 y describe la red actual. Los nulos de etiquetas no son aleatorios (iluminación 65,9 %, velocidad 37,5 %, sobre todo en zona rural). Hay solo 18 centros de salud mapeados, de modo que `dist_salud_m` mide la distancia a los mapeados y no al más cercano real. En 19 siniestros hay empates de vía en una esquina, y la distancia a un colegio no significa lo mismo en la ciudad que en el altiplano.
+## 5.4. El cambio de registro de 2023
 
-La regla del conductor principal (el primer registro) es arbitraria: en 247 de los 508 siniestros con moto o bicicleta, el principal es otro vehículo. Los 211 accidentes de personas sin siniestro no se rellenan.
+Desde 2023 cambia la forma en que se registran el vehículo del conductor y la fuga. En la vista de clasificación, el conductor principal figura con un vehículo de dos ruedas en 30 a 39 siniestros por año entre 2020 y 2022 (2,75 % a 3,35 %), y en 84 y 87 en 2023 y 2024 (6,85 % y 6,16 %). La familia «fuga u otro» pasa de 7 a 16 siniestros por año (0,64 % a 1,19 %) a 33 y 55 (2,69 % y 3,90 %). En cambio, los siniestros con la marca de motocicleta del parte no aumentan en la misma proporción (de 38 a 66 por año).
 
-Los años 2020-2021 estuvieron afectados por restricciones de movilidad (se marca `periodo_covid`). El campo `UBICACION` cambió de formato en 2025.
+El cambio tiene tres consecuencias. Primero, la gravedad de los siniestros con motocicleta baja en 2024: fue grave el 23,6 % de los 55 de ese año, frente a 36,8 % a 39,4 % entre 2020 y 2023. Segundo, explica en parte por qué en la comprobación temporal el modelo da más alertas en 2024: aprendió que las dos ruedas se asocian a la gravedad, y en 2024 esa asociación es más débil. Tercero, las reglas con ítems de dos ruedas o de fuga (27 de las 186 y 3 de las 15 finales) pueden reflejar el registro y no solo el siniestro, y por eso se marcan.
 
-No hay población, tránsito ni parque vehicular, así que no hay tasas por habitante ni por kilómetro. La diferencia entre Arica y el país puede deberse a qué tan completo es el registro.
+Este hallazgo coincide con la advertencia de Mannering (2018) sobre la inestabilidad temporal. Con una partición aleatoria el cambio queda repartido entre entrenamiento y prueba y no se nota; la comprobación temporal y la revisión de las reglas por año permitieron verlo.
 
-Los resultados valen para siniestros registrados en Arica y Parinacota en 2020-2024. No se confirmó una licencia explícita de los datos de CONASET; se atribuyen a la institución.
+## 5.5. Implicaciones y contextos de uso
 
-El análisis exploratorio incluyó el año 2024. Aunque ese año no se usa para ajustar nada, algunas decisiones de diseño (cortes de distancia y variables que se conservan) se tomaron después de observar el período completo, lo que puede volver algo optimista la evaluación final.
+Los resultados pueden servir para orientar la prevención en la región. Los atropellos de noche, de madrugada y en fin de semana, y los siniestros con motocicleta, concentran los graves. La ruta rural concentra la gravedad, aunque no la cantidad de siniestros. Y en la ciudad, los lugares con más siniestros no son los de mayor gravedad, por lo que priorizar solo por cantidad dejaría fuera parte de los graves.
 
-# X. CONCLUSIONES
+El clasificador no debe usarse para anticipar siniestros ni para evaluar a personas. Sirve para describir qué combinaciones se asocian a la gravedad entre los siniestros ya registrados. Las zonas de HDBSCAN con más graves son candidatas para revisar en terreno, no hallazgos confirmados.
 
-Esta fase dejó preparada la base del estudio. Se integraron 6.129 siniestros de 2020-2024 con su conductor principal y la vía de OSM más cercana; 721 son graves (11,76 %). Cada siniestro queda cerca de su vía asignada (mediana de 2,7 m), aunque la asignación no se validó con otra fuente, y las etiquetas de OSM están incompletas, por lo que los nulos se conservan como «desconocido».
+## 5.6. Qué se aprendió
 
-El control de fuga se aplicó de forma explícita: 10 columnas quedan fuera de los predictores, 12 variables no se cargan y todo lo que se calcula con datos (medianas, frecuencias y escalado) usa solo el entrenamiento. La partición temporal deja 3.490 siniestros para entrenar, 1.227 para validar y 1.412 para la prueba.
+Antes del estudio se sabía que los atropellos y las rutas rurales eran graves. Lo que se aprendió es cuánto pesa cada cosa en esta región: el tipo de siniestro y la participación de un usuario vulnerable explican casi todo lo que los datos permiten separar, y la información de la vía apenas agrega algo una vez que se sabe si el siniestro fue en la ciudad o en la ruta. También se aprendió que la diferencia de Arica con el país está en la ciudad y se explica en parte por su mayor proporción de atropellos, y que el registro de los vehículos cambió en 2023, algo que cualquier análisis de estos datos debe considerar.
 
-Cada técnica recibe su propia vista: 23 predictores en cuatro grupos para clasificación, 23 columnas escaladas o de valor 0/1 para k-means más coordenadas en metros para DBSCAN, y 6.129 transacciones con 77 ítems distintos para reglas.
+# VI. APLICACIÓN WEB
 
-El análisis exploratorio señala los atropellos, las volcaduras, la zona rural, las vías rápidas y los siniestros con conductores en dos ruedas como las situaciones con más casos graves. También muestra que zona, clase de vía y velocidad se confunden, por lo que cada factor debe evaluarse controlando por los demás.
+**Enlace de la aplicación: [enlace de la app: pendiente de publicación]**
 
-Los aportes de esta fase son una base integrada y reproducible de siniestros, conductores y vía para la región, la medición de la calidad del enlace con OSM y de qué tan completas están sus etiquetas, y una descripción de cómo varía la gravedad en la región.
+La aplicación pone los resultados a disposición de la ciudadanía. Fue diseñada para facilitar la exploración y comprensión de los resultados; no se evaluó con usuarios, así que no se afirma que mejore la toma de decisiones. El código fuente está en el repositorio del equipo (https://github.com/Cristhian-S1/mineria-siniestros-arica), en la carpeta `app/`.
 
-Las fases siguientes responden las preguntas de investigación con estas vistas. La fase 2 compara clasificadores con validación temporal y mide cuánto aportan el conductor y OSM (RQ1). La fase 3 busca tipologías y zonas de concentración con k-means y HDBSCAN (RQ2). La fase 4 extrae reglas que terminan en `grave = 1` y revisa si se repiten en los distintos años (RQ3). Al final, los resultados se publican en una aplicación Streamlit.
+## 6.1. Arquitectura
+
+La aplicación usa Streamlit 1.67.0 con varias páginas. No entrena modelos ni accede a los datos crudos. Lee archivos ya calculados por los notebooks y copiados en `app/datos_app/`: los resultados de `resultados/`, una tabla de siniestros sin coordenadas ni identificadores para la exploración y los hexágonos ya agregados por período. Un módulo común (`comun.py`) concentra la carga de datos con caché, el cálculo del intervalo de Wilson, el formato de las cifras, los gráficos con plotly y los mapas de hexágonos sobre un mapa base.
+
+Esta arquitectura separa el cómputo, que ocurre una vez en los notebooks, de la presentación. Así, las cifras de la aplicación son las mismas del informe, y la aplicación carga rápido y puede publicarse en Streamlit Community Cloud sin recursos de cómputo adicionales.
+
+## 6.2. Módulos
+
+La Tabla 11 resume los seis módulos y su relación con las preguntas de investigación.
+
+**Tabla 11.** Módulos de la aplicación.
+
+| Módulo | Contenido | Relación con el estudio |
+|----------------|------------------------------|----------------|
+| Inicio | Problema, objetivo, preguntas, fuentes, guía de uso y limitaciones | Capítulo I |
+| Exploración | Filtros por año, comuna, zona y tipo; porcentaje de graves con intervalo; distribución por atributo; cruce de dos atributos; valores faltantes; mapa de hexágonos; contexto nacional | Fase 1 y sección 4.4 |
+| Clasificación | Comparación de modelos y del aporte de cada fuente, curvas de precisión y recall, desempeño en prueba y en 2024, importancia de variables y errores | RQ1 |
+| Clustering | Selección de *k*, perfiles de los cuatro grupos, estabilidad y mapa de hexágonos de las zonas de concentración | RQ2 |
+| Reglas | Reglas finales con sus métricas en entrenamiento, prueba y por año, y la marca del cambio de registro de 2023 | RQ3 |
+| Conclusiones | Respuestas a las tres preguntas, contexto nacional, recomendaciones y limitaciones | Capítulos V, VII y VIII |
+
+## 6.3. Interacción y visualización
+
+En la exploración, el usuario filtra los siniestros y todas las cifras y gráficos se recalculan, con el porcentaje de graves acompañado de su intervalo de confianza. El mapa colorea cada hexágono por número de siniestros o por porcentaje de graves y deja en gris los que tienen menos de 10 siniestros.
+
+Las demás páginas también son interactivas. En clasificación se elige la métrica de la comparación y los modelos cuyas curvas se muestran. En clustering se elige la métrica para comparar valores de *k*, el grupo que se quiere ver en detalle, si el mapa se colorea por siniestros, por porcentaje de graves o por grupo de k-means dominante, y el mínimo de siniestros por hexágono. En reglas se elige el conjunto de reglas, se filtran por lift mínimo y por las condiciones que deben incluir, se pueden ocultar las que usan datos cuyo registro cambió en 2023 y se eligen las reglas cuyo lift por año se grafica. Los gráficos de plotly permiten ver el valor de cada barra o celda al pasar el cursor.
+
+Cada página indica sus fuentes («CONASET, a partir de registros de Carabineros (OS2)» y «© OpenStreetMap contributors (ODbL)») y sus limitaciones. Los mapas nunca muestran ubicaciones exactas: solo hexágonos de 250 m con 2 o más siniestros.
+
+# VII. LIMITACIONES Y AMENAZAS A LA VALIDEZ
+
+## 7.1. Fuentes de datos
+
+**Sesgo de registro de personas.** Los ilesos casi no se registran: figura con lesión o fallecimiento el 79,8 % de los pasajeros y el 78,2 % de los peatones, frente al 25,8 % de los conductores. Por eso se usan solo atributos de conductores, y los porcentajes por rol valen solo para las personas registradas, no para la población. La regla del conductor principal es arbitraria y afecta a los siniestros con dos o más conductores.
+
+**OSM es una captura posterior a los siniestros.** La red vial se descargó el 13-11-2026 y pudo cambiar después de 2020-2024. Sus etiquetas están incompletas y no al azar (la velocidad falta en el 37,5 % de los siniestros, sobre todo en zona rural), solo hay 18 centros de salud mapeados y la asignación a la vía más cercana no se validó con otra fuente.
+
+**Cambio de registro de 2023.** La fuga y los vehículos de dos ruedas del conductor se registran mucho más desde 2023 (sección 5.4). Afecta a la comprobación temporal, a la gravedad de los siniestros con motocicleta por año y a las reglas con esos ítems.
+
+**Diferencias de registro entre regiones.** El criterio para registrar un lesionado como grave o leve, o un siniestro sin lesionados, puede diferir entre regiones. Un registro más completo de los siniestros leves baja el porcentaje de graves aunque el riesgo sea el mismo. Por eso la brecha de Arica con el país no se interpreta como que sus calles sean más peligrosas.
+
+**Sin denominadores.** No hay población, tránsito ni parque vehicular, así que no hay tasas por habitante ni por kilómetro. Los 211 accidentes de la tabla de personas sin siniestro no se rellenan, y los años 2020 y 2021 estuvieron afectados por las restricciones de movilidad.
+
+## 7.2. Metodología
+
+**Los modelos describen y no anticipan.** El tipo, la causa y la ubicación se conocen después del hecho, y casi toda la capacidad del clasificador viene de ellos. La causa registrada puede depender de la propia gravedad.
+
+**Fuga residual aceptada.** La mediana de edad (37 años) y la agrupación de categorías raras se calcularon con todo el entrenamiento en el notebook 03, y no dentro de cada pliegue de la validación cruzada. Es una fuga pequeña y aceptada, que puede volver algo optimistas las métricas de validación. Además, el análisis exploratorio miró el período completo, y algunas decisiones de diseño (cortes de distancia, variables que se conservan) se tomaron después de verlo.
+
+**Selección optimista.** La PR-AUC de validación cruzada del modelo elegido (0,383) es la mejor entre muchas combinaciones medidas en los mismos pliegues, y por eso algo optimista. La cifra de referencia es la de prueba (0,375).
+
+**Umbrales de reglas laxos.** Con una confianza mínima de 0,25, el filtro de lift no descartó ninguna regla, y la significancia y la repetición tampoco. La lista final depende del umbral de Jaccard, fijado después del minado, y las reglas se ordenaron por lift en el mismo conjunto en que se minaron.
+
+**k = 4 elegido por criterio.** Las métricas internas prefieren *k* = 2, y la silueta de *k* = 4 (0,153) indica una estructura débil. La separación por hora entre dos grupos urbanos no resiste un cambio en el peso de las variables 0/1.
+
+**DBSCAN con una zona dominante.** Con un solo `eps`, DBSCAN junta la ciudad en una zona con el 81,6 % de los siniestros y no distingue densidades dentro de ella. Las zonas de ambos métodos dependen de `eps` y de `min_cluster_size`, y las 12 zonas de HDBSCAN con más graves se eligieron después de mirar.
+
+## 7.3. Métricas y generalización
+
+La prueba tiene 144 graves, así que los intervalos son anchos y las diferencias entre los mejores modelos no son significativas. Las reglas finales cubren entre 9 y 26 siniestros de la prueba, y su lift en ella es muy variable. La PR-AUC depende de la proporción de graves, que cambia entre años (de 10,1 % a 13,3 %), por lo que no se compara directamente entre la prueba y 2024.
+
+Los resultados valen para los siniestros registrados en Arica y Parinacota entre 2020 y 2024. No se generalizan a otras regiones sin repetir el análisis: la comparación nacional muestra que los patrones por tipo y zona se repiten, pero no se entrenaron modelos con otras regiones. La definición del Norte y del Centro-Sur es propia de este trabajo.
+
+# VIII. CONCLUSIONES Y TRABAJO FUTURO
+
+Este trabajo integró 6.129 siniestros de Arica y Parinacota (2020-2024) con su conductor principal y la vía de OSM más cercana, y aplicó clasificación, clustering y reglas de asociación sobre la misma base, con control explícito de las variables que revelan el resultado.
+
+**Respuesta a RQ1.** Los atributos más asociados a que un siniestro sea grave son el tipo (atropello y volcadura), la participación de una motocicleta, la causa (imprudencia del peatón y velocidad imprudente) y la hora; del conductor, solo la fuga y la combinación de vehículos. El parte policial es la fuente que más mejora la clasificación: con HGB la PR-AUC sube de 0,172 a 0,377. El conductor ayuda solo cuando falta el parte (de 0,172 a 0,254), y OSM agrega 0,006 junto al parte. El mejor modelo alcanza en la prueba una PR-AUC de 0,375 y encuentra 69 de los 144 graves con una precisión de 0,369, y mantiene su capacidad de ordenar en 2024 (PR-AUC 0,353).
+
+**Respuesta a RQ2.** Hay un grupo rural, de volcaduras en vías troncales, con 18,1 % de graves, y tres grupos urbanos con 9,3 % a 11,6 % que no se distinguen por gravedad; la estructura firme son tres grupos. La ciudad de Arica forma una sola zona de concentración con DBSCAN, y los siniestros aislados del territorio rural tienen el doble de graves. Dentro de la ciudad, los hexágonos con más siniestros tienen menos graves en proporción (Spearman -0,32).
+
+**Respuesta a RQ3.** Quedaron 186 reglas no redundantes y significativas que terminan en `grave = 1`, y todas se repiten en al menos 4 de los 5 años. De las 15 finales, 12 combinan el atropello o la imprudencia del peatón con la noche, la madrugada, el fin de semana, el conductor hombre o la vía troncal, y 3 involucran motocicletas o vehículos de dos ruedas. Las 15 mantienen un lift mayor que 1 en la prueba y en los cinco años.
+
+En el contexto nacional, Arica tiene más graves que el resto del país (11,76 % frente a 9,99 %), pero la brecha está en la zona urbana y cerca de la mitad se explica por su mayor proporción de atropellos. Los patrones por tipo y zona se repiten en el Norte, el Centro-Sur y el país.
+
+Las contribuciones son una base integrada y reproducible para la región, una medición del aporte de cada fuente a la clasificación, una tipología con su gravedad y un mapa agregado, un conjunto de reglas filtradas con criterios fijados de antemano, la identificación del cambio de registro de 2023 y una aplicación web abierta a la ciudadanía. Los resultados describen asociaciones entre siniestros registrados y no causas ni riesgos por habitante.
+
+Quedan cuatro líneas de trabajo futuro. Primero, repetir el análisis con años posteriores a 2024, cuando la base de personas los incluya, para ver si el cambio de registro de 2023 se estabiliza. Segundo, incorporar denominadores de tránsito o población para pasar de proporciones a tasas de riesgo. Tercero, construir un clasificador solo con información disponible antes del siniestro (hora, lugar y vía), para estudiar qué se puede anticipar. Y cuarto, validar en terreno las zonas candidatas de HDBSCAN y comparar los patrones con otras regiones mediante modelos entrenados en cada una.
 
 # REFERENCIAS
 

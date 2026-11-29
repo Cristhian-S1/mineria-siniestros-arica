@@ -1,0 +1,12 @@
+﻿filtro,reglas
+"Conjuntos frecuentes (soporte >= 0,005, hasta 4 ítems)",78548
+"Reglas con confianza >= 0,25 y cualquier consecuente",302026
+Consecuente exactamente grave=1,482
+Sin 'grave=' en el antecedente ni solo desconocidos,482
+"Confianza >= 0,25",482
+"Lift >= 1,5",482
+Sin redundancia,186
+"Fisher con q de Benjamini-Hochberg < 0,05",186
+Lift > 1 en la prueba,177
+Se repiten (lift > 1 en 4 de 5 años),177
+"Finales (cobertura distinta, hasta 15)",15

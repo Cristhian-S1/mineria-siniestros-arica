@@ -33,11 +33,11 @@ Usa las vistas que dejó listas el cuaderno 03 (`vista_clustering.csv`; ver [`03
 | Calinski-Harabasz | Separación entre grupos frente a dispersión dentro de ellos | Mayor |
 | ARI bootstrap | Si 50 remuestreos reproducen la misma partición | Mayor (máximo 1) |
 
-Con k = 2 las tres medidas de calidad son las mejores (silueta 0,379, Davies-Bouldin 1,147). Pero ese corte solo reproduce la variable `zona` (rural frente a urbano). Desde k = 3 la silueta queda entre 0,12 y 0,17 y Davies-Bouldin cerca de 2: no hay separaciones nítidas. El codo está en k = 4 (la inercia cae 7,6 % de 3 a 4 y 4,7 % de 4 a 5) y k = 4 es el mayor k con una partición estable (ARI medio 0,958 y mínimo 0,849; con k = 3 el mínimo es 0,251 y desde k = 5 el ARI medio es 0,803 o menos).
+Con k = 2 las tres medidas de calidad son las mejores (silueta 0,379, Davies-Bouldin 1,147). Pero ese corte solo reproduce la variable `zona` (rural frente a urbano). Desde k = 3 la silueta queda entre 0,12 y 0,17 y Davies-Bouldin cerca de 2: no hay separaciones nítidas. El codo es ambiguo (la inercia cae 10,6 %, 7,6 %, 4,7 % y 4,1 % al pasar de 2 a 3, 4, 5 y 6 grupos), así que no se usa como argumento; k = 4 es el mayor k con una partición estable (ARI medio 0,958 y mínimo 0,849; con k = 3 el mínimo es 0,251 y desde k = 5 el ARI medio es 0,803 o menos).
 
-**Decisión.** Elegimos k = 4. No es el óptimo de las métricas internas, que prefieren k = 2; es una decisión de criterio para tener tipologías que digan algo más que rural o urbano. La tabla completa está en `seleccion_k.csv`.
+**Decisión.** Elegimos k = 4. No es el óptimo de las métricas internas, que prefieren k = 2; es una decisión de criterio para tener tipologías que digan algo más que rural o urbano. La sensibilidad al peso (paso 4) muestra que la estructura firme son tres grupos (rural, vía local urbana y vía secundaria urbana), y que k = 4 agrega una división por hora que no resiste ese cambio. La silueta de 0,153 indica estructura débil: son descripciones útiles y no grupos bien separados. La tabla completa está en `seleccion_k.csv`.
 
-**Qué cambia si no lo hiciéramos.** Con k = 2 tendríamos una tipología que ya conocíamos. Con k mayor que 4, grupos que cambian cada vez que se remuestrea.
+**Qué cambia si no lo hiciéramos.** Con k = 2 tendríamos una tipología que ya conocíamos. Con k mayor que 4, grupos cada vez menos estables (ARI medio de 0,803 con k = 5 y de 0,580 con k = 10).
 
 ---
 
@@ -72,7 +72,7 @@ La gravedad difiere entre grupos (chi cuadrado 48,26, p = 1,9e-10), pero casi to
 | Variables 0/1 con el peso igualado al bloque numérico, entrenamiento | 0,535 |
 | Lo mismo, prueba | 0,521 |
 
-**Por qué.** Las 19 variables 0/1 aportan el 44,7 % de la varianza que ve k-means. Multiplicamos esas variables por 1,112 para igualar su varianza con la del bloque numérico y volvimos a agrupar. Los grupos casi no cambian al remuestrear ni en la prueba, pero sí cambian con el peso. Al revisar el cruce vemos qué sobrevive: el grupo rural y el de vías locales se reconocen en ambas versiones; la separación por hora entre los grupos 0 y 2 desaparece. La gravedad sigue concentrada en el grupo rural (18,1 % frente a 10,1 % a 10,9 % en los demás).
+**Por qué.** Las 19 variables 0/1 aportan el 44,7 % de la varianza que ve k-means. Multiplicamos esas variables por 1,112 para igualar su varianza con la del bloque numérico y volvimos a agrupar. Los grupos casi no cambian al remuestrear ni en la prueba, pero sí cambian con el peso. Al revisar el cruce vemos qué sobrevive: el grupo rural y el de vías locales se reconocen en ambas versiones; la separación por hora entre los grupos 0 y 2 desaparece. La gravedad sigue concentrada en el grupo rural (18,1 % frente a 10,1 % a 10,9 % en los demás). Por eso la estructura firme son tres grupos y el cuarto es una descripción adicional.
 
 **Qué cambia si no lo hiciéramos.** Presentaríamos la separación por hora como una tipología firme, cuando depende de una decisión de escala.
 
@@ -82,7 +82,7 @@ La gravedad difiere entre grupos (chi cuadrado 48,26, p = 1,9e-10), pero casi to
 
 **Qué hicimos.** Con las coordenadas en metros:
 
-- **DBSCAN** con `min_samples = 10` y `eps` = 273 m, tomado del codo del gráfico de distancia al 10.º vecino (buscado en escala logarítmica, porque las distancias van de 0 a más de 10 km).
+- **DBSCAN** con `min_samples = 10` y `eps` = 273 m, tomado del codo del gráfico de distancia al 10.º vecino (buscado en escala logarítmica, porque las distancias van de 0 a más de 10 km; en escala lineal el codo da `eps` = 1.998 m, fijado por la cola de siniestros aislados).
 - **HDBSCAN** con `min_cluster_size = 15`, que no necesita fijar `eps`.
 
 | | DBSCAN | HDBSCAN |
@@ -103,11 +103,11 @@ DBSCAN con ese `eps` separa la ciudad, que queda conectada en una sola zona, de 
 
 ## Paso 6. Hexágonos y mapa
 
-**Qué hicimos.** Asignamos cada siniestro a un hexágono de 250 m con `siniestros.privacidad.hexagonos` y conservamos solo los hexágonos con 2 o más siniestros: 355 hexágonos, que cubren 5.911 de los 6.129 siniestros. Cada uno trae el número de siniestros, la zona de DBSCAN y de HDBSCAN que domina, el grupo de k-means dominante y el centro de la celda (`lat_centro`, `lon_centro`). El porcentaje de graves se publica solo en los 205 hexágonos con 5 o más siniestros.
+**Qué hicimos.** Asignamos cada siniestro a un hexágono de 250 m con `siniestros.privacidad.hexagonos` y conservamos solo los hexágonos con 2 o más siniestros: 355 hexágonos, que cubren 5.911 de los 6.129 siniestros. Cada uno trae el número de siniestros, la zona de DBSCAN y de HDBSCAN que domina, el grupo de k-means dominante y el centro de la celda (`lat_centro`, `lon_centro`). El porcentaje de graves se publica solo en los 138 hexágonos con 10 o más siniestros.
 
-**Por qué.** Un mapa de puntos muestra dónde ocurrió cada siniestro; un hexágono con 2 o más casos no. El porcentaje de graves de una celda de 2 a 4 siniestros permitiría deducir el resultado de uno de ellos, por eso se deja vacío.
+**Por qué.** Un mapa de puntos muestra dónde ocurrió cada siniestro; un hexágono con 2 o más casos no. El porcentaje de graves de una celda de menos de 10 siniestros permitiría deducir el resultado de uno de ellos, por eso se deja vacío.
 
-**Qué salió.** Los hexágonos más densos de la ciudad tienen porcentajes de graves bajos (entre 2,9 % y 13,4 % los ocho primeros). Los porcentajes más altos aparecen en celdas con menos siniestros. Los mapas son una lectura exploratoria, no una clasificación de calles.
+**Qué salió.** Los hexágonos más densos de la ciudad tienen porcentajes de graves bajos (entre 2,9 % y 13,4 % los ocho primeros). La correlación de Spearman entre el número de siniestros y el porcentaje de graves es -0,32 (138 hexágonos): las celdas con más siniestros tienden a tener menos graves. De los 138, 10 muestran 0 % de graves y ninguno 100 %; se acepta porque es un agregado de al menos 10 siniestros de una fuente pública (CONASET). Los mapas son una lectura exploratoria, no una clasificación de calles.
 
 ---
 

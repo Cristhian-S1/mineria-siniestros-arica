@@ -18,6 +18,7 @@ ARCHIVOS = [
 ]
 COLUMNAS_DE_COORDENADAS = {"lat", "lon", "x_utm_m", "y_utm_m"}
 N_SINIESTROS = 6129
+MINIMO_PORCENTAJE = 10  # celdas con menos siniestros no publican % de graves
 
 
 def leer(nombre: str) -> pd.DataFrame:
@@ -54,9 +55,9 @@ def test_zonas_densas_son_hexagonos_con_dos_o_mas_siniestros():
 
 def test_porcentaje_de_graves_no_se_publica_en_celdas_pequenas():
     tabla = leer("zonas_densas_hex.csv")
-    pequenas = tabla[tabla["n"] < 5]
+    pequenas = tabla[tabla["n"] < MINIMO_PORCENTAJE]
     assert pequenas["pct_grave"].isna().all()
-    grandes = tabla[tabla["n"] >= 5]
+    grandes = tabla[tabla["n"] >= MINIMO_PORCENTAJE]
     assert grandes["pct_grave"].between(0, 100).all()
 
 

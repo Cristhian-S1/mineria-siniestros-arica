@@ -5,3 +5,15 @@
 .beads-credential-key
 .beads/proxieddb/
 *.gate.lock*
+
+# Datos y caches: se regeneran con scripts y notebooks (CSV > 100 MB)
+datos/crudos/*.csv
+datos/procesados/*.csv
+__pycache__/
+.ipynb_checkpoints/
+entregable/datos/crudos/*.csv
+
+# Herramientas locales
+.superpowers/
+.pytest_cache/
+.playwright-mcp/

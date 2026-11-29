@@ -1,51 +1,30 @@
-# Agent Instructions
+# AGENTS.md
 
-This project uses **bd** (beads) for issue tracking. Run `bd prime` for full workflow context.
+Guía para agentes en `proyecto/`: siniestros de tránsito de Arica y Parinacota (CONASET y OpenStreetMap, 2020–2024). La guía general del workspace es [`../AGENTS.md`](../AGENTS.md).
 
-> **Architecture in one line:** Issues live in a local Dolt database
-> (`.beads/dolt/`); cross-machine sync uses `bd dolt push/pull` (a
-> git-compatible protocol), stored under `refs/dolt/data` on your git
-> remote — separate from `refs/heads/*` where your code lives.
-> `.beads/issues.jsonl` is a passive export, not the wire protocol.
->
-> See [sync-concepts](https://github.com/gastownhall/beads/blob/main/docs/core-concepts/sync-concepts.md)
-> for the one-screen overview and anti-patterns (don't treat JSONL as the
-> source of truth; don't `bd import` during normal operation; don't
-> reach for third-party Dolt hosting before trying the default).
+## Antes de tocar archivos
 
-## Quick Reference
+- Carga la skill `proyecto-siniestros` (`../.claude/skills/proyecto-siniestros/SKILL.md`): fija fuentes, período, variables con fuga y convenciones.
+- Lee [`README.md`](README.md) para reproducir el trabajo y ver la estructura.
+- Antes de buscar en archivos, consulta el grafo: `graphify query "<pregunta>"` desde la raíz.
+- Todo el contenido va en español.
 
-```bash
-bd ready              # Find available work
-bd show <id>          # View issue details
-bd update <id> --claim  # Claim work atomically
-bd close <id>         # Complete work
-bd dolt push          # Push beads data to remote
-```
+## Tareas con beads (`bd`)
 
-## Non-Interactive Shell Commands
+Usa beads para todas las tareas; no uses listas TODO en markdown.
 
-**ALWAYS use non-interactive flags** with file operations to avoid hanging on confirmation prompts.
+- `bd ready`: ver tareas disponibles.
+- `bd show <id>`: ver el detalle de una tarea.
+- `bd update <id> --claim`: tomar una tarea antes de empezar.
+- `bd close <id>`: cerrar una tarea terminada.
+- `bd create`: crear una tarea nueva para el trabajo pendiente.
 
-Shell commands like `cp`, `mv`, and `rm` may be aliased to include `-i` (interactive) mode on some systems, causing the agent to hang indefinitely waiting for y/n input.
+## Reglas
 
-**Use these forms instead:**
-```bash
-# Force overwrite without prompting
-cp -f source dest           # NOT: cp source dest
-mv -f source dest           # NOT: mv source dest
-rm -f file                  # NOT: rm file
-
-# For recursive operations
-rm -rf directory            # NOT: rm -r directory
-cp -rf source dest          # NOT: cp -r source dest
-```
-
-**Other commands that may prompt:**
-- `scp` - use `-o BatchMode=yes` for non-interactive
-- `ssh` - use `-o BatchMode=yes` to fail instead of prompting
-- `apt-get` - use `-y` flag
-- `brew` - use `HOMEBREW_NO_AUTO_UPDATE=1` env var
+- No hagas commit ni push sin que el usuario lo pida.
+- No edites `datos/crudos/` ni `datos/procesados/` a mano: los generan scripts y notebooks.
+- La definición de cada columna está en `docs/diccionario_datos.md`. Ningún notebook genera diccionarios: si cambian las columnas, actualiza ese archivo.
+- Antes de afirmar una cifra, calcúlala sobre los CSV y cita la fuente (ver la skill).
 
 <!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:1105d646 -->
 ## Beads Issue Tracker

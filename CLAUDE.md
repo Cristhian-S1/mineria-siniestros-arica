@@ -1,6 +1,23 @@
-# Project Instructions for AI Agents
+# CLAUDE.md
 
-This file provides instructions and context for AI coding agents working on this project.
+La guía de este directorio es [`AGENTS.md`](AGENTS.md). Léela antes de trabajar. El workspace general está en [`../CLAUDE.md`](../CLAUDE.md).
+
+## Antes de tocar archivos
+
+- Carga la skill `proyecto-siniestros` antes de editar cualquier archivo de `proyecto/`.
+- Lee [`README.md`](README.md) para reproducir el trabajo y ver la estructura.
+- Todo el contenido va en español.
+
+## Tareas con beads (`bd`)
+
+- `bd ready`, `bd show <id>`, `bd update <id> --claim`, `bd close <id>`, `bd create`.
+- No uses TodoWrite ni listas TODO en markdown: las tareas van en bd.
+
+## Reglas
+
+- No hagas commit ni push sin que el usuario lo pida.
+- No edites `datos/crudos/` ni `datos/procesados/` a mano.
+- La definición de cada columna está en `docs/diccionario_datos.md`. Ningún notebook genera diccionarios: si cambian las columnas, actualiza ese archivo.
 
 <!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:1105d646 -->
 ## Beads Issue Tracker
@@ -56,22 +73,3 @@ This protocol applies when ending a Beads implementation workflow. It is subordi
 - Do not commit or push without clear authority from the active profile or the current user request.
 - If a required sync or push is blocked, stop and report the exact command and error.
 <!-- END BEADS INTEGRATION -->
-
-
-## Build & Test
-
-_Add your build and test commands here_
-
-```bash
-# Example:
-# npm install
-# npm test
-```
-
-## Architecture Overview
-
-_Add a brief overview of your project architecture_
-
-## Conventions & Patterns
-
-_Add your project-specific conventions here_

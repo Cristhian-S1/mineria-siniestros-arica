@@ -56,6 +56,8 @@ Cada paso tiene tres partes: qué hicimos, por qué y qué cambiaría si no lo h
 
 HGB y Random Forest quedan empatados arriba, la logística muy cerca y el árbol más atrás. Corregir el desbalance no ayuda: con pesos queda igual y con SMOTENC empeora.
 
+En `metricas_cv.csv`, el F1 y el recall de cada fila se calcularon con el umbral 0,5, que usa scikit-learn por defecto, y no con el umbral final del paso 7. La columna `umbral_f1_recall` lo indica. Por eso no se comparan con los de la prueba.
+
 **Por qué no ayuda corregir el desbalance.** La PR-AUC mide si el modelo ordena bien los siniestros, de más a menos riesgoso. Dar más peso a los graves sube todas las probabilidades, pero casi no cambia el orden. SMOTENC inventa graves mezclando vecinos, y con tantas categorías esos casos inventados confunden al modelo. Para encontrar más graves basta con bajar el umbral de decisión (paso 7).
 
 **Qué cambia si no lo hiciéramos.** Si solo probáramos SMOTENC, que es lo más común en los cursos, concluiríamos que los modelos son peores de lo que son.
@@ -64,7 +66,7 @@ HGB y Random Forest quedan empatados arriba, la logística muy cerca y el árbol
 
 **Qué hicimos.** Dibujamos la curva de cada modelo con predicciones fuera de pliegue: cada siniestro lo predice un modelo que no lo vio ([fig10](../informe/figuras/fig10_curvas_pr_modelos.png)).
 
-**Qué salió.** Las curvas de HGB, Random Forest y la logística casi se superponen. Para encontrar la mitad de los graves, la precisión ronda 0,37-0,40: unas seis de cada diez alertas serían falsas.
+**Qué salió.** Las curvas de HGB, Random Forest y la logística casi se superponen. Para encontrar la mitad de los graves, la precisión es de 0,31 a 0,35 según el modelo (0,351 en Random Forest, 0,341 en HGB): unas dos de cada tres alertas serían falsas. Una precisión de 0,5 o más solo se logra con recall bajo, hasta 0,25 en Random Forest y 0,18 en HGB.
 
 ## Paso 6. Comparación (b): cuánto aporta cada fuente
 
@@ -124,7 +126,7 @@ El modelo detecta 69 de los 144 graves y da 118 falsas alarmas. Los resultados c
 
 **Qué hicimos.** Desordenamos al azar una variable a la vez y medimos cuánto cae la PR-AUC, dentro de cada pliegue.
 
-**Qué salió.** El tipo de siniestro domina (caída de 0,195). Le siguen la participación de una motocicleta (0,054), la causa (0,045), la hora (0,035) y la distancia al colegio más cercano (0,027), que probablemente indica que el siniestro ocurrió fuera de la ciudad.
+**Qué salió.** El tipo de siniestro domina (caída de 0,195). Le siguen la participación de una motocicleta (0,054), la causa (0,045), la hora (0,035) y la distancia al colegio más cercano (0,027). Una hipótesis es que esta distancia indica que el siniestro ocurrió fuera de la ciudad.
 
 **Por qué.** Un HGB no tiene coeficientes que se puedan leer; la permutación muestra qué variables usa realmente.
 
@@ -142,7 +144,7 @@ El modelo detecta 69 de los 144 graves y da 118 falsas alarmas. Los resultados c
 
 ## Respuesta a RQ1
 
-- **Qué atributos se asocian a la gravedad:** el tipo de siniestro (atropello y volcadura), la participación de una motocicleta, la causa (imprudencia del peatón, velocidad y alcohol), la hora, la comuna (Camarones) y estar lejos de la ciudad. Del conductor, solo la fuga y el tipo de vehículos involucrados.
+- **Qué atributos se asocian a la gravedad:** el tipo de siniestro (atropello y volcadura), la participación de una motocicleta, la causa (imprudencia del peatón, velocidad y alcohol), la hora, la comuna (Camarones) y la distancia al colegio más cercano, que podría reflejar la lejanía de la ciudad. Del conductor, solo la fuga y el tipo de vehículos involucrados.
 - **Cuánto aporta cada fuente:** el parte policial duplica la PR-AUC (de 0,17 a 0,38). El conductor solo ayuda si falta el parte. OSM casi no aporta.
 - **Qué tan bien clasifica:** el mejor modelo encuentra la mitad de los graves con una precisión cercana al 37 %. Es útil para describir qué siniestros son graves, no para predecirlos antes de que ocurran, porque el parte se escribe después.
 
@@ -151,5 +153,6 @@ El modelo detecta 69 de los 144 graves y da 118 falsas alarmas. Los resultados c
 - El tipo, la causa y la ubicación se conocen después del siniestro: los modelos describen, no anticipan.
 - La mediana de edad (37 años) y la agrupación de categorías raras se calcularon en el cuaderno 03 con todo el entrenamiento, no dentro de cada pliegue. Es una fuga pequeña y aceptada.
 - Con 144 graves en prueba, los intervalos son anchos y las diferencias entre los mejores modelos no son significativas.
+- La PR-AUC de validación cruzada del modelo elegido (0,383) es algo optimista, porque se eligió como la mejor entre muchas combinaciones medidas en los mismos pliegues. La cifra honesta es la de prueba (0,375).
 - El registro de fugas y vehículos de dos ruedas cambió en 2023.
 - OSM es un snapshot posterior a los siniestros.

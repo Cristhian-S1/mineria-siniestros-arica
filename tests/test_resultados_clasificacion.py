@@ -93,6 +93,18 @@ def test_metricas_prueba_una_fila_con_intervalos():
         assert (metricas[inferior] <= metricas[f"{metrica}_ic_sup"]).all()
 
 
+def test_metricas_temporal_2024():
+    """La comprobación temporal evalúa 2024 con métricas válidas e intervalos."""
+    temporal = _leer_csv("metricas_temporal_2024.csv")
+    assert len(temporal) == 1
+    fila = temporal.iloc[0]
+    assert fila["siniestros"] == 1412
+    assert fila["siniestros_entrenamiento"] == 4717
+    for metrica in ("pr_auc", "roc_auc", "f1", "recall", "precision", "brier"):
+        assert 0 <= fila[metrica] <= 1
+        assert fila[f"{metrica}_ic_inf"] <= fila[metrica] <= fila[f"{metrica}_ic_sup"]
+
+
 def test_importancia_sin_variables_prohibidas():
     """Ninguna variable de la importancia por permutación está prohibida."""
     importancia = _leer_csv("importancia_permutacion.csv")
@@ -120,7 +132,17 @@ def test_pipeline_ajusta_en_pliegue():
     transformadores = [
         paso for _, paso in modelo.steps if not hasattr(paso, "fit_resample")
     ]
-    assert isinstance(transformadores[0], ColumnTransformer)
+    preprocesador = transformadores[0]
+    assert isinstance(preprocesador, ColumnTransformer)
+    columnas_usadas = {
+        columna
+        for _, _, columnas in preprocesador.transformers_
+        if isinstance(columnas, list)
+        for columna in columnas
+    }
+    assert columnas_usadas
+    assert columnas_usadas.isdisjoint(config.PROHIBIDAS)
+    assert columnas_usadas <= set(config.CONJUNTOS["base+conductor+osm+parte"])
 
     vista = pd.read_csv(
         config.PROCESADOS / "vista_clasificacion.csv",

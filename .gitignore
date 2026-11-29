@@ -19,3 +19,4 @@ entregable/datos/crudos/*.csv
 .playwright-mcp/
 
 entregable_final/datos/crudos/*.csv
+entregable_final/datos/procesados/*.csv

@@ -1,0 +1,76 @@
+# Aplicación Streamlit
+
+Aplicación del proyecto «Siniestros de tránsito en Arica y Parinacota, 2020-2024». Presenta los resultados de la exploración, la clasificación, el clustering y las reglas de asociación a personas que no son especialistas. No entrena ni carga modelos: solo lee resultados ya calculados.
+
+## Estructura
+
+| Archivo | Contenido |
+|---|---|
+| `Inicio.py` | Punto de entrada: navegación (`st.navigation`) y página de inicio (problema, objetivo, fuentes y RQ1-RQ3) |
+| `pages/1_Exploracion.py` | Filtros por año, comuna, zona y tipo; % de graves con IC 95 %; cruces; valores faltantes; mapa de hexágonos; contexto nacional |
+| `pages/2_Clasificacion.py` | Comparación de modelos, curvas PR, aporte de cada fuente (8 conjuntos), prueba, errores e importancia (RQ1) |
+| `pages/3_Clustering.py` | Elección de k, perfiles de los grupos, estabilidad y mapa de zonas densas (RQ2) |
+| `pages/4_Reglas.py` | Tabla de reglas filtrable por lift y por condición, embudo de filtros y lift por año (RQ3) |
+| `pages/5_Conclusiones.py` | Respuestas a RQ1-RQ3, contexto nacional, recomendaciones y limitaciones |
+| `comun.py` | Carga con `st.cache_data`, intervalo de Wilson, formato en español, mapas y textos de fuentes y limitaciones |
+| `datos_app/` | Únicos datos que lee la app. Los genera `scripts/exportar_app.py` |
+| `requirements.txt` | Dependencias mínimas para Streamlit Community Cloud |
+| `runtime.txt` | Versión de Python (3.12) |
+| `.streamlit/config.toml` | Tema |
+
+## Datos y privacidad
+
+`datos_app/` se genera desde `proyecto/` con:
+
+```
+uv run --no-project --python 3.12 --with-requirements requirements.txt python scripts/exportar_app.py
+```
+
+El script lee `datos/procesados/` y `resultados/`, borra la versión anterior de `datos_app/` y comprueba al final que:
+
+- ningún CSV lleva `lat`, `lon`, `x_utm_m`, `y_utm_m` ni `id_siniestro`;
+- todo hexágono publicado tiene 2 o más siniestros, y su % de graves queda vacío si tiene menos de 10;
+- la carpeta pesa menos de 50 MB (hoy, 1,4 MB) y no incluye `modelo_final.joblib`.
+
+La tabla por siniestro (`exploracion/siniestros.csv`) no trae fecha exacta, coordenadas ni identificador, y sus filas están barajadas. Los mapas usan solo el centro de cada hexágono de 250 m. Hay que volver a correr el script cada vez que cambien los resultados de los notebooks.
+
+## Ejecutar en local
+
+Desde `proyecto/`:
+
+```
+uv run --no-project --python 3.12 --with-requirements app/requirements.txt python -m streamlit run app/Inicio.py
+```
+
+Las pruebas están en `tests/test_app.py`:
+
+```
+uv run --no-project --python 3.12 --with-requirements requirements.txt python -m pytest tests/test_app.py -q
+```
+
+## Publicar en Streamlit Community Cloud
+
+El despliegue se hace a mano desde la cuenta de GitHub que tiene acceso al repositorio privado.
+
+1. Comprobar que en la rama `master` de `Cristhian-S1/mineria-siniestros-arica` están `app/` completa, incluida `app/datos_app/` y `app/.streamlit/config.toml`. `datos/procesados/` no se sube (está en `.gitignore`) y la app no la necesita.
+2. Entrar a <https://share.streamlit.io> con esa cuenta de GitHub. La primera vez, autorizar a Streamlit el acceso a repositorios privados cuando lo pida.
+3. Pulsar **Create app** y elegir **Deploy a public app from GitHub** (o «Yup, I have an app»).
+4. Completar:
+   - **Repository**: `Cristhian-S1/mineria-siniestros-arica`
+   - **Branch**: `master`
+   - **Main file path**: `app/Inicio.py`
+   - **App URL**: el subdominio que se quiera, por ejemplo `siniestros-arica`.
+5. Abrir **Advanced settings** y elegir **Python 3.12**. Community Cloud toma la versión de este menú; `runtime.txt` queda como referencia. Para cambiarla después hay que borrar la app y volver a desplegarla. No hace falta configurar secretos.
+6. Pulsar **Deploy**. Community Cloud instala `app/requirements.txt` (el que está junto al archivo principal) y ejecuta la app desde la raíz del repositorio; las rutas de la app son relativas a `app/`, así que funcionan igual. El tema se lee de `app/.streamlit/config.toml`.
+7. Si el repositorio es privado, la app queda visible solo para quien se invite. Para compartirla con el curso, ir a **Settings → Sharing** y elegir «This app is public and searchable» o invitar por correo.
+8. Copiar la URL publicada y agregarla al README del proyecto y al informe (sección de la aplicación).
+
+Cada `git push` a `master` vuelve a desplegar la app automáticamente.
+
+## Fuentes y atribución
+
+- CONASET, Base de Siniestros y Base de Personas y Vehículos, a partir de registros de Carabineros (OS2), ArcGIS Hub, descarga del 10-11-2026.
+- © OpenStreetMap contributors, licencia ODbL.
+- Fondo de los mapas: © CARTO.
+
+Cada mapa muestra estas atribuciones en el cuerpo de la página, debajo del mapa.

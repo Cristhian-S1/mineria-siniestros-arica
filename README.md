@@ -20,16 +20,23 @@ Cita: "CONASET, Base de Siniestros y Base de Personas y Vehículos, a partir de 
 proyecto/
 ├── README.md                 cómo reproducir y estructura
 ├── proyecto_de_curso_miner_a_de_datos.md   enunciado (no editar)
-├── requirements.txt          dependencias de scripts y notebooks
+├── requirements.txt          dependencias de scripts, notebooks, pruebas y app
 ├── datos/crudos/             descargas de CONASET y OSM (no editar)
-├── datos/procesados/         salidas de los notebooks
-├── entregable/               copia lista para entregar la fase 1 (se arma copiando; no se edita a mano)
-├── scripts/                  descargar_siniestros.py, descargar_osm.py, generar_informe.ps1 (+ informe_cuerpo.py, informe_ensamblar.ps1)
-├── siniestros/               paquete común: configuración, métricas y privacidad
-├── tests/                    pruebas del paquete con pytest
-├── notebooks/                01_integracion → 02_eda → 03_preprocesamiento
-├── informe/                  informe.md (fuente), informe.docx (plantilla UTA: formato_informe.docx) y figuras/
+├── datos/procesados/         salidas de los notebooks 01 a 03
+├── notebooks/                01_integracion → 02_eda → 03_preprocesamiento → 04_clasificacion
+│                             → 05_clustering → 06_reglas → 07_contexto_nacional
+├── resultados/               tablas de los notebooks 04 a 07 (clasificacion/, clustering/, reglas/, contexto/)
+│                             y el modelo entrenado clasificacion/modelo_final.joblib
+├── siniestros/               paquete común: configuración, métricas, privacidad y reglas
+├── tests/                    pruebas con pytest del paquete, de los resultados y de la app
+├── app/                      aplicación Streamlit (Inicio.py, pages/, comun.py y datos_app/)
+├── scripts/                  descargar_siniestros.py, descargar_osm.py, exportar_app.py, generar_informe.ps1 (+ informe_cuerpo.py, informe_ensamblar.ps1)
+├── informe/                  informe.md (fuente), informe.docx e informe.pdf (plantilla UTA: formato_informe.docx) y figuras/
+├── presentacion/             presentacion_final.pptx y .pdf, capturas_app/ y la presentación de la fase 1
 ├── docs/                     explicación simple: qué se hizo y por qué
+├── entregable/               copia entregada en la fase 1 (no se edita a mano)
+├── entregable_final/         copia lista para la entrega final: informe, presentación, notebooks,
+│                             código, app, datos, resultados y README propio
 ├── referencias/              comparacion_datasets_conaset.docx (referencia técnica)
 └── .beads/                   tareas (bd)
 ```
@@ -45,12 +52,22 @@ uv run --no-project --python 3.12 --with-requirements requirements.txt python sc
 uv run --no-project --python 3.12 --with-requirements requirements.txt python scripts/descargar_osm.py
 ```
 
-2. Ejecutar los notebooks en orden:
+2. Ejecutar los notebooks en orden (el 04 tarda unos 15 minutos):
 
 ```bash
-uv run --no-project --python 3.12 --with-requirements requirements.txt python -m jupyter nbconvert --to notebook --execute --inplace notebooks/01_integracion.ipynb
-uv run --no-project --python 3.12 --with-requirements requirements.txt python -m jupyter nbconvert --to notebook --execute --inplace notebooks/02_eda.ipynb
-uv run --no-project --python 3.12 --with-requirements requirements.txt python -m jupyter nbconvert --to notebook --execute --inplace notebooks/03_preprocesamiento.ipynb
+uv run --no-project --python 3.12 --with-requirements requirements.txt python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/01_integracion.ipynb
+uv run --no-project --python 3.12 --with-requirements requirements.txt python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/02_eda.ipynb
+uv run --no-project --python 3.12 --with-requirements requirements.txt python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/03_preprocesamiento.ipynb
+uv run --no-project --python 3.12 --with-requirements requirements.txt python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/04_clasificacion.ipynb
+uv run --no-project --python 3.12 --with-requirements requirements.txt python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/05_clustering.ipynb
+uv run --no-project --python 3.12 --with-requirements requirements.txt python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/06_reglas.ipynb
+uv run --no-project --python 3.12 --with-requirements requirements.txt python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/07_contexto_nacional.ipynb
+```
+
+3. Actualizar los datos que lee la app:
+
+```bash
+uv run --no-project --python 3.12 --with-requirements requirements.txt python scripts/exportar_app.py
 ```
 
 Los CSV de `datos/` pesan más de 100 MB y no van a git: se regeneran con estos pasos.
@@ -63,11 +80,26 @@ Desde esta carpeta, con las dependencias de `requirements.txt`:
 uv run --no-project --python 3.12 --with-requirements requirements.txt python -m pytest tests -q
 ```
 
-Las pruebas cubren la configuración de rutas y grupos de variables, las métricas binarias, el bootstrap y la agregación en hexágonos.
+Las pruebas cubren la configuración de rutas y grupos de variables, las métricas binarias, el bootstrap, la agregación en hexágonos, las reglas, los archivos de resultados de los notebooks 04, 05 y 07, y que la app no publique coordenadas ni identificadores.
+
+## Aplicación
+
+Desde esta carpeta:
+
+```bash
+uv run --no-project --python 3.12 --with-requirements app/requirements.txt python -m streamlit run app/Inicio.py
+```
+
+o, con un entorno que tenga las dependencias instaladas, `streamlit run app/Inicio.py`. La app tiene seis páginas (Inicio, Exploración, Clasificación, Clustering, Reglas y Conclusiones) y solo lee `app/datos_app/`. Detalle y pasos para publicarla: [`app/README.md`](app/README.md).
+
+- **Enlace de la app:** pendiente de publicación.
+- **Repositorio:** github.com/Cristhian-S1/mineria-siniestros-arica (privado).
 
 ## Informe, explicación y tareas
 
-- [`informe/informe.md`](informe/informe.md): informe de la fase 1 en formato de informe UTA (portada, índices, capítulos I a X, sin anexos). El `.docx` se genera con `powershell -ExecutionPolicy Bypass -File scripts/generar_informe.ps1` (requiere Word).
+- [`informe/informe.md`](informe/informe.md): informe final con estructura de artículo (resumen, capítulos I a VIII y referencias). El `.docx` se genera con `powershell -ExecutionPolicy Bypass -File scripts/generar_informe.ps1` (requiere Word). El informe de la fase 1 está en `entregable/informe_fase1.docx`.
+- [`presentacion/presentacion_final.pptx`](presentacion/presentacion_final.pptx): presentación final (15 diapositivas), con su PDF y las capturas de la app en `presentacion/capturas_app/`.
+- [`entregable_final/`](entregable_final/README.md): copia para la entrega final, con su propio README para reproducir todo de punta a punta.
 - [`docs/`](docs/): explicación simple para humanos: qué se hizo y por qué.
 - [`docs/diccionario_datos.md`](docs/diccionario_datos.md): definición de cada columna de la base integrada y de las vistas. Se mantiene a mano, no lo genera ningún notebook.
 - Tareas con beads: `bd ready` (trabajo disponible) y `bd list`. Detalle en [`AGENTS.md`](AGENTS.md).

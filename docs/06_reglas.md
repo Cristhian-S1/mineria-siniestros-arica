@@ -18,7 +18,7 @@ Las reglas se minan **solo con el entrenamiento** (4.903 siniestros, 11,77 % gra
 
 | Umbral | Valor | Significado |
 |---|---|---|
-| `min_support` | 0,005 | al menos 25 siniestros del entrenamiento |
+| `min_support` | 0,005 | al menos 25 siniestros del entrenamiento (4.903) |
 | `max_len` | 4 | antecedente de hasta 3 ítems |
 | `min_conf` | 0,25 | cerca del doble de la tasa base |
 | `min_lift` | 1,5 | |
@@ -31,9 +31,9 @@ Las reglas se minan **solo con el entrenamiento** (4.903 siniestros, 11,77 % gra
 3. **Reglas hacia grave.** `reglas.hacia_grave` deja las que terminan exactamente en `grave=1`, sin `grave=` en el antecedente y sin antecedentes solo desconocidos: quedan 482. Esos tres filtros y el lift mínimo no quitaron ninguna más, porque una confianza de 0,25 ya implica un lift cercano a 2,1.
 4. **Redundancia.** `reglas.sin_redundancia` descarta una regla si otra con un subconjunto propio de su antecedente tiene un lift igual o mayor. Pasan de 482 a 186.
 5. **Significancia.** Prueba exacta de Fisher unilateral por regla, con corrección de Benjamini-Hochberg. Las 186 tienen q menor que 0,05.
-6. **Validación en la prueba.** Se recalculan confianza y lift contra la tasa de graves de la prueba. 177 reglas mantienen un lift mayor que 1.
-7. **Estabilidad por año.** Se calcula el lift de cada regla en cada año con los datos de entrenamiento. Una regla «se repite» si su lift es mayor que 1 en al menos 4 de los 5 años. Las 177 se repiten, así que este filtro no separa reglas.
-8. **Reglas finales.** Se ordenan por lift en entrenamiento y se eligen hasta 15 que cubren siniestros distintos (similitud de Jaccard menor que 0,5).
+6. **La prueba solo se reporta.** Se recalculan confianza y lift contra la tasa de graves de la prueba, pero no descartan ni ordenan ninguna regla. 177 de las 186 mantienen un lift mayor que 1 y 155 mantienen al menos 1,5. Las 9 que no se replican (4 con `motocicleta=1`, 3 con `tipo=VOLCADURA`) se listan en el notebook.
+7. **Estabilidad por año.** Se calcula el lift de cada una de las 186 reglas en cada año con los datos de entrenamiento. Una regla «se repite» si su lift es mayor que 1 en al menos 4 de los 5 años. Las 186 se repiten (170 en los cinco años y 16 en cuatro), así que este filtro no separa reglas.
+8. **Reglas finales.** Se ordenan por lift en entrenamiento y se eligen hasta 15 que cubren siniestros distintos (similitud de Jaccard menor que 0,5). El umbral es una decisión posterior al minado. Sin diversificar, las 15 primeras cubren 175 siniestros y todas son de atropello o imprudencia del peatón; con 0,5 cubren 528 y entran reglas de motocicleta. Con 0,3 coinciden 12 de las 15 finales y con 0,9 coinciden 8.
 
 ## Fuga y dos ruedas
 
@@ -41,7 +41,7 @@ Las reglas con ítems de fuga (`vehiculo=fuga_u_otro`) o de dos ruedas (`vehicul
 
 ## Resultados
 
-- Tras cada filtro quedan: 78.548 conjuntos frecuentes, 302.026 reglas, 482 hacia grave, 186 sin redundancia, 186 significativas, 177 válidas en la prueba, 177 que se repiten y 15 finales.
+- Tras cada filtro quedan: 78.548 conjuntos frecuentes, 302.026 reglas, 482 hacia grave, 186 sin redundancia, 186 significativas, 186 que se repiten y 15 finales. Los conteos sobre la prueba (177 con lift mayor que 1 y 155 con al menos 1,5) son informativos.
 - 12 de las 15 finales incluyen `tipo=ATROPELLO` o `causa=IMPRUDENCIA_DEL_PEATON`. Las otras tres incluyen motocicleta o dos ruedas.
 - Las reglas más generales y de menor q, como `tipo=ATROPELLO` (505 siniestros, confianza 33,1 %, lift 2,81), están en `reglas_candidatas.csv`.
 
@@ -52,13 +52,14 @@ En `resultados/reglas/`:
 - `reglas_candidatas.csv`: las 186 reglas tras quitar la redundancia, con p de Fisher y q.
 - `reglas_finales.csv`: las 15 reglas finales con sus métricas en entrenamiento y prueba, los años con lift mayor que 1 y la marca de 2023.
 - `reglas_por_anio.csv`: soporte, confianza y lift de las reglas finales en cada año.
-- `conteo_filtros.csv`: reglas que quedan tras cada filtro.
+- `conteo_filtros.csv`: reglas que quedan tras cada paso, con una columna que distingue los filtros de los conteos informativos.
 
 En `informe/figuras/`: `fig18_reglas_lift_entrenamiento_prueba.png` y `fig19_reglas_lift_por_anio.png`.
 
 ## Limitaciones
 
 - Las reglas finales cubren entre 9 y 26 siniestros en la prueba, así que su lift en prueba es muy variable.
+- La lista de 15 depende del umbral de Jaccard.
 - Se ordenaron por lift en el mismo conjunto en que se minaron, por lo que el lift de entrenamiento tiende a ser optimista.
 - Con una mediana de 22 casos por regla y año, las diferencias entre años no son tendencias.
 - Las reglas describen asociaciones, no causas.

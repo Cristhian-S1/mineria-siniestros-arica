@@ -176,3 +176,24 @@ def test_diversificar_respeta_el_maximo_de_reglas():
     )
     elegidas = reglas.diversificar(matriz, [{"a=1"}, {"b=1"}], 0.6, 1)
     assert elegidas == [0]
+
+
+def test_metricas_por_anio_da_una_fila_por_regla_y_anio():
+    matriz, grave = _matriz_y_grave()
+    anios = pd.Series([2020, 2020, 2020, 2020, 2021, 2021, 2021, 2021])
+    antecedentes = [frozenset({"a=1"}), frozenset({"b=1"})]
+    largo = reglas.metricas_por_anio(matriz, grave, anios, antecedentes)
+    assert len(largo) == 4
+    assert list(largo.columns) == [
+        "antecedente",
+        "anio",
+        "n_antecedente",
+        "soporte",
+        "confianza",
+        "lift",
+    ]
+    fila = largo[(largo["antecedente"] == "a=1") & (largo["anio"] == 2021)]
+    assert fila["n_antecedente"].iloc[0] == 0
+    assert np.isnan(fila["lift"].iloc[0])
+    fila = largo[(largo["antecedente"] == "a=1") & (largo["anio"] == 2020)]
+    assert fila["confianza"].iloc[0] == pytest.approx(0.75)

@@ -1,0 +1,92 @@
+{
+  "id": "C01",
+  "vista": "base+osm+parte",
+  "columnas": [
+    "hora",
+    "mes",
+    "dia_semana",
+    "zona",
+    "comuna_grupo",
+    "en_ruta",
+    "periodo_covid",
+    "clase_via",
+    "maxspeed_cat",
+    "lanes_cat",
+    "dist_colegio_m",
+    "dist_salud_m",
+    "tipo_grupo",
+    "causa_grupo",
+    "ubicacion_grupo",
+    "bicicleta",
+    "motocicleta"
+  ],
+  "algoritmo": "hgb",
+  "tratamiento": "sin_corregir",
+  "datos": "arica",
+  "opciones": {},
+  "busqueda": {
+    "por_pliegue": [
+      {
+        "params": {
+          "l2_regularization": 0.06338653441536259,
+          "learning_rate": 0.010461499920091565,
+          "max_iter": 138,
+          "max_leaf_nodes": 17,
+          "min_samples_leaf": 18
+        },
+        "pr_auc_interna": 0.32944895273205294
+      },
+      {
+        "params": {
+          "l2_regularization": 0.001158417231054399,
+          "learning_rate": 0.021930986997479973,
+          "max_iter": 141,
+          "max_leaf_nodes": 10,
+          "min_samples_leaf": 17
+        },
+        "pr_auc_interna": 0.3717531707431781
+      },
+      {
+        "params": {
+          "l2_regularization": 0.001158417231054399,
+          "learning_rate": 0.021930986997479973,
+          "max_iter": 141,
+          "max_leaf_nodes": 10,
+          "min_samples_leaf": 17
+        },
+        "pr_auc_interna": 0.3328795050787408
+      },
+      {
+        "params": {
+          "l2_regularization": 0.001158417231054399,
+          "learning_rate": 0.021930986997479973,
+          "max_iter": 141,
+          "max_leaf_nodes": 10,
+          "min_samples_leaf": 17
+        },
+        "pr_auc_interna": 0.36080090111703117
+      },
+      {
+        "params": {
+          "l2_regularization": 0.001158417231054399,
+          "learning_rate": 0.021930986997479973,
+          "max_iter": 141,
+          "max_leaf_nodes": 10,
+          "min_samples_leaf": 17
+        },
+        "pr_auc_interna": 0.3825365786834771
+      }
+    ],
+    "mejor_promedio": {
+      "params": {
+        "l2_regularization": 0.001158417231054399,
+        "learning_rate": 0.021930986997479973,
+        "max_iter": 141,
+        "max_leaf_nodes": 10,
+        "min_samples_leaf": 17
+      },
+      "pr_auc_interna_media": 0.35528657235980227
+    }
+  },
+  "segundos": 97.5
+}

@@ -1,0 +1,106 @@
+{
+  "id": "C07",
+  "vista": "arica_base+parte+detalle",
+  "columnas": [
+    "hora",
+    "mes",
+    "dia_semana",
+    "zona",
+    "comuna_grupo",
+    "en_ruta",
+    "periodo_covid",
+    "tipo_grupo",
+    "causa_grupo",
+    "ubicacion_grupo",
+    "bicicleta",
+    "motocicleta",
+    "tipo_detalle",
+    "causa_detalle",
+    "ubicacion_detalle"
+  ],
+  "algoritmo": "hgb",
+  "tratamiento": "sin_corregir",
+  "datos": "arica",
+  "opciones": {
+    "interacciones": [
+      [
+        "tipo_grupo",
+        "zona"
+      ],
+      [
+        "tipo_grupo",
+        "en_ruta"
+      ],
+      [
+        "tipo_detalle",
+        "ubicacion_detalle"
+      ]
+    ],
+    "derivadas": true
+  },
+  "busqueda": {
+    "por_pliegue": [
+      {
+        "params": {
+          "l2_regularization": 0.06338653441536259,
+          "learning_rate": 0.010461499920091565,
+          "max_iter": 138,
+          "max_leaf_nodes": 17,
+          "min_samples_leaf": 18
+        },
+        "pr_auc_interna": 0.35000373114768557
+      },
+      {
+        "params": {
+          "l2_regularization": 0.001158417231054399,
+          "learning_rate": 0.021930986997479973,
+          "max_iter": 141,
+          "max_leaf_nodes": 10,
+          "min_samples_leaf": 17
+        },
+        "pr_auc_interna": 0.38506858344923706
+      },
+      {
+        "params": {
+          "l2_regularization": 0.001158417231054399,
+          "learning_rate": 0.021930986997479973,
+          "max_iter": 141,
+          "max_leaf_nodes": 10,
+          "min_samples_leaf": 17
+        },
+        "pr_auc_interna": 0.34072972195959644
+      },
+      {
+        "params": {
+          "l2_regularization": 0.001158417231054399,
+          "learning_rate": 0.021930986997479973,
+          "max_iter": 141,
+          "max_leaf_nodes": 10,
+          "min_samples_leaf": 17
+        },
+        "pr_auc_interna": 0.37401272704464333
+      },
+      {
+        "params": {
+          "l2_regularization": 0.001158417231054399,
+          "learning_rate": 0.021930986997479973,
+          "max_iter": 141,
+          "max_leaf_nodes": 10,
+          "min_samples_leaf": 17
+        },
+        "pr_auc_interna": 0.39133743480859845
+      }
+    ],
+    "mejor_promedio": {
+      "params": {
+        "l2_regularization": 0.001158417231054399,
+        "learning_rate": 0.021930986997479973,
+        "max_iter": 141,
+        "max_leaf_nodes": 10,
+        "min_samples_leaf": 17
+      },
+      "pr_auc_interna_media": 0.36814191964254384
+    }
+  },
+  "segundos": 292.5
+}

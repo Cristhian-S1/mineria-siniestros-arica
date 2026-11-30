@@ -1,0 +1,81 @@
+{
+  "id": "C17",
+  "vista": "minima_parte",
+  "columnas": [
+    "tipo_grupo",
+    "causa_grupo",
+    "zona",
+    "en_ruta",
+    "hora",
+    "motocicleta"
+  ],
+  "algoritmo": "hgb",
+  "tratamiento": "sin_corregir",
+  "datos": "arica",
+  "opciones": {},
+  "busqueda": {
+    "por_pliegue": [
+      {
+        "params": {
+          "l2_regularization": 0.001158417231054399,
+          "learning_rate": 0.021930986997479973,
+          "max_iter": 141,
+          "max_leaf_nodes": 10,
+          "min_samples_leaf": 17
+        },
+        "pr_auc_interna": 0.3439159916083776
+      },
+      {
+        "params": {
+          "l2_regularization": 0.017654048052495083,
+          "learning_rate": 0.05864129169696527,
+          "max_iter": 155,
+          "max_leaf_nodes": 7,
+          "min_samples_leaf": 63
+        },
+        "pr_auc_interna": 0.3627821260694401
+      },
+      {
+        "params": {
+          "l2_regularization": 0.001158417231054399,
+          "learning_rate": 0.021930986997479973,
+          "max_iter": 141,
+          "max_leaf_nodes": 10,
+          "min_samples_leaf": 17
+        },
+        "pr_auc_interna": 0.3257188151153996
+      },
+      {
+        "params": {
+          "l2_regularization": 0.017654048052495083,
+          "learning_rate": 0.05864129169696527,
+          "max_iter": 155,
+          "max_leaf_nodes": 7,
+          "min_samples_leaf": 63
+        },
+        "pr_auc_interna": 0.35235027789957796
+      },
+      {
+        "params": {
+          "l2_regularization": 0.001158417231054399,
+          "learning_rate": 0.021930986997479973,
+          "max_iter": 141,
+          "max_leaf_nodes": 10,
+          "min_samples_leaf": 17
+        },
+        "pr_auc_interna": 0.3836680350624125
+      }
+    ],
+    "mejor_promedio": {
+      "params": {
+        "l2_regularization": 0.001158417231054399,
+        "learning_rate": 0.021930986997479973,
+        "max_iter": 141,
+        "max_leaf_nodes": 10,
+        "min_samples_leaf": 17
+      },
+      "pr_auc_interna_media": 0.35268961199420557
+    }
+  },
+  "segundos": 33.2
+}

@@ -1,0 +1,39 @@
+{
+  "id": "C22",
+  "vista": "nacional_base+parte",
+  "columnas": [
+    "hora",
+    "mes",
+    "dia_semana",
+    "zona",
+    "region",
+    "comuna",
+    "en_ruta",
+    "periodo_covid",
+    "tipo_grupo",
+    "causa_grupo",
+    "ubicacion_grupo",
+    "bicicleta",
+    "motocicleta"
+  ],
+  "algoritmo": "hgb",
+  "tratamiento": "sin_corregir",
+  "datos": "pais_a_arica",
+  "opciones": {
+    "codificacion": "nativa"
+  },
+  "params": {
+    "l2_regularization": 0.004207988669606638,
+    "learning_rate": 0.01699897838270077,
+    "max_iter": 380,
+    "max_leaf_nodes": 14,
+    "min_samples_leaf": 97
+  },
+  "ajuste_pais": {
+    "clave": "hgb_base_parte",
+    "pr_auc_validacion_pais": 0.3509446436978956,
+    "segundos": 54.0
+  },
+  "n_filas_pais": 289118,
+  "segundos": 9.3
+}

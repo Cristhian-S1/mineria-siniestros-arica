@@ -15,6 +15,14 @@ Desde `proyecto/`, con los crudos de `datos/crudos/` descargados y los notebooks
 uv run --no-project --python 3.12 --with-requirements experimentacion/requirements.txt python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 experimentacion/notebooks/e01_base_nacional.ipynb
 ```
 
+La ronda 1 de clasificación (C01 a C40) tarda cerca de hora y media; corre en un
+script reanudable y el notebook `e02a` lee lo que deja:
+
+```
+uv run --no-project --python 3.12 --with-requirements experimentacion/requirements.txt python experimentacion/scripts/e02_ronda1.py
+uv run --no-project --python 3.12 --with-requirements experimentacion/requirements.txt python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 experimentacion/notebooks/e02a_clasificacion_ronda1.ipynb
+```
+
 Pruebas:
 
 ```
@@ -33,7 +41,11 @@ agrega las librerías de esta etapa con versión exacta.
 | `exp/vistas.py` | `VISTAS`: nombre de la vista → variables. `VISTAS_NACIONALES`: las que se arman sin OpenStreetMap. |
 | `exp/protocolo.py` | `cv_arica`, `validacion_temporal`, `bootstrap_pareado`, `precision_a_recall`, `metricas_subgrupo` y el candado `abrir_prueba`. |
 | `exp/registro.py` | `registrar`: agrega una fila a `resultados/registro_experimentos.csv`. |
+| `exp/modelos.py` | `crear_modelo` (11 algoritmos × 22 tratamientos del desbalance, todo dentro de un pipeline), `crear_busqueda` (búsqueda anidada) y `corregir_tasa_base`. |
+| `exp/ronda1.py` | Definición y ejecución de los 40 experimentos de clasificación de la ronda 1 y la elección de `V*`. |
+| `scripts/e02_ronda1.py` | Corre la ronda 1 (reanudable). |
 | `notebooks/e01_base_nacional.ipynb` | Construye la base nacional, audita coordenadas y cobertura, y asigna la partición. |
+| `notebooks/e02a_clasificacion_ronda1.ipynb` | Resultados de la ronda 1 de clasificación: registro, tabla del desbalance y colisiones + choques. |
 | `datos/` | Vistas generadas, con coordenadas por siniestro. **Fuera de git.** |
 | `resultados/` | Registro de experimentos, finalistas y tablas agregadas (sin coordenadas). |
 | `tests/` | Pruebas de la base, las vistas y el protocolo. |
@@ -50,8 +62,11 @@ OpenStreetMap. Los cambios respecto de Arica son:
   sin agrupar queda en `tipo_detalle`, `causa_detalle` y `ubicacion_detalle`.
 - Variables nuevas de composición, calculadas solo con las filas de conductor:
   `n_vehiculos`, `hay_pesado`, `hay_bus`, `hay_moto`, `hay_bici`,
-  `servicio_grupo`, `edad_conductor_min`, `edad_conductor_max` y
-  `n_conductores_hombres`.
+  `servicio_grupo`, `edad_conductor_min`, `edad_conductor_max`,
+  `n_conductores_hombres`, `asimetria_masa` (un vehículo, solo livianos,
+  liviano con pesado o bus, moto o bici con liviano, moto o bici con pesado o
+  bus, otra combinación) y `categoria_detalle` (categorías CONASET distintas de
+  los conductores, ordenadas, por ejemplo `AUTOMOVIL+CAMION`).
 - Columna `particion`: Arica conserva la suya y el resto del país se parte
   80/20, estratificado por año × grave (semilla 42).
 
@@ -67,6 +82,11 @@ OpenStreetMap. Los cambios respecto de Arica son:
 - La prueba solo se abre para los finalistas escritos de antemano en
   `resultados/finalistas.json` (`abrir_prueba` lanza un error si faltan).
 - Cada experimento queda en `resultados/registro_experimentos.csv`.
+- Ronda 1 de clasificación: las probabilidades fuera de pliegue de cada
+  experimento quedan en `resultados/e02_oof/<id>.npy` (orden de las filas de
+  entrenamiento de `vista_clasificacion.csv`, sin ids ni coordenadas) y los
+  hiperparámetros elegidos en `<id>.json`. `resultados/e02_v_estrella.json`
+  fija la vista ganadora del bloque A.
 
 Fuente: CONASET, Base de Siniestros y Base de Personas y Vehículos, a partir de
 registros de Carabineros (OS2), ArcGIS Hub, descarga del 10-11-2026.

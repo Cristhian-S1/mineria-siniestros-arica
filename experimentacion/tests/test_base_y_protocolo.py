@@ -54,6 +54,8 @@ VARIABLES_EXTRA = [
     "edad_conductor_min",
     "edad_conductor_max",
     "n_conductores_hombres",
+    "asimetria_masa",
+    "categoria_detalle",
 ]
 
 PREFIJOS_PROHIBIDOS = ("n_personas", "n_pasajeros", "fallec", "lesion", "grave")
@@ -362,6 +364,84 @@ def test_variables_extra_solo_conductores(base_nacional):
     assert (
         con_conductor["n_conductores_hombres"] <= con_conductor["n_vehiculos"]
     ).all()
+
+
+def _personas_masa() -> pd.DataFrame:
+    """Accidentes para la asimetría de masa (solo cuentan los conductores).
+
+    1: auto y moto conductores, más un pasajero de camión (no cuenta).
+    2: un solo conductor en camión.
+    3: camión y camioneta conductores, más un peatón.
+    4: auto y camioneta conductores.
+    5: bicicleta y bus conductores.
+    6: auto y un vehículo dado a la fuga.
+    """
+    filas = [
+        (2022, 1, 10, "CONDUCTOR", "MASCULINO", 40, "Automóvil", "PARTICULAR"),
+        (2022, 1, 11, "CONDUCTOR", "MASCULINO", 22, "Motocicleta", "PARTICULAR"),
+        (2022, 1, 12, "PASAJERO", "FEMENINO", 30, "Camión", "CARGA NORMAL"),
+        (2022, 2, 20, "CONDUCTOR", "MASCULINO", 50, "Camión", "CARGA NORMAL"),
+        (2022, 3, 30, "CONDUCTOR", "MASCULINO", 45, "Camión", "CARGA NORMAL"),
+        (2022, 3, 31, "CONDUCTOR", "FEMENINO", 35, "Camioneta", "PARTICULAR"),
+        (2022, 3, 32, "PEATON", "MASCULINO", 70, "Peatón", np.nan),
+        (2022, 4, 40, "CONDUCTOR", "FEMENINO", 28, "Automóvil", "PARTICULAR"),
+        (2022, 4, 41, "CONDUCTOR", "MASCULINO", 33, "Camioneta", "PARTICULAR"),
+        (2022, 5, 50, "CONDUCTOR", "MASCULINO", 19, "Bicicleta", "PARTICULAR"),
+        (2022, 5, 51, "CONDUCTOR", "MASCULINO", 52, "Bus/Taxibus", "SERV.INTERURBANO"),
+        (2022, 6, 60, "CONDUCTOR", "MASCULINO", 60, "Automóvil", "PARTICULAR"),
+        (
+            2022,
+            6,
+            61,
+            "CONDUCTOR",
+            "MASCULINO",
+            999,
+            "Dado a la fuga",
+            "DADO A LA FUGA",
+        ),
+    ]
+    columnas = [
+        "Año",
+        "Idaccidente",
+        "ObjectId",
+        "Calidad",
+        "Sexo",
+        "Edad",
+        "Categoria_CONASET",
+        "Servicio",
+    ]
+    return pd.DataFrame(filas, columns=columnas)
+
+
+def test_asimetria_y_categoria_solo_conductores(base_nacional):
+    from exp.base_nacional import resumir_conductores
+
+    resumen = resumir_conductores(_personas_masa()).set_index("id_siniestro")
+    asimetria = resumen["asimetria_masa"].to_dict()
+    assert asimetria == {
+        1: "dos_ruedas_con_liviano",  # el pasajero del camión no cuenta
+        2: "un_vehiculo",
+        3: "liviano_con_pesado",
+        4: "solo_livianos",
+        5: "dos_ruedas_con_pesado",
+        6: "otra_combinacion",
+    }
+    categoria = resumen["categoria_detalle"].to_dict()
+    assert categoria[1] == "AUTOMOVIL+MOTOCICLETA"
+    assert categoria[2] == "CAMION"
+    assert categoria[3] == "CAMION+CAMIONETA"
+    assert categoria[5] == "BICICLETA+BUS/TAXIBUS"
+    assert categoria[6] == "AUTOMOVIL+DADO A LA FUGA"
+
+    sin_conductor = base_nacional["con_conductor"] == 0
+    assert (base_nacional.loc[sin_conductor, "asimetria_masa"] == "sin_conductor").all()
+    assert (
+        base_nacional.loc[sin_conductor, "categoria_detalle"] == "sin_conductor"
+    ).all()
+    un_vehiculo = base_nacional["n_vehiculos"] == 1
+    assert (base_nacional.loc[un_vehiculo, "asimetria_masa"] == "un_vehiculo").all()
+    assert base_nacional["asimetria_masa"].notna().all()
+    assert base_nacional["categoria_detalle"].notna().all()
 
 
 def test_n_vehiculos_igual_a_conductores_registrados(base_nacional, ruta_personas):

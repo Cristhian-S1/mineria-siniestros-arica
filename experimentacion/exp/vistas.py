@@ -83,6 +83,22 @@ VISTAS: dict[str, list[str]] = {
     ),
 }
 
+
+# Candidatas a V*, la vista ganadora del bloque A (C03 a C06). V* se fija con
+# los resultados de C03 a C06, así que las vistas de C09 y C10 (V* más la
+# asimetría de masa o la categoría detallada) se arman para las cuatro.
+# Las dos columnas salen solo de las filas de conductor (resumir_conductores).
+CANDIDATAS_V_ESTRELLA = (
+    "arica_base+parte+detalle",
+    "arica_base+parte+composicion",
+    "arica_base+parte+detalle+composicion",
+    "arica_base+osm+parte+detalle+composicion",
+)
+VARIABLES_MASA = ("asimetria_masa", "categoria_detalle")
+for _candidata in CANDIDATAS_V_ESTRELLA:
+    for _variable in VARIABLES_MASA:
+        VISTAS[f"{_candidata}+{_variable}"] = VISTAS[_candidata] + [_variable]
+
 VISTAS_NACIONALES = (
     "nacional_base",
     "nacional_base+parte",

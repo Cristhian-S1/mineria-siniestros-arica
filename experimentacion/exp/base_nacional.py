@@ -24,6 +24,7 @@ Las variables de personas salen solo de las filas con ``Calidad`` igual a
 de víctimas (ver la skill ``proyecto-siniestros``).
 """
 
+import unicodedata
 from pathlib import Path
 
 import numpy as np
@@ -228,6 +229,8 @@ COLUMNAS_SALIDA = [
     "edad_conductor_min",
     "edad_conductor_max",
     "n_conductores_hombres",
+    "asimetria_masa",
+    "categoria_detalle",
 ]
 
 
@@ -276,7 +279,8 @@ def resumir_conductores(personas: pd.DataFrame) -> pd.DataFrame:
     usan las filas con ``Calidad == "CONDUCTOR"``: pasajeros y peatones no
     entran en ningún conteo. El conductor principal es el primero por
     ``ObjectId``, como en el notebook 01. Los siniestros sin conductor no
-    aparecen en el resultado.
+    aparecen en el resultado. ``asimetria_masa`` y ``categoria_detalle``
+    (tarea 3) resumen los vehículos de todos los conductores.
     """
     es_conductor = personas["Calidad"] == "CONDUCTOR"
     conductores = personas[es_conductor].rename(
@@ -336,12 +340,69 @@ def resumir_conductores(personas: pd.DataFrame) -> pd.DataFrame:
         ["un_conductor", "multiple_con_vulnerable", "multiple_con_pesado"],
         default="multiple_livianos",
     )
+    resumen["asimetria_masa"] = _asimetria_masa(conductores, resumen["n_vehiculos"])
+    resumen["categoria_detalle"] = _categoria_detalle(conductores)
     indicadoras = ["hay_pesado", "hay_bus", "hay_moto", "hay_bici"]
     resumen[indicadoras] = resumen[indicadoras].astype(int)
     resumen["n_conductores_hombres"] = resumen["n_conductores_hombres"].astype(int)
     resumen["con_conductor"] = 1
     resumen = resumen.drop(columns=["hay_vulnerable", "rango_servicio"])
     return resumen.reset_index()
+
+
+def _asimetria_masa(conductores: pd.DataFrame, n_vehiculos: pd.Series) -> pd.Series:
+    """Clase de asimetría de masa entre los vehículos de los conductores.
+
+    Usa la familia del vehículo de cada conductor (``FAMILIAS_VEHICULO``): un
+    vehículo; moto o bici con pesado o bus; moto o bici con liviano; liviano
+    con pesado o bus; solo livianos. El resto (solo pesados, solo dos ruedas o
+    con un vehículo dado a la fuga u "otros" sin otra señal) queda en
+    ``otra_combinacion``. Se evalúa en ese orden.
+    """
+    familia = conductores["Categoria_CONASET"].map(FAMILIAS_VEHICULO)
+    presencia = pd.crosstab(
+        [conductores["anio"], conductores["id_siniestro"]], familia
+    ).reindex(columns=["liviano", "pesado", "dos_ruedas", "fuga_u_otro"], fill_value=0)
+    presencia = presencia.reindex(n_vehiculos.index) > 0
+    clase = np.select(
+        [
+            n_vehiculos.to_numpy() == 1,
+            presencia["dos_ruedas"] & presencia["pesado"],
+            presencia["dos_ruedas"] & presencia["liviano"],
+            presencia["liviano"] & presencia["pesado"],
+            presencia["liviano"]
+            & ~presencia["pesado"]
+            & ~presencia["dos_ruedas"]
+            & ~presencia["fuga_u_otro"],
+        ],
+        [
+            "un_vehiculo",
+            "dos_ruedas_con_pesado",
+            "dos_ruedas_con_liviano",
+            "liviano_con_pesado",
+            "solo_livianos",
+        ],
+        default="otra_combinacion",
+    )
+    return pd.Series(clase, index=n_vehiculos.index)
+
+
+def _sin_tildes(texto: str) -> str:
+    descompuesto = unicodedata.normalize("NFKD", texto)
+    return "".join(c for c in descompuesto if not unicodedata.combining(c))
+
+
+def _categoria_detalle(conductores: pd.DataFrame) -> pd.Series:
+    """Categorías CONASET distintas de los conductores, ordenadas y unidas.
+
+    Por ejemplo ``AUTOMOVIL+CAMION``. Van en mayúsculas y sin tildes. Las
+    combinaciones raras se agrupan después, dentro de cada pliegue.
+    """
+    categoria = conductores["Categoria_CONASET"].map(
+        lambda nombre: _sin_tildes(nombre).upper()
+    )
+    agrupada = categoria.groupby([conductores["anio"], conductores["id_siniestro"]])
+    return agrupada.agg(lambda valores: "+".join(sorted(set(valores))))
 
 
 def construir_base_nacional(ruta_siniestros: Path, ruta_personas: Path) -> pd.DataFrame:
@@ -395,6 +456,8 @@ def construir_base_nacional(ruta_siniestros: Path, ruta_personas: Path) -> pd.Da
     base["vehiculo_grupo"] = familia.where(~sin_conductor, "sin_conductor")
     base.loc[sin_conductor, "simetria_vehicular"] = "sin_conductor"
     base.loc[sin_conductor, "servicio_grupo"] = "sin_conductor"
+    base.loc[sin_conductor, "asimetria_masa"] = "sin_conductor"
+    base.loc[sin_conductor, "categoria_detalle"] = "sin_conductor"
     conteos = [
         "n_vehiculos",
         "hay_pesado",

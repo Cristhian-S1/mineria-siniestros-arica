@@ -1,0 +1,49 @@
+{
+  "v_estrella": "arica_base+parte+detalle",
+  "experimento": "C03",
+  "mejor_por_pr_auc": "C03",
+  "pr_auc_cv": {
+    "C03": 0.3887456594177517,
+    "C04": 0.3810650243074478,
+    "C05": 0.38821593935037624,
+    "C06": 0.37713119152720737
+  },
+  "n_columnas": {
+    "C03": 15,
+    "C04": 21,
+    "C05": 24,
+    "C06": 29
+  },
+  "bootstrap_contra_mejor": {
+    "C04": {
+      "metrica": "pr_auc",
+      "diferencia": 0.007874788932099863,
+      "ic_inf": -0.006635034490556281,
+      "ic_sup": 0.021761495555843537,
+      "clara": false,
+      "n_replicas": 2000
+    },
+    "C05": {
+      "metrica": "pr_auc",
+      "diferencia": 0.0001974778976199243,
+      "ic_inf": -0.0093530191545543,
+      "ic_sup": 0.010181450554865655,
+      "clara": false,
+      "n_replicas": 2000
+    },
+    "C06": {
+      "metrica": "pr_auc",
+      "diferencia": 0.002971533242322355,
+      "ic_inf": -0.01497953256058541,
+      "ic_sup": 0.020509015477632425,
+      "clara": false,
+      "n_replicas": 2000
+    }
+  },
+  "empatadas_con_la_mejor": [
+    "C03",
+    "C04",
+    "C05",
+    "C06"
+  ]
+}

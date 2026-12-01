@@ -37,7 +37,7 @@ from sklearn.model_selection import (
     train_test_split,
 )
 
-from exp.base_nacional import REGION_ARICA
+from exp.base_nacional import LLAVE, REGION_ARICA
 from exp.modelos import (
     ESPACIOS,
     ModeloSegmentado,
@@ -335,17 +335,16 @@ def cargar_datos() -> tuple[pd.DataFrame, pd.DataFrame]:
 
     Arica sale de ``vista_clasificacion.csv`` (mismo orden de filas que el
     notebook 04, así los pliegues son los mismos) con las columnas extra de
-    la base nacional. Las dos fuentes se filtran a ``entrenamiento`` al leer.
+    la base nacional, unidas por la llave del proyecto (``anio`` +
+    ``id_siniestro``). Las dos fuentes se filtran a ``entrenamiento`` al leer.
     """
     vista = pd.read_csv(RUTA_VISTA_ARICA, encoding="utf-8-sig")
     arica = vista[vista["particion"] == "entrenamiento"].reset_index(drop=True)
     base = pd.read_csv(RUTA_BASE_NACIONAL, encoding="utf-8-sig")
     base = base[base["particion"] == "entrenamiento"].drop(columns=["lat", "lon"])
     es_arica = base["region"] == REGION_ARICA
-    extra_arica = base.loc[es_arica, ["id_siniestro"] + COLUMNAS_NACIONALES_ARICA]
-    arica = arica.merge(
-        extra_arica, on="id_siniestro", how="left", validate="one_to_one"
-    )
+    extra_arica = base.loc[es_arica, LLAVE + COLUMNAS_NACIONALES_ARICA]
+    arica = arica.merge(extra_arica, on=LLAVE, how="left", validate="one_to_one")
     if arica[COLUMNAS_NACIONALES_ARICA].isna().all(axis=1).any():
         raise ValueError("hay filas de Arica sin columnas de la base nacional")
     nacional = base[~es_arica].reset_index(drop=True)
@@ -542,10 +541,56 @@ def ajustar_pais(clave, experimento, categoricas, numericas, opciones, X_pais, y
     return resultado
 
 
+def submuestrear_pais(y_pais: pd.Series, razon: int) -> pd.Index:
+    """Índice de las filas del país que quedan tras submuestrear (C26).
+
+    Quedan todos los graves y ``razon`` no graves por cada grave, elegidos al
+    azar con la semilla del proyecto.
+
+    El submuestreo se hace **una sola vez, fuera de** ``cv_arica``, y no en
+    cada pliegue. Es equivalente a hacerlo dentro: las filas del país entran
+    enteras al lado de ajuste de los 5 pliegues y nunca se predicen ni se
+    evalúan, así que ninguna fila de validación de Arica influye en qué filas
+    del país quedan, y las filas de Arica no se submuestrean.
+    """
+    graves = y_pais[y_pais == 1].index
+    no_graves = y_pais[y_pais == 0].sample(razon * len(graves), random_state=SEMILLA)
+    return graves.union(no_graves.index)
+
+
+def tasas_submuestreo_pais(
+    y_pais: pd.Series, n_filas_pais_elegidas: int, y_arica
+) -> tuple[float, float]:
+    """Tasa de graves del ajuste completo (π) y del ajuste submuestreado (π_s).
+
+    El ajuste de cada pliegue es el país más 4/5 del entrenamiento de Arica.
+    En lugar de contar las filas de Arica de cada pliegue se usa la
+    aproximación de 4/5 (``(N_PLIEGUES - 1) / N_PLIEGUES``) de las filas y de
+    los graves de Arica, igual para los 5 pliegues. Como los pliegues son
+    estratificados, la diferencia con el conteo exacto es de pocas filas y
+    no cambia la corrección de forma apreciable. ``corregir_tasa_base`` lleva
+    después la probabilidad de π_s a π.
+    """
+    y_arica = np.asarray(y_arica).astype(int)
+    fraccion = (N_PLIEGUES - 1) / N_PLIEGUES
+    n_arica_ajuste = len(y_arica) * fraccion
+    graves_arica_ajuste = y_arica.sum() * fraccion
+    graves = y_pais.sum() + graves_arica_ajuste
+    tasa_original = graves / (len(y_pais) + n_arica_ajuste)
+    tasa_submuestreo = graves / (n_filas_pais_elegidas + n_arica_ajuste)
+    return float(tasa_original), float(tasa_submuestreo)
+
+
 def correr_experimento(
     experimento: Experimento, arica: pd.DataFrame, nacional: pd.DataFrame
 ):
-    """Corre un experimento y guarda su ``.npy`` y su ``.json``."""
+    """Corre un experimento y guarda su ``.npy`` y su ``.json``.
+
+    En C26 el submuestreo de los no graves del país se hace una sola vez,
+    fuera de ``cv_arica`` (``submuestrear_pais`` explica por qué es
+    equivalente a hacerlo en cada pliegue), y la tasa del ajuste usa la
+    aproximación de 4/5 de Arica (``tasas_submuestreo_pais``).
+    """
     vista = resolver_vista(experimento)
     columnas = list(VISTAS[vista])
     categoricas, numericas = tipos_de_columnas(arica, columnas)
@@ -628,22 +673,10 @@ def correr_experimento(
         inicio = time.perf_counter()  # la búsqueda nacional se informa aparte
 
         if experimento.submuestreo_pais:
-            graves = y_pais[y_pais == 1].index
-            no_graves = (
-                y_pais[y_pais == 0]
-                .sample(
-                    experimento.submuestreo_pais * len(graves), random_state=SEMILLA
-                )
-                .index
-            )
-            elegidas = graves.union(no_graves)
-            n_arica_ajuste = len(y) * (N_PLIEGUES - 1) / N_PLIEGUES
-            graves_arica_ajuste = y.sum() * (N_PLIEGUES - 1) / N_PLIEGUES
-            tasa_original = (y_pais.sum() + graves_arica_ajuste) / (
-                len(y_pais) + n_arica_ajuste
-            )
-            tasa_submuestreo = (y_pais.sum() + graves_arica_ajuste) / (
-                len(elegidas) + n_arica_ajuste
+            # Una sola vez, fuera de cv_arica: ver submuestrear_pais.
+            elegidas = submuestrear_pais(y_pais, experimento.submuestreo_pais)
+            tasa_original, tasa_submuestreo = tasas_submuestreo_pais(
+                y_pais, len(elegidas), y
             )
             X_pais = X_pais.loc[elegidas]
             y_pais = y_pais.loc[elegidas]

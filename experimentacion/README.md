@@ -87,6 +87,13 @@ OpenStreetMap. Los cambios respecto de Arica son:
   entrenamiento de `vista_clasificacion.csv`, sin ids ni coordenadas) y los
   hiperparámetros elegidos en `<id>.json`. `resultados/e02_v_estrella.json`
   fija la vista ganadora del bloque A.
+- Presupuesto de búsqueda de la ronda 1, ratificado por el controlador: 20
+  combinaciones (anidadas en cada pliegue de Arica) en C01 a C13 y C15 a C19.
+  Por cómputo, menos en C14 (EBM, 6) y en los modelos nacionales, buscados en
+  un 80/20 del resto del país: 15 en LightGBM (C20, C21, C24, C26 y C27), 12
+  en HGB (C22 y C23) y 6 en CatBoost (C25). El bloque F (C28 a C40) no busca.
+  El sesgo es conservador: esos modelos pueden quedar subestimados, no
+  sobrestimados. En la ronda 2, cada finalista tendrá de 20 a 40 combinaciones.
 
 Fuente: CONASET, Base de Siniestros y Base de Personas y Vehículos, a partir de
 registros de Carabineros (OS2), ArcGIS Hub, descarga del 10-11-2026.

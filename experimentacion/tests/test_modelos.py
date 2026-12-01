@@ -154,6 +154,20 @@ def test_smotenc_no_con_nacional():
         crear_modelo("hgb", "smotenc_parcial", COLUMNAS_CAT, [])
 
 
+def test_smotenc_candado_por_filas_al_ajustar(monkeypatch):
+    """El candado no depende de ``params["n_filas"]``: se revisa al ajustar."""
+    import exp.modelos as modelos
+
+    X, y = _datos_mixtos()
+    modelo = modelos.crear_modelo("hgb", "smotenc_parcial", COLUMNAS_CAT, COLUMNAS_NUM)
+    monkeypatch.setattr(modelos, "LIMITE_FILAS_SMOTENC", len(X) - 1)
+    with pytest.raises(ValueError, match="SMOTENC"):
+        modelo.fit(X, y)
+    # Bajo el límite ajusta normal.
+    monkeypatch.setattr(modelos, "LIMITE_FILAS_SMOTENC", len(X))
+    modelo.fit(X, y)
+
+
 def test_remuestreo_dentro_del_pipeline():
     from exp.modelos import crear_modelo
 

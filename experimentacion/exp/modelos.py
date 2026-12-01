@@ -347,6 +347,10 @@ class SMOTENCBinarias(SMOTENC):
 
     Las binarias van como categóricas para no crear valores como 0,4 (igual
     que en el notebook 04). Las columnas se eligen al ajustar.
+
+    Candado: con más de ``LIMITE_FILAS_SMOTENC`` filas (datos nacionales)
+    lanza ``ValueError`` al ajustar, aunque quien creó el modelo no haya
+    pasado ``params["n_filas"]`` a ``crear_modelo``.
     """
 
     def __init__(self, *, sampling_strategy="auto", random_state=None, k_neighbors=5):
@@ -359,6 +363,11 @@ class SMOTENCBinarias(SMOTENC):
 
     def fit_resample(self, X, y, **params):
         X = pd.DataFrame(X)
+        if len(X) > LIMITE_FILAS_SMOTENC:
+            raise ValueError(
+                f"SMOTENC con {len(X)} filas: no se usa con datos nacionales "
+                f"(límite {LIMITE_FILAS_SMOTENC}); usa pesos o submuestreo"
+            )
         discretas = []
         for columna in X.columns:
             valores = X[columna]

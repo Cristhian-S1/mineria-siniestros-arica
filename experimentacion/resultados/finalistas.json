@@ -152,5 +152,57 @@
       "valor_cv": 0.41096002650042623,
       "n_combinaciones": 60
     }
+  ],
+  "clustering": [
+    {
+      "id": "R2_K03",
+      "origen": "K03",
+      "vista": "tiempo_tipo",
+      "algoritmo": "kmodes",
+      "k_o_eps": "7",
+      "criterio": "tipología estable con mayor V de Cramér corregido",
+      "entrenamiento": {
+        "silueta": 0.2226958168,
+        "ari_medio": 0.9959488633,
+        "ari_minimo": 0.9555692757,
+        "rango_pct": 25.0142426955,
+        "cramer_v": 0.176782497,
+        "cramer_v_corregido": 0.1733037448,
+        "pct_ruido": 0.0
+      }
+    },
+    {
+      "id": "R2_K05",
+      "origen": "K05",
+      "vista": "tipo_causa_vehiculos",
+      "algoritmo": "kprototypes",
+      "k_o_eps": "6_g0.5",
+      "criterio": "segunda tipología estable por V corregido",
+      "entrenamiento": {
+        "silueta": 0.1311302847,
+        "ari_medio": 0.98442139,
+        "ari_minimo": 0.8542198732,
+        "rango_pct": 13.0060772279,
+        "cramer_v": 0.148935482,
+        "cramer_v_corregido": 0.1454857512,
+        "pct_ruido": 0.0
+      }
+    },
+    {
+      "id": "K12_250",
+      "origen": "K12",
+      "vista": "hexagonos",
+      "algoritmo": "gi_estrella_fdr",
+      "k_o_eps": "250",
+      "criterio": "hot spots Gi*: lado con mayor estabilidad temporal",
+      "entrenamiento": {
+        "ari_medio": null,
+        "rango_pct": null,
+        "cramer_v": null,
+        "rho_temporal": 0.24866587831720813,
+        "calientes_tasa": 3,
+        "calientes_conteo": 21
+      }
+    }
   ]
 }

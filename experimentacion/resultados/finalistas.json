@@ -1,0 +1,156 @@
+{
+  "clasificacion": [
+    {
+      "id": "R2_C03",
+      "origen": "C03",
+      "categoria": "despues_del_hecho",
+      "rol": "ganador",
+      "vista": "arica_base+parte+detalle",
+      "datos": "arica",
+      "algoritmo": "hgb",
+      "tratamiento": "sin_corregir",
+      "params": {
+        "l2_regularization": 0.001158417231054399,
+        "learning_rate": 0.021930986997479973,
+        "max_iter": 141,
+        "max_leaf_nodes": 10,
+        "min_samples_leaf": 17
+      },
+      "opciones": {},
+      "calibrar_interno": false,
+      "submuestreo_pais": null,
+      "calibracion": null,
+      "umbral": 0.2007891078192413,
+      "valor_cv": 0.3887456594177517,
+      "n_combinaciones": 60
+    },
+    {
+      "id": "R2_C27",
+      "origen": "C27",
+      "categoria": "antes_del_hecho",
+      "rol": "ganador",
+      "vista": "nacional_base",
+      "datos": "pais_mas_arica",
+      "algoritmo": "lightgbm",
+      "tratamiento": "sin_corregir",
+      "params": {
+        "cat_smooth": 16.834367653595876,
+        "colsample_bytree": 0.6179924598744779,
+        "learning_rate": 0.021535381457547638,
+        "min_child_samples": 36,
+        "n_estimators": 492,
+        "num_leaves": 18,
+        "reg_lambda": 0.05130551760589835
+      },
+      "opciones": {},
+      "calibrar_interno": false,
+      "submuestreo_pais": null,
+      "calibracion": null,
+      "umbral": 0.12285139694881365,
+      "valor_cv": 0.1723768719622877,
+      "n_combinaciones": 60
+    },
+    {
+      "id": "R2_C24",
+      "origen": "C24",
+      "categoria": "nacional",
+      "rol": "ganador",
+      "vista": "nacional_detalle+composicion",
+      "datos": "pais_mas_arica",
+      "algoritmo": "lightgbm",
+      "tratamiento": "sin_corregir",
+      "params": {
+        "cat_smooth": 5.802340537116705,
+        "colsample_bytree": 0.5477050582452057,
+        "learning_rate": 0.03037006133742824,
+        "min_child_samples": 71,
+        "n_estimators": 315,
+        "num_leaves": 40,
+        "reg_lambda": 0.8287522363768158
+      },
+      "opciones": {},
+      "calibrar_interno": false,
+      "submuestreo_pais": null,
+      "calibracion": null,
+      "umbral": 0.20584089726747862,
+      "valor_cv": 0.4115279227241186,
+      "n_combinaciones": 60
+    },
+    {
+      "id": "R2_C14",
+      "origen": "C14",
+      "categoria": "interpretable",
+      "rol": "ganador",
+      "vista": "arica_base+parte+detalle",
+      "datos": "arica",
+      "algoritmo": "ebm",
+      "tratamiento": "sin_corregir",
+      "params": {
+        "learning_rate": 0.005272692318851594,
+        "max_bins": 256,
+        "min_samples_leaf": 43
+      },
+      "opciones": {},
+      "calibrar_interno": false,
+      "submuestreo_pais": null,
+      "calibracion": null,
+      "umbral": 0.18872639401923827,
+      "valor_cv": 0.3915538459683662,
+      "n_combinaciones": 60
+    },
+    {
+      "id": "R2_C09",
+      "origen": "C09",
+      "categoria": "despues_del_hecho",
+      "rol": "segundo",
+      "vista": "arica_base+parte+detalle+asimetria_masa",
+      "datos": "arica",
+      "algoritmo": "hgb",
+      "tratamiento": "sin_corregir",
+      "params": {
+        "l2_regularization": 0.001158417231054399,
+        "learning_rate": 0.021930986997479973,
+        "max_iter": 141,
+        "max_leaf_nodes": 10,
+        "min_samples_leaf": 17
+      },
+      "opciones": {},
+      "calibrar_interno": false,
+      "submuestreo_pais": null,
+      "calibracion": null,
+      "umbral": 0.1477214296182656,
+      "valor_cv": 0.3913725903940573,
+      "n_combinaciones": 60
+    },
+    {
+      "id": "R2_C26",
+      "origen": "C26",
+      "categoria": "nacional",
+      "rol": "segundo",
+      "vista": "nacional_detalle+composicion",
+      "datos": "pais_mas_arica",
+      "algoritmo": "lightgbm",
+      "tratamiento": "sin_corregir",
+      "params": {
+        "cat_smooth": 2.1526280972215273,
+        "colsample_bytree": 0.522613644455269,
+        "learning_rate": 0.02650113770745898,
+        "min_child_samples": 91,
+        "n_estimators": 466,
+        "num_leaves": 27,
+        "reg_lambda": 0.026730883107816707
+      },
+      "opciones": {},
+      "calibrar_interno": false,
+      "submuestreo_pais": 4,
+      "calibracion": {
+        "metodo": "platt",
+        "a": 1.02426210779331,
+        "b": 0.8638307219263504
+      },
+      "umbral": 0.24999740181951996,
+      "valor_cv": 0.41096002650042623,
+      "n_combinaciones": 60
+    }
+  ]
+}

@@ -23,6 +23,16 @@ uv run --no-project --python 3.12 --with-requirements experimentacion/requiremen
 uv run --no-project --python 3.12 --with-requirements experimentacion/requirements.txt python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 experimentacion/notebooks/e02a_clasificacion_ronda1.ipynb
 ```
 
+La ronda 2 (afinado de 10 candidatos, comprobación temporal y sensibilidad) usa
+otro script reanudable, que solo lee el entrenamiento. El notebook `e02b` fija
+los finalistas en `resultados/finalistas.json` y después abre la prueba una
+sola vez (reajusta cada finalista con todo su entrenamiento):
+
+```
+uv run --no-project --python 3.12 --with-requirements experimentacion/requirements.txt python experimentacion/scripts/e02_ronda2.py
+uv run --no-project --python 3.12 --with-requirements experimentacion/requirements.txt python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 experimentacion/notebooks/e02b_clasificacion_ronda2.ipynb
+```
+
 Pruebas:
 
 ```
@@ -44,8 +54,11 @@ agrega las librerías de esta etapa con versión exacta.
 | `exp/modelos.py` | `crear_modelo` (11 algoritmos × 22 tratamientos del desbalance, todo dentro de un pipeline), `crear_busqueda` (búsqueda anidada) y `corregir_tasa_base`. |
 | `exp/ronda1.py` | Definición y ejecución de los 40 experimentos de clasificación de la ronda 1 y la elección de `V*`. |
 | `scripts/e02_ronda1.py` | Corre la ronda 1 (reanudable). |
+| `exp/ronda2.py` | Ronda 2: los 10 candidatos, la búsqueda `BusquedaR2`, la calibración de Platt, la regla de finalistas, las métricas de prueba con IC y `cargar_prueba`. |
+| `scripts/e02_ronda2.py` | Corre la ronda 2 (reanudable, solo entrenamiento). |
 | `notebooks/e01_base_nacional.ipynb` | Construye la base nacional, audita coordenadas y cobertura, y asigna la partición. |
 | `notebooks/e02a_clasificacion_ronda1.ipynb` | Resultados de la ronda 1 de clasificación: registro, tabla del desbalance y colisiones + choques. |
+| `notebooks/e02b_clasificacion_ronda2.ipynb` | Ronda 2, comprobación temporal, calibración, finalistas y la prueba única (Arica y país). |
 | `datos/` | Vistas generadas, con coordenadas por siniestro. **Fuera de git.** |
 | `resultados/` | Registro de experimentos, finalistas y tablas agregadas (sin coordenadas). |
 | `tests/` | Pruebas de la base, las vistas y el protocolo. |
@@ -93,7 +106,13 @@ OpenStreetMap. Los cambios respecto de Arica son:
   un 80/20 del resto del país: 15 en LightGBM (C20, C21, C24, C26 y C27), 12
   en HGB (C22 y C23) y 6 en CatBoost (C25). El bloque F (C28 a C40) no busca.
   El sesgo es conservador: esos modelos pueden quedar subestimados, no
-  sobrestimados. En la ronda 2, cada finalista tendrá de 20 a 40 combinaciones.
+  sobrestimados.
+- Ronda 2 de clasificación: 60 combinaciones por candidato (anidadas en cada
+  pliegue de Arica, o en el 80/20 del resto del país para los nacionales),
+  salvo CatBoost nacional, con 40 porque 60 superan la hora. Salidas en
+  `resultados/e02b_oof/` (OOF, temporal, sensibilidad y probabilidades de
+  prueba de los finalistas, sin ids ni coordenadas), `e02b_ronda2.csv`,
+  `e02_temporal.csv`, `e02_prueba_arica.csv` y `e02_prueba_nacional.csv`.
 
 Fuente: CONASET, Base de Siniestros y Base de Personas y Vehículos, a partir de
 registros de Carabineros (OS2), ArcGIS Hub, descarga del 10-11-2026.

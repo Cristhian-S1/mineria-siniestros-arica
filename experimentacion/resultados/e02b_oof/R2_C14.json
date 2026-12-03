@@ -1,0 +1,85 @@
+{
+  "id": "R2_C14",
+  "origen": "C14",
+  "categoria": "interpretable",
+  "vista": "arica_base+parte+detalle",
+  "datos": "arica",
+  "algoritmo": "ebm",
+  "tratamiento": "sin_corregir",
+  "descripcion": "EBM, 5 interacciones",
+  "opciones": {},
+  "n_busqueda": 60,
+  "espacio_extra": {},
+  "calibrar_interno": false,
+  "submuestreo_pais": null,
+  "max_filas_busqueda": null,
+  "columnas": [
+    "hora",
+    "mes",
+    "dia_semana",
+    "zona",
+    "comuna_grupo",
+    "en_ruta",
+    "periodo_covid",
+    "tipo_grupo",
+    "causa_grupo",
+    "ubicacion_grupo",
+    "bicicleta",
+    "motocicleta",
+    "tipo_detalle",
+    "causa_detalle",
+    "ubicacion_detalle"
+  ],
+  "busqueda_por_pliegue": [
+    {
+      "params": {
+        "learning_rate": 0.00989107534359179,
+        "max_bins": 64,
+        "min_samples_leaf": 2
+      },
+      "pr_auc_interna": 0.34825419214073566
+    },
+    {
+      "params": {
+        "learning_rate": 0.03628278268393091,
+        "max_bins": 256,
+        "min_samples_leaf": 7
+      },
+      "pr_auc_interna": 0.3943096655379346
+    },
+    {
+      "params": {
+        "learning_rate": 0.02480196502662227,
+        "max_bins": 64,
+        "min_samples_leaf": 24
+      },
+      "pr_auc_interna": 0.34729618292161163
+    },
+    {
+      "params": {
+        "learning_rate": 0.017324556939639257,
+        "max_bins": 128,
+        "min_samples_leaf": 26
+      },
+      "pr_auc_interna": 0.3738973850668598
+    },
+    {
+      "params": {
+        "learning_rate": 0.03628278268393091,
+        "max_bins": 256,
+        "min_samples_leaf": 7
+      },
+      "pr_auc_interna": 0.40390762816907416
+    }
+  ],
+  "segundos_cv": 1718.9,
+  "params": {
+    "learning_rate": 0.005272692318851594,
+    "max_bins": 256,
+    "min_samples_leaf": 43
+  },
+  "pr_auc_interna_final": 0.3850984507005848,
+  "n_combinaciones": 60,
+  "segundos_busqueda_final": 375.5,
+  "segundos_temporal": 7.9
+}

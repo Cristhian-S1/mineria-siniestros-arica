@@ -151,13 +151,31 @@ def test_busqueda_r2_mismos_candidatos_que_parameter_sampler():
     pocos = ronda2.candidatos(espacio, 20)
     muchos = ronda2.candidatos(espacio, 60)
     assert len(muchos) == 50  # una lista discreta no repite candidatos
-    espacio_continuo = ronda2.sin_prefijo(
-        {"modelo__learning_rate": ronda2.ESPACIOS["hgb"]["modelo__learning_rate"]}
-    )
-    assert ronda2.candidatos(espacio_continuo, 60)[:20] == ronda2.candidatos(
-        espacio_continuo, 20
-    )
     assert len(pocos) == 20
+    # Con cada espacio completo de ESPACIOS (y el gamma de C30), las primeras
+    # 20 de 60 combinaciones son las 20 de una búsqueda de 20.
+    espacios = {
+        algoritmo: ronda2.sin_prefijo(espacio)
+        for algoritmo, espacio in ronda2.ESPACIOS.items()
+    }
+    espacios["lightgbm_focal"] = {**espacios["lightgbm"], "gamma": [0.5, 1.0, 2.0]}
+    for algoritmo, espacio in espacios.items():
+        primeras = ronda2.candidatos(espacio, 60)[:20]
+        assert primeras == ronda2.candidatos(espacio, 20), algoritmo
+
+
+def test_busqueda_r2_amplia_las_busquedas_nacionales_de_la_ronda1():
+    """Las combinaciones guardadas en la ronda 1 son el inicio de las de la 2."""
+    from exp.ronda1 import CARPETA_OOF
+
+    pares = {"lightgbm_detalle": "lightgbm", "catboost_detalle": "catboost"}
+    for clave, algoritmo in pares.items():
+        ruta = CARPETA_OOF / f"ajuste_{clave}.json"
+        if not ruta.exists():
+            pytest.skip(f"falta {ruta.name}")
+        ronda1 = json.loads(ruta.read_text(encoding="utf-8"))["candidatos"]
+        espacio = ronda2.sin_prefijo(ronda2.ESPACIOS[algoritmo])
+        assert ronda2.candidatos(espacio, 60)[: len(ronda1)] == ronda1
 
 
 def test_umbral_max_f1():

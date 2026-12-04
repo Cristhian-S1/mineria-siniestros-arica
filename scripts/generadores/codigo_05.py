@@ -805,6 +805,8 @@ zonas_densas_hex = hexagonos[
         "zona_hdbscan_dominante",
     ]
 ].round({"pct_grave": 1, "pct_grupo_dominante": 1})
+# Con n < 10 no se publica ningún % (ni el de graves ni el del grupo dominante).
+zonas_densas_hex = privacidad.anular_si_n_chico(zonas_densas_hex)
 
 salidas = {
     "seleccion_k.csv": seleccion_k,
@@ -817,6 +819,7 @@ assert len(asignacion) == 6129 and perfiles["n"].sum() == 6129
 assert zonas_densas_hex["n"].min() >= 2
 chicas = zonas_densas_hex["n"] < MINIMO_PORCENTAJE
 assert zonas_densas_hex.loc[chicas, "pct_grave"].isna().all()
+assert zonas_densas_hex.loc[chicas, "pct_grupo_dominante"].isna().all()
 for nombre, tabla in salidas.items():
     assert not COLUMNAS_PROHIBIDAS_EN_CSV & set(tabla.columns), nombre
     tabla.to_csv(RUTA_RESULTADOS / nombre, index=False, encoding="utf-8-sig")

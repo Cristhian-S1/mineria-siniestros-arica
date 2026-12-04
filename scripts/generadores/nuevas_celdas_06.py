@@ -51,7 +51,7 @@ print("Mayor p de Fisher:", f"{tabla['p_fisher'].max():.2e}")
 print("Mayor q de Benjamini-Hochberg:", f"{tabla['q_bh'].max():.2e}")
 print("Reglas con ítems de fuga o dos ruedas:", int(tabla["marca_registro_2023"].sum()))
 
-tabla.drop(columns="items").to_csv(
+privacidad.anular_si_n_chico(tabla.drop(columns="items")).to_csv(
     CARPETA_REGLAS / "reglas_candidatas.csv", index=False, encoding="utf-8-sig"
 )'''
 
@@ -176,13 +176,14 @@ COLUMNAS_FINALES = [
     "se_repite",
     "marca_registro_2023",
 ]
-finales[COLUMNAS_FINALES].to_csv(
+# Con n < 10 no se publican soporte, confianza ni lift (despejan los graves).
+privacidad.anular_si_n_chico(finales[COLUMNAS_FINALES]).to_csv(
     CARPETA_REGLAS / "reglas_finales.csv", index=False, encoding="utf-8-sig"
 )
 
 por_anio_finales = por_anio[por_anio["antecedente"].isin(finales["antecedente"])]
 por_anio_finales = por_anio_finales.drop(columns="lift_mayor_1")
-por_anio_finales.to_csv(
+privacidad.anular_si_n_chico(por_anio_finales).to_csv(
     CARPETA_REGLAS / "reglas_por_anio.csv", index=False, encoding="utf-8-sig"
 )
 

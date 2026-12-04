@@ -121,6 +121,11 @@ como contexto.
    si se repiten cada año.
 5. **Conclusiones**: respuestas a las tres preguntas, recomendaciones y
    limitaciones.
+6. **Tipo, zona y horario**: el % de siniestros registrados que fueron graves
+   según el tipo, la zona y la hora, con Arica y el país lado a lado, y un
+   mapa donde la señal es débil.
+7. **Arica y el país**: cuánto más grave es la región que el resto del país y
+   de dónde viene la diferencia.
 """
     )
 
@@ -165,6 +170,16 @@ navegacion = st.navigation(
             "pages/5_Conclusiones.py",
             title="Conclusiones",
             icon=":material/flag:",
+        ),
+        st.Page(
+            "pages/6_Peligro_por_tipo_zona_horario.py",
+            title="Tipo, zona y horario",
+            icon=":material/schedule:",
+        ),
+        st.Page(
+            "pages/7_Arica_y_el_pais.py",
+            title="Arica y el país",
+            icon=":material/compare_arrows:",
         ),
     ]
 )

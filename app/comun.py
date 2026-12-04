@@ -247,6 +247,21 @@ def formatear(tabla: pd.DataFrame, decimales: dict[str, int]) -> pd.DataFrame:
     return resultado
 
 
+def diferencia_pp(
+    valor: float, inferior: float, superior: float, decimales: int = 1
+) -> str:
+    """Diferencia en puntos porcentuales con signo e IC: +2,5 pp (IC 1,7 a 3,4)."""
+
+    def con_signo(v: float) -> str:
+        return numero(v, decimales).replace("-", "−")
+
+    signo = "+" if valor > 0 else ""
+    return (
+        f"{signo}{con_signo(valor)} pp "
+        f"(IC 95 % {con_signo(inferior)} a {con_signo(superior)})"
+    )
+
+
 def estilo_figura(figura: go.Figure, alto: int = 420) -> go.Figure:
     """Formato común: coma decimal, márgenes cortos y leyenda arriba."""
     figura.update_layout(
@@ -451,6 +466,22 @@ def barra_lateral() -> None:
             "Vía: © OpenStreetMap contributors (ODbL)."
         )
         st.caption(f"Equipo: {AUTORES}.")
+
+
+def aviso_sesgo_registro() -> None:
+    """Cómo leer los % de las páginas que comparan Arica con el país."""
+    st.info(
+        "**Cómo leer estas cifras.** Cada número es el **% de los siniestros "
+        "registrados que fueron graves**, con su intervalo de confianza (IC) "
+        "al 95 % y el número de siniestros (n). No mide cuántos siniestros "
+        "ocurren ni cuánto le pasa a una persona: no hay datos de población "
+        "ni de tránsito. «Más grave» o «menos grave» se escribe solo cuando el "
+        "intervalo lo sostiene; si no, dice «sin diferencia clara». Hay un "
+        "**sesgo de registro**: solo están los siniestros que llegaron al "
+        "parte de Carabineros, y qué tan completo es ese registro puede "
+        "variar entre regiones. Parte de las diferencias entre Arica y el "
+        "país puede venir de ahí."
+    )
 
 
 def fuentes_pagina(texto_extra: str = "") -> None:

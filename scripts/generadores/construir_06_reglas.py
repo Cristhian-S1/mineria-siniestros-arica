@@ -25,7 +25,7 @@ from matplotlib.ticker import FuncFormatter
 # El notebook corre desde notebooks/: se agrega proyecto/ para importar el paquete
 sys.path.insert(0, str(Path("..").resolve()))
 
-from siniestros import reglas
+from siniestros import privacidad, reglas
 from siniestros.config import PROCESADOS, RAIZ, RESULTADOS
 
 CARPETA_FIGURAS = RAIZ / "informe" / "figuras"

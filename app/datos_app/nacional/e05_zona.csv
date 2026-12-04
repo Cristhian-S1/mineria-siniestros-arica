@@ -1,0 +1,5 @@
+﻿ambito,zona,n,graves,pct_grave,pct_grave_lo,pct_grave_hi,pct_complemento,dif_interna_pp,dif_interna_lo,dif_interna_hi,q_interno,etiqueta_interna,lift,pct_resto_pais,dif_arica_pp,dif_arica_lo,dif_arica_hi,q_arica,etiqueta_arica,estable_periodos
+Arica,Rural,1027,184,17.91626,15.69175,20.37989,10.52528,7.39098,5.00168,9.98515,0.0,más grave que el resto,1.52301,17.24655,0.66971,-1.57071,3.14738,0.57255,sin diferencia clara,no
+Arica,Urbana,5102,537,10.52528,9.71271,11.39725,17.91626,-7.39098,-9.98515,-5.00168,0.0,menos grave que el resto,0.89472,7.98522,2.54007,1.72132,3.41766,0.0,más grave que el resto del país,sí
+País,Rural,79089,13647,17.25524,16.99349,17.52018,8.03015,9.2251,8.94499,9.50779,0.0,más grave que el resto,1.72289,,,,,,,
+País,Urbana,288438,23162,8.03015,7.93153,8.12988,17.25524,-9.2251,-9.50779,-8.94499,0.0,menos grave que el resto,0.80179,,,,,,,

@@ -24,7 +24,10 @@ PAGINAS = [
     CARPETA_APP / "pages" / "3_Clustering.py",
     CARPETA_APP / "pages" / "4_Reglas.py",
     CARPETA_APP / "pages" / "5_Conclusiones.py",
+    CARPETA_APP / "pages" / "6_Peligro_por_tipo_zona_horario.py",
+    CARPETA_APP / "pages" / "7_Arica_y_el_pais.py",
 ]
+PAGINAS_NUEVAS = PAGINAS[6:]
 
 COLUMNAS_PROHIBIDAS = {"lat", "lon", "x_utm_m", "y_utm_m", "id_siniestro"}
 TIEMPO_MAXIMO_S = 120
@@ -46,6 +49,43 @@ def test_cada_pagina_corre_sin_excepciones(pagina):
     assert pagina.exists(), f"falta {pagina}"
     prueba = _correr(pagina)
     assert not prueba.exception, [e.value for e in prueba.exception]
+
+
+def _textos(prueba: AppTest) -> str:
+    """Todo el texto visible de una página (sin los gráficos)."""
+    elementos = (
+        list(prueba.title)
+        + list(prueba.header)
+        + list(prueba.subheader)
+        + list(prueba.markdown)
+        + list(prueba.caption)
+        + list(prueba.info)
+        + list(prueba.warning)
+    )
+    return " ".join(e.value for e in elementos)
+
+
+@pytest.mark.parametrize(
+    "pagina", PAGINAS_NUEVAS, ids=[p.stem for p in PAGINAS_NUEVAS]
+)
+def test_paginas_nuevas_hablan_de_siniestros_registrados_y_no_de_riesgo(pagina):
+    texto = _textos(_correr(pagina)).lower()
+    assert "siniestros registrados" in texto
+    assert "riesgo" not in texto
+    assert "probabilidad" not in texto
+    assert "sesgo de registro" in texto
+
+
+def test_pagina_tipo_zona_horario_avisa_que_la_senal_del_mapa_es_debil():
+    prueba = _correr(PAGINAS[6])
+    assert not prueba.exception
+    assert any("señal es débil" in w.value for w in prueba.warning)
+
+
+def test_navegacion_incluye_las_paginas_nuevas():
+    texto = (CARPETA_APP / "Inicio.py").read_text(encoding="utf-8")
+    for pagina in PAGINAS_NUEVAS:
+        assert f"pages/{pagina.name}" in texto
 
 
 def test_exploracion_sin_comunas_avisa_y_no_falla():

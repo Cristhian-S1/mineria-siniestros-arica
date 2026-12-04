@@ -294,8 +294,12 @@ else:
             if f.pct_grave == f.pct_grave
             else "% de graves no se muestra (menos de 10)"
         )
-        + f"<br>Grupo k-means dominante: {f.grupo_kmeans_dominante} "
-        f"({comun.numero(f.pct_grupo_dominante, 0)} %)"
+        + f"<br>Grupo k-means dominante: {f.grupo_kmeans_dominante}"
+        + (
+            f" ({comun.numero(f.pct_grupo_dominante, 0)} % del hexágono)"
+            if f.pct_grupo_dominante == f.pct_grupo_dominante
+            else " (% no se muestra: menos de 10)"
+        )
         + (
             f"<br>Zona HDBSCAN: {f.zona_hdbscan_dominante}"
             if f.zona_hdbscan_dominante >= 0

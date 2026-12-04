@@ -1,0 +1,125 @@
+﻿hex_id,lat_centro,lon_centro,n,etiqueta,vecindario_caliente_gi,vecindario_caliente_conteo_gi,vecindario_frio_gi
+-9769_21218,-18.4752,-70.2906,37,sin diferencia clara,True,False,False
+-9769_21217,-18.4786,-70.2927,37,sin diferencia clara,True,True,False
+-9773_21226,-18.4481,-70.2904,10,pocos datos,False,False,False
+-9770_21218,-18.4752,-70.2947,34,más grave que el resto de los hexágonos,False,False,False
+-9774_21224,-18.4548,-70.2987,19,pocos datos,False,False,False
+-9774_21223,-18.4582,-70.3008,23,pocos datos,False,False,False
+-9768_21216,-18.482,-70.2907,10,pocos datos,False,False,False
+-9777_21228,-18.4412,-70.3027,17,pocos datos,False,False,False
+-9770_21225,-18.4516,-70.2802,11,pocos datos,False,False,False
+-9771_21224,-18.4549,-70.2864,11,pocos datos,False,False,False
+-9770_21217,-18.4786,-70.2968,15,pocos datos,False,False,False
+-9777_21216,-18.4817,-70.3276,23,pocos datos,False,False,False
+-9722_21199,-18.5406,-70.1373,16,pocos datos,False,False,False
+-9768_21215,-18.4854,-70.2928,28,pocos datos,False,False,False
+-9768_21217,-18.4786,-70.2886,25,pocos datos,False,False,False
+-9769_21222,-18.4617,-70.2823,13,pocos datos,False,False,False
+-9770_21207,-18.5123,-70.3176,13,pocos datos,False,False,False
+-9776_21232,-18.4278,-70.2903,13,pocos datos,False,False,False
+-9774_21221,-18.465,-70.3049,51,sin diferencia clara,False,False,False
+-9768_21218,-18.4752,-70.2865,14,pocos datos,False,False,False
+-9774_21229,-18.438,-70.2883,19,pocos datos,False,False,False
+-9768_21214,-18.4888,-70.2948,24,pocos datos,False,False,False
+-9761_21208,-18.5092,-70.2786,15,pocos datos,False,False,False
+-9772_21213,-18.492,-70.3133,15,pocos datos,False,False,False
+-9775_21220,-18.4683,-70.3111,10,pocos datos,False,False,False
+-9775_21229,-18.4379,-70.2924,10,pocos datos,False,False,False
+-9769_21219,-18.4718,-70.2886,21,pocos datos,False,False,False
+-9767_21211,-18.4989,-70.297,16,pocos datos,False,False,False
+-9773_21228,-18.4414,-70.2863,16,pocos datos,False,False,False
+-9773_21221,-18.465,-70.3008,11,pocos datos,False,False,False
+-9767_21216,-18.482,-70.2866,17,pocos datos,False,False,False
+-9770_21219,-18.4718,-70.2927,23,pocos datos,False,False,False
+-9769_21210,-18.5022,-70.3072,12,pocos datos,False,False,False
+-9771_21220,-18.4684,-70.2947,18,pocos datos,False,False,False
+-9774_21227,-18.4447,-70.2925,12,pocos datos,False,False,False
+-9776_21229,-18.4379,-70.2965,19,pocos datos,False,False,False
+-9766_21216,-18.482,-70.2825,32,sin diferencia clara,False,False,False
+-9772_21217,-18.4785,-70.305,40,sin diferencia clara,False,False,False
+-9776_21230,-18.4345,-70.2944,20,pocos datos,False,False,False
+-9767_21218,-18.4753,-70.2824,34,sin diferencia clara,False,False,False
+-9775_21227,-18.4447,-70.2966,14,pocos datos,False,False,False
+-9774_21226,-18.4481,-70.2945,43,sin diferencia clara,False,False,False
+-9773_21220,-18.4684,-70.3029,36,sin diferencia clara,False,False,False
+-9769_21212,-18.4955,-70.3031,44,sin diferencia clara,False,False,False
+-9769_21216,-18.482,-70.2948,96,sin diferencia clara,False,False,False
+-9772_21222,-18.4616,-70.2946,37,sin diferencia clara,False,False,False
+-9766_21215,-18.4854,-70.2846,30,sin diferencia clara,False,False,False
+-9773_21215,-18.4852,-70.3133,23,pocos datos,False,False,False
+-9765_21212,-18.4956,-70.2867,77,sin diferencia clara,False,False,False
+-9770_21211,-18.4988,-70.3093,31,sin diferencia clara,False,False,False
+-9766_21214,-18.4888,-70.2866,39,sin diferencia clara,False,False,False
+-9771_21225,-18.4515,-70.2843,24,pocos datos,False,False,False
+-9776_21218,-18.475,-70.3193,56,sin diferencia clara,False,False,False
+-9775_21225,-18.4514,-70.3007,17,pocos datos,False,False,False
+-9771_21217,-18.4785,-70.3009,52,sin diferencia clara,False,False,False
+-9767_21217,-18.4786,-70.2845,35,sin diferencia clara,False,False,False
+-9763_21210,-18.5024,-70.2826,44,sin diferencia clara,False,False,False
+-9764_21211,-18.499,-70.2847,66,sin diferencia clara,False,False,False
+-9767_21214,-18.4888,-70.2907,19,pocos datos,False,False,False
+-9780_21241,-18.3973,-70.288,19,pocos datos,False,False,False
+-9769_21215,-18.4854,-70.2969,69,sin diferencia clara,False,False,False
+-9771_21226,-18.4482,-70.2822,10,pocos datos,False,False,False
+-9771_21219,-18.4718,-70.2968,41,sin diferencia clara,False,False,False
+-9773_21224,-18.4549,-70.2946,21,pocos datos,False,False,False
+-9735_21205,-18.52,-70.1782,32,sin diferencia clara,False,False,False
+-9768_21219,-18.4719,-70.2845,11,pocos datos,False,False,False
+-9768_21221,-18.4651,-70.2803,11,pocos datos,False,False,False
+-9769_21220,-18.4685,-70.2865,11,pocos datos,False,False,False
+-9773_21227,-18.4447,-70.2884,22,pocos datos,False,False,False
+-9767_21212,-18.4955,-70.2949,23,pocos datos,False,False,False
+-9770_21221,-18.4651,-70.2885,23,pocos datos,False,False,False
+-9775_21228,-18.4413,-70.2945,23,pocos datos,False,False,False
+-9756_21211,-18.4992,-70.2519,12,pocos datos,False,False,False
+-9765_21213,-18.4922,-70.2846,36,sin diferencia clara,False,False,False
+-9767_21219,-18.4719,-70.2804,12,pocos datos,False,False,False
+-9750_21209,-18.5061,-70.2314,13,pocos datos,False,False,False
+-9769_21223,-18.4584,-70.2803,13,pocos datos,False,False,False
+-9773_21222,-18.4616,-70.2987,13,pocos datos,False,False,False
+-9774_21216,-18.4818,-70.3153,92,sin diferencia clara,False,False,False
+-9775_21217,-18.4784,-70.3173,66,sin diferencia clara,False,False,False
+-9775_21219,-18.4717,-70.3132,28,pocos datos,False,False,False
+-9770_21214,-18.4887,-70.303,29,pocos datos,False,False,False
+-9765_21215,-18.4855,-70.2805,30,sin diferencia clara,False,False,False
+-9772_21214,-18.4886,-70.3112,15,pocos datos,False,False,False
+-9774_21215,-18.4852,-70.3174,15,pocos datos,False,False,False
+-9776_21217,-18.4784,-70.3214,90,sin diferencia clara,False,False,False
+-9766_21213,-18.4922,-70.2887,76,sin diferencia clara,False,False,False
+-9768_21212,-18.4955,-70.299,31,sin diferencia clara,False,False,False
+-9773_21217,-18.4785,-70.3091,94,sin diferencia clara,False,False,False
+-9731_21203,-18.5269,-70.1659,16,pocos datos,False,False,False
+-9769_21213,-18.4921,-70.301,64,sin diferencia clara,False,False,False
+-9770_21215,-18.4853,-70.301,64,sin diferencia clara,False,False,False
+-9772_21219,-18.4718,-70.3009,16,pocos datos,False,False,False
+-9772_21226,-18.4481,-70.2863,17,pocos datos,False,False,False
+-9773_21216,-18.4819,-70.3112,86,sin diferencia clara,False,False,False
+-9768_21213,-18.4921,-70.2969,35,sin diferencia clara,False,False,False
+-9773_21219,-18.4717,-70.305,70,sin diferencia clara,False,False,False
+-9774_21220,-18.4683,-70.307,53,sin diferencia clara,False,False,False
+-9771_21221,-18.465,-70.2926,54,sin diferencia clara,False,False,False
+-9774_21217,-18.4785,-70.3132,135,sin diferencia clara,False,False,False
+-9767_21215,-18.4854,-70.2887,20,pocos datos,False,False,False
+-9772_21216,-18.4819,-70.3071,66,sin diferencia clara,False,False,False
+-9769_21211,-18.4988,-70.3052,25,pocos datos,False,False,False
+-9770_21223,-18.4583,-70.2844,25,pocos datos,False,False,False
+-9775_21218,-18.475,-70.3152,81,sin diferencia clara,False,False,False
+-9771_21216,-18.4819,-70.303,58,sin diferencia clara,False,False,False
+-9772_21215,-18.4853,-70.3092,29,pocos datos,False,False,False
+-9773_21223,-18.4582,-70.2967,30,sin diferencia clara,False,False,False
+-9773_21218,-18.4751,-70.307,65,sin diferencia clara,False,False,False
+-9771_21218,-18.4752,-70.2988,37,sin diferencia clara,False,False,False
+-9770_21216,-18.4819,-70.2989,40,sin diferencia clara,False,False,False
+-9771_21215,-18.4853,-70.3051,53,sin diferencia clara,False,False,False
+-9718_21225,-18.4529,-70.067,15,pocos datos,False,False,False
+-9733_21204,-18.5234,-70.172,11,pocos datos,False,False,False
+-9738_21206,-18.5166,-70.1884,10,pocos datos,False,False,False
+-9764_21212,-18.4956,-70.2826,18,pocos datos,False,False,False
+-9765_21214,-18.4888,-70.2825,15,pocos datos,False,False,False
+-9767_21213,-18.4922,-70.2928,21,pocos datos,False,False,False
+-9770_21220,-18.4684,-70.2906,12,pocos datos,False,False,False
+-9772_21218,-18.4751,-70.3029,15,pocos datos,False,False,False
+-9774_21218,-18.4751,-70.3111,35,sin diferencia clara,False,False,False
+-9774_21222,-18.4616,-70.3028,14,pocos datos,False,False,False
+-9775_21216,-18.4818,-70.3194,40,sin diferencia clara,False,False,False
+-9798_21265,-18.3158,-70.312,15,pocos datos,False,False,False

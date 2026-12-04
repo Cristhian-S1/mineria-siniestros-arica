@@ -12,6 +12,8 @@ Aplicación del proyecto «Siniestros de tránsito en Arica y Parinacota, 2020-2
 | `pages/3_Clustering.py` | Elección de k, perfiles de los grupos, estabilidad y mapa de zonas densas (RQ2) |
 | `pages/4_Reglas.py` | Tabla de reglas filtrable por lift y por condición, embudo de filtros y lift por año (RQ3) |
 | `pages/5_Conclusiones.py` | Respuestas a RQ1-RQ3, contexto nacional, recomendaciones y limitaciones |
+| `pages/6_Peligro_por_tipo_zona_horario.py` | % de siniestros registrados que fueron graves por tipo, zona, franja y día × hora, con Arica y el país lado a lado (IC 95 % y n), y mapa de clases Gi* (señal débil, sin pintar el %) |
+| `pages/7_Arica_y_el_pais.py` | Arica frente al resto del país: las 16 regiones y la descomposición de la brecha (mezcla de tipos y gravedad dentro de cada grupo) en tres niveles de detalle |
 | `comun.py` | Carga con `st.cache_data`, intervalo de Wilson, formato en español, mapas y textos de fuentes y limitaciones |
 | `datos_app/` | Únicos datos que lee la app. Los genera `scripts/exportar_app.py` |
 | `requirements.txt` | Dependencias mínimas para Streamlit Community Cloud |
@@ -32,7 +34,10 @@ El script lee `datos/procesados/` y `resultados/`, borra la versión anterior de
 
 - ningún CSV lleva `lat`, `lon`, `x_utm_m`, `y_utm_m` ni `id_siniestro`;
 - todo hexágono publicado tiene 2 o más siniestros, y su % de graves queda vacío si tiene menos de 10;
+- ninguna tabla publica graves, porcentajes, intervalos, soporte, confianza ni lift de un grupo con menos de 10 siniestros (`siniestros.privacidad.violaciones`); los notebooks 05 y 06 ya escriben esas celdas vacías en `resultados/` y el script se detiene si alguna tabla lo incumple;
 - la carpeta pesa menos de 50 MB (hoy, 1,4 MB) y no incluye `modelo_final.joblib`.
+
+`datos_app/nacional/` son copias de `experimentacion/resultados/e05_*.csv` (todas con n de 30 o más, salvo el mapa, con 10 o más). En `e05_hexagonos_arica.csv` se quitan el % y los graves de cada hexágono y se renombran las clases Gi* (`vecindario_caliente_gi`, `vecindario_caliente_conteo_gi`, `vecindario_frio_gi`): el nombre original `es_caliente_tasa` era verdadero aunque la etiqueta dijera «sin diferencia clara».
 
 La tabla por siniestro (`exploracion/siniestros.csv`) no trae fecha exacta, coordenadas ni identificador, y sus filas están barajadas. Los mapas usan solo el centro de cada hexágono de 250 m. Hay que volver a correr el script cada vez que cambien los resultados de los notebooks.
 

@@ -126,6 +126,10 @@ OpenStreetMap. Los cambios respecto de Arica son:
   prueba de Arica una vez, después de escribir `finalistas.json["reglas"]`.
 - Después, `scripts/e04_ronda2_vs_ronda1.py` escribe `resultados/e04_ronda2_vs_ronda1.csv`
   y `e04_comprobaciones.csv` con el entrenamiento.
+- Mirada descriptiva a la prueba, posterior a congelar y autorizada por el controlador:
+  `scripts/e04_zona_prueba.py` cuenta la zona de las filas de prueba con la
+  simetría con vulnerable (solo zona, sin gravedad). Las 92 son urbanas, lo que
+  explica que dos reglas de F2 cubran el mismo grupo en la prueba.
 - Ronda 2 solo con conjuntos de filtros publicables: R09 y R10 son clasificadores
   que usan reglas, no entran. Ninguna variante alcanza a C01 (0,380); el mejor
   finalista, F2_R07, queda en 0,275.

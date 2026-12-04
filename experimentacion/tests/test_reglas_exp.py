@@ -451,3 +451,15 @@ def test_e04_ronda2_vs_ronda1_y_comprobaciones():
         hechos["Entrenamiento: ... y zona=URBANA"]
         + hechos["Entrenamiento: ... y zona=RURAL"]
     )
+
+
+def test_e04_zona_prueba_explica_la_simetria():
+    """Mirada descriptiva (solo zona) a la prueba, posterior a congelar."""
+    ruta = CARPETA_RESULTADOS / "e04_zona_prueba.csv"
+    if not ruta.exists():
+        pytest.skip("falta e04_zona_prueba.csv")
+    hechos = pd.read_csv(ruta, encoding="utf-8-sig").set_index("comprobacion")["valor"]
+    total = hechos["Prueba (descriptivo): simetria=multiple_con_vulnerable"]
+    assert total == hechos["Prueba (descriptivo): ... y zona=URBANA"] == 92
+    assert hechos["Prueba (descriptivo): ... y zona=RURAL"] == 0
+    assert hechos["Prueba (descriptivo): ... sin zona"] == 0

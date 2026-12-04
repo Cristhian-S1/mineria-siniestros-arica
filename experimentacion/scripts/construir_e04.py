@@ -107,7 +107,9 @@ P15 = """## 15. Cierre de la ronda 2 y comprobaciones de entrenamiento
 
 La spec (5.2) cierra la etapa con una pregunta: si la ronda 2 mejora de forma clara a la ronda 1, es decir, si el IC 95 % del bootstrap pareado de la diferencia en CV excluye 0. La celda siguiente lee `e04_ronda2_vs_ronda1.csv`, que calcula `scripts/e04_ronda2_vs_ronda1.py` con las predicciones fuera de pliegue del entrenamiento (R03 y R07, ronda 2 frente a ronda 1, con y sin privacidad). No lee la prueba.
 
-También lee `e04_comprobaciones.csv`, con hechos de entrenamiento que se citan en las conclusiones: cuántos subgrupos de R08 nombran moto, y cuántos siniestros de Arica tienen la simetría con vulnerable en zona urbana y rural. Por último muestra la PR-AUC sin privacidad de las variantes finalistas, tomada de `e04_ronda2.csv`."""
+También lee `e04_comprobaciones.csv`, con hechos de entrenamiento que se citan en las conclusiones: cuántos subgrupos de R08 nombran moto, y cuántos siniestros de Arica tienen la simetría con vulnerable en zona urbana y rural. Por último muestra la PR-AUC sin privacidad de las variantes finalistas, tomada de `e04_ronda2.csv`.
+
+Además lee `e04_zona_prueba.csv`: un conteo descriptivo de la zona (urbana o rural) en las filas de prueba con la simetría con vulnerable. Es una mirada a la prueba posterior a congelar los finalistas, autorizada por el controlador para explicar una coincidencia. Cuenta filas por zona; no calcula gravedad ni métricas y no cambia los finalistas."""
 
 P16 = """## 16. Conclusiones
 
@@ -123,7 +125,7 @@ P16 = """## 16. Conclusiones
 
 **Límites.** Las cifras de privacidad (n >= 10 y sin diferencias de 1 a 9 por resta) recortan lo que se publica: de las 25 reglas de F2_R07 se muestran 22 en la prueba. Todas las cifras de este notebook son del período 2020-2024.
 
-**Dos aclaraciones.** Primero, de los 15 subgrupos de R08, 8 nombran moto o dos ruedas; la cuenta «con moto: 13» de la sección 10 incluye además los que solo nombran un vulnerable (moto o bicicleta). Segundo, en la prueba las reglas `simetria=multiple_con_vulnerable` y `simetria=multiple_con_vulnerable + zona=URBANA` cubren el mismo grupo (92 siniestros, mismas métricas). No es un error de código: en el entrenamiento los grupos son distintos (360 y 347 siniestros), porque 13 siniestros con esa simetría son rurales, y ambos ámbitos usan la misma función de cobertura. Que en la prueba no haya rurales es un hecho de esa partición que no se puede revisar sin mirarla, y con la proporción rural del entrenamiento un grupo de 92 sin ninguno es poco probable, aunque posible. Queda declarado como una coincidencia de los datos, no verificada."""
+**Dos aclaraciones.** Primero, de los 15 subgrupos de R08, 8 nombran moto o dos ruedas; la cuenta «con moto: 13» de la sección 10 incluye además los que solo nombran un vulnerable (moto o bicicleta). Segundo, en la prueba las reglas `simetria=multiple_con_vulnerable` y `simetria=multiple_con_vulnerable + zona=URBANA` cubren el mismo grupo (92 siniestros, mismas métricas). No es un error de código: en el entrenamiento los grupos son distintos (360 y 347 siniestros), porque 13 siniestros con esa simetría son rurales, y ambos ámbitos usan la misma función de cobertura. El conteo descriptivo de la prueba, hecho después de congelar los finalistas y solo sobre la zona, lo explica: de las 92 filas de prueba con esa simetría, las 92 son urbanas y ninguna es rural (en toda la prueba hay 196 siniestros rurales de 1.226). Es un hecho de la partición de prueba, no un error. La mirada no cambió ningún finalista ni métrica."""
 
 
 # --- Código de las celdas ------------------------------------------------------
@@ -1013,6 +1015,9 @@ display(finalistas_cierre[["origen", "variante", "diferencia", "ic_inf", "ic_sup
 
 comprobaciones = pd.read_csv(RESULTADOS / "e04_comprobaciones.csv", encoding="utf-8-sig")
 display(comprobaciones)
+zona_prueba = pd.read_csv(RESULTADOS / "e04_zona_prueba.csv", encoding="utf-8-sig")
+print("Mirada descriptiva a la prueba (solo zona, sin gravedad), posterior a congelar:")
+display(zona_prueba)
 
 ronda2_csv = pd.read_csv(RESULTADOS / "e04_ronda2.csv", encoding="utf-8-sig")
 congelados = json.loads(FINALISTAS.read_text(encoding="utf-8"))["reglas"]

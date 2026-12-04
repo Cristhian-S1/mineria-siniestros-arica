@@ -1,0 +1,7 @@
+﻿comprobacion,valor
+Prueba (descriptivo): simetria=multiple_con_vulnerable,92
+Prueba (descriptivo): ... y zona=URBANA,92
+Prueba (descriptivo): ... y zona=RURAL,0
+Prueba (descriptivo): ... sin zona,0
+Prueba (descriptivo): siniestros de prueba,1226
+Prueba (descriptivo): rurales en toda la prueba,196

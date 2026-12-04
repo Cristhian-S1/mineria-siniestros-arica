@@ -93,7 +93,12 @@ OpenStreetMap. Los cambios respecto de Arica son:
   entrenamiento de Arica (`cv_arica`). Los datos nacionales se agregan solo al
   lado de ajuste de cada pliegue.
 - La comprobación temporal entrena con 2020-2023 y valida con 2024, dentro del
-  entrenamiento (`validacion_temporal`).
+  entrenamiento (`validacion_temporal`). Limitación (validación externa,
+  tarea 8): los hiperparámetros que usa se eligieron antes con datos que
+  incluyen 2024, en la CV de Arica o, para los nacionales, en un 80/20 del
+  resto del país sin restringir el año (`ajustar_pais_r2`). La comprobación no
+  es una validación temporal pura y puede favorecer un poco a todos los
+  candidatos por igual.
 - Una mejora es clara solo si el IC del bootstrap pareado excluye el 0
   (`bootstrap_pareado`).
 - La prueba solo se abre para los finalistas escritos de antemano en

@@ -122,7 +122,10 @@ OpenStreetMap. Los cambios respecto de Arica son:
   un 80/20 del resto del país: 15 en LightGBM (C20, C21, C24, C26 y C27), 12
   en HGB (C22 y C23) y 6 en CatBoost (C25). El bloque F (C28 a C40) no busca.
   El sesgo es conservador: esos modelos pueden quedar subestimados, no
-  sobrestimados.
+  sobrestimados. Pero un candidato infra-afinado pudo quedar fuera de la
+  ronda 2, y eso no lo recupera el afinado posterior: las conclusiones valen
+  para los candidatos que llegaron a la lista final, no prueban que se
+  encontró el mejor modelo posible (validación externa, tarea 8).
 - Ronda 2 de clasificación: 60 combinaciones por candidato (anidadas en cada
   pliegue de Arica, o en el 80/20 del resto del país para los nacionales),
   salvo CatBoost nacional, con 40 porque 60 superan la hora. Salidas en

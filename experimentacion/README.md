@@ -103,6 +103,13 @@ OpenStreetMap. Los cambios respecto de Arica son:
   (`bootstrap_pareado`).
 - La prueba solo se abre para los finalistas escritos de antemano en
   `resultados/finalistas.json` (`abrir_prueba` lanza un error si faltan).
+- Aperturas de la prueba. Clasificación y reglas la abrieron una vez. La de
+  clustering se calculó cuatro veces con el mismo código de selección y con
+  `finalistas.json` idéntico; en la tercera, la métrica de K12 cambió (V de
+  0,085 publicado) al fusionar una clase pequeña después de ver la prueba. Por
+  eso las cifras de prueba de clustering, y en particular la de K12, se leen
+  como exploratorias, no como una confirmación única (validación externa,
+  tarea 8).
 - Cada experimento queda en `resultados/registro_experimentos.csv`.
 - Ronda 1 de clasificación: las probabilidades fuera de pliegue de cada
   experimento quedan en `resultados/e02_oof/<id>.npy` (orden de las filas de

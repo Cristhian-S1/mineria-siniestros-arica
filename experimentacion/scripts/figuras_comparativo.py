@@ -28,7 +28,7 @@ RAIZ = Path(__file__).resolve().parents[2]
 if str(RAIZ / "experimentacion") not in sys.path:
     sys.path.insert(0, str(RAIZ / "experimentacion"))
 
-from exp.graficos_nacional import COLOR_NEUTRO, _guardar, estilo  # noqa: E402
+from exp.graficos_nacional import COLOR_NEUTRO, estilo  # noqa: E402
 
 RESULTADOS = RAIZ / "experimentacion" / "resultados"
 FIGURAS = RAIZ / "experimentacion" / "figuras"
@@ -53,6 +53,14 @@ PATRON_CV = re.compile(r"vs_C01=([+-][\d.]+) \[([+-][\d.]+);([+-][\d.]+)\]")
 
 def leer(nombre: str) -> pd.DataFrame:
     return pd.read_csv(RESULTADOS / nombre, encoding="utf-8-sig")
+
+
+def guardar(figura, nombre: str) -> Path:
+    ruta = FIGURAS / nombre
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    figura.savefig(ruta, dpi=150, bbox_inches="tight")
+    plt.close(figura)
+    return ruta
 
 
 def diferencias_clasificacion() -> pd.DataFrame:
@@ -122,7 +130,7 @@ def figura_clasificacion():
         loc="left",
         fontsize=10,
     )
-    return _guardar(figura, FIGURAS / "comparativo_clasificacion.png")
+    return guardar(figura, "comparativo_clasificacion.png")
 
 
 def figura_clustering_reglas():
@@ -157,8 +165,22 @@ def figura_clustering_reglas():
         {"Prueba de Arica": (color_prueba, marca_prueba)},
     )
     eje_k.set_yticklabels(["K03 k-modes (tiempo y tipo)", "K05 k-prototypes"])
-    eje_k.set_xlabel("Diferencia de V corregido contra REF (k-means k = 4)")
-    eje_k.set_title("Clustering, prueba de Arica", loc="left", fontsize=10)
+    eje_k.set_title(
+        "Clustering, prueba de Arica (exploratoria)", loc="left", fontsize=10
+    )
+    # La línea base por tipo solo se midió con el entrenamiento: va como nota.
+    comparativo = leer("e03_comparativo.csv").set_index("id")
+    v_tipo = comparativo.loc["BASE_TIPO", "cramer_v_corregido"]
+    v_k03 = comparativo.query("id == 'R2_K03' and k_o_eps == '7'")[
+        "cramer_v_corregido"
+    ].iloc[0]
+    nota = (
+        f"Más exigente (solo entrenamiento): por tipo V = {v_tipo:.3f}, "
+        f"K03 V = {v_k03:.3f}"
+    ).replace(".", ",")
+    eje_k.set_xlabel(
+        "Diferencia de V corregido contra REF (k-means k = 4)\n" + nota
+    )
     bosque(
         eje_r,
         tabla_reglas,
@@ -168,8 +190,8 @@ def figura_clustering_reglas():
     eje_r.set_yticklabels(["F2_R07 subgrupos", "F1_R03 apriori", "REF reglas actuales"])
     eje_r.set_xlabel("Diferencia de PR-AUC contra C01 (clasificador actual)")
     eje_r.set_title("Reglas como clasificador, CV", loc="left", fontsize=10)
-    figura.tight_layout(w_pad=3)
-    return _guardar(figura, FIGURAS / "comparativo_clustering_reglas.png")
+    figura.tight_layout(w_pad=6)
+    return guardar(figura, "comparativo_clustering_reglas.png")
 
 
 def main():

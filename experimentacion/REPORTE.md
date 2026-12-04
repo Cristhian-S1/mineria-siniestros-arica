@@ -48,9 +48,9 @@ Gi* sobre hexágonos y subgroup discovery.
 | Clasificación | En la prueba de Arica, **ningún finalista mejora de forma clara al actual**. Los modelos entrenados con el país mejoran de forma clara en CV, pero no se confirma en la temporal ni en la prueba. | C26: prueba +0,042 [−0,010; 0,091]; CV +0,051 [0,022; 0,076] (`e02_prueba_arica.csv`, `registro_experimentos.csv`) |
 | Clasificación antes del hecho | Con solo lugar, fecha, hora y vía, el modelo **empeora claramente**: no sirve para anticipar la gravedad. | C27: 0,166 frente a 0,375, −0,209 [−0,286; −0,133] (`e02_prueba_arica.csv`) |
 | Desbalance | Ningún tratamiento mejora a «sin corregir». Tres empeoran claramente. | SMOTENC 0,4: −0,035 [−0,056; −0,013] (`registro_experimentos.csv`) |
-| Clustering | Las tipologías nuevas separan la gravedad mucho mejor que el k-means actual, pero **no superan agrupar por tipo de siniestro**. Su valor es descriptivo. | K03: ΔV +0,146 [0,032; 0,263] contra REF en la prueba (`e03_prueba_arica.csv`); BASE_TIPO 0,291 frente a K03 0,173 en el entrenamiento (`e03_comparativo.csv`) |
+| Clustering | Las tipologías nuevas separan la gravedad mejor que el k-means actual, pero **no superan agrupar por tipo de siniestro**. Su valor es descriptivo, y la prueba de clustering es **exploratoria**, porque se abrió cuatro veces. | K03: ΔV +0,146 [0,032; 0,263] contra REF en la prueba, exploratoria (`e03_prueba_arica.csv`). En el entrenamiento, BASE_TIPO 0,291 frente a K03 0,173 (`e03_comparativo.csv`). |
 | Reglas | Las reglas de la ronda 2 mejoran a las de la ronda 1, pero ninguna llega al clasificador actual. En la prueba, su confianza baja. | F2_R07 contra C01: −0,089 [−0,119; −0,060] (`e04_comparativo.csv`) |
-| Nacional y ciudadanía | Arica tiene más graves que el resto del país. La diferencia está en la zona urbana y en la gravedad dentro de cada tipo, no en la mezcla de tipos. | Arica 11,76 % frente al resto, +1,78 pp [0,99; 2,61] (`e05_region.csv`) |
+| Nacional y ciudadanía | Arica tiene más graves que el resto del país. Cuánto explica la mezcla de tipos depende del detalle. Con el tipo, explica la mitad de la brecha. Con tipo × zona, deja de explicarla y la brecha queda en la gravedad dentro de cada grupo, sobre todo en la zona urbana. | Arica 11,76 % frente al resto, +1,78 pp [0,99; 2,61] (`e05_region.csv`). Mezcla con tipo: 0,92 pp [0,68; 1,17]. Con tipo detallado: 0,75 pp [0,48; 1,02]. Con tipo × zona: 0,22 pp [−0,06; 0,50] (`e05_descomposicion.csv`). |
 
 **La cifra clave.** Con estas fuentes, la PR-AUC de Arica tiene un techo cercano a
 0,40. El mejor finalista llega a 0,417 [0,345; 0,502] en la prueba, frente a
@@ -58,9 +58,19 @@ Gi* sobre hexágonos y subgroup discovery.
 144 graves en la prueba, el IC mide ±0,08, y una ganancia de 0,04 no se puede
 confirmar.
 
-**Para el profesor.** Lo honesto es: el techo se explica por los datos, no por el
-algoritmo. Más datos reales del país ayudan en CV (+0,05), y la prueba de Arica
-es demasiado chica para confirmarlo.
+**Para el profesor.** Lo honesto es esto:
+
+- Con solo datos de Arica, ninguno de los algoritmos probados supera al actual.
+- Con datos del país, la mejora es clara en CV: +0,05 (`registro_experimentos.csv`).
+- Esa mejora no se confirma fuera de la CV:
+  - en la comprobación temporal baja a +0,01 (C24 +0,007 y C26 +0,013), con IC
+    que incluyen el 0 (`e02_temporal.csv`);
+  - en la prueba de Arica tampoco se confirma: +0,039 a +0,042, con IC que
+    incluyen el 0 (`e02_prueba_arica.csv`).
+- El problema no es solo que la prueba sea chica: la temporal también se queda
+  corta.
+- La conclusión vale para los candidatos que llegaron a la lista final (7.3). No
+  demuestra que con estos datos no se pueda lograr nada mejor.
 
 ---
 
@@ -112,10 +122,13 @@ diferencias claras. Figura: `figuras/comparativo_clasificacion.png`.
 | R2_C27 | 0,465 | 0,151 | 0,147 | 0,102 [0,089; 0,116] | 0,181 / 0,484 |
 
 - **Brier.** La diferencia pareada de C26 contra el actual en la prueba es −0,004
-  [−0,007; −0,000] (notebook `e02b_clasificacion_ronda2.ipynb`, celda 29; no
-  está en un CSV). El extremo superior toca el 0 al redondear, la diferencia es
-  de cuatro milésimas y no hay pareado de Brier en CV. Por eso no se declara
-  mejora. En el resto de los finalistas, la diferencia de Brier no es clara.
+  [−0,007; −0,000]. Es una diferencia clara en la prueba, porque su IC excluye
+  el 0. Está en el notebook `e02b_clasificacion_ronda2.ipynb`, en la celda
+  `In [15]`, la 30.ª del notebook, y no en un CSV.
+  - No se declara mejora porque falta el pareado de Brier en CV. La spec, en la
+    regla 4 de la sección 5, pide que una mejora se vea en CV y en la prueba.
+  - Entre los demás finalistas, C27 empeora claramente: +0,015 [0,010; 0,020],
+    en la misma celda. En el resto, la diferencia no es clara.
 - **Colisiones y choques.** Es el segmento donde el actual pierde más graves: 53
   de los 75 que no detecta. En CV los nacionales lo mejoran de forma clara: C24
   +0,053 [0,014; 0,091] (`registro_experimentos.csv` y notebook `e02b`). En la
@@ -125,7 +138,7 @@ diferencias claras. Figura: `figuras/comparativo_clasificacion.png`.
 
 **Prueba nacional** (resto del país, 72.280 siniestros y 7.217 graves, tasa base
 0,0998; `e02_prueba_nacional.csv`). C24: 0,404 [0,391; 0,416], ROC 0,847. C26:
-0,399 [0,387; 0,411]. C27: 0,170 [0,164; 0,177]. El actual usa OpenStreetMap, que
+0,399 [0,387; 0,411], ROC 0,846. C27: 0,170 [0,164; 0,177], ROC 0,649. El actual usa OpenStreetMap, que
 solo existe para Arica, así que no tiene cifra nacional. Esta PR-AUC no se compara
 con la de Arica: son poblaciones con tasas base distintas (objeción 6 de Codex).
 
@@ -148,11 +161,13 @@ En la prueba, el ARI bootstrap es 0,98 (K03) y 0,97 (K05). El rango de % graves 
 el número de grupos de la prueba solo cuentan los grupos con n suficiente: K03 tiene
 6 de sus 7 y K12 deja fuera la clase «frío» (`e03_prueba_arica.csv`).
 
-![Clustering contra REF en la prueba y reglas contra C01 en CV](figuras/comparativo_clustering_reglas.png)
+![Clustering contra REF en la prueba (exploratoria; nota con la línea base por tipo) y reglas contra C01 en CV](figuras/comparativo_clustering_reglas.png)
 
 **Lectura.**
 
-- Las tipologías nuevas superan claramente al k-means actual en la prueba.
+- En la prueba, que es exploratoria, las tipologías nuevas superan claramente al
+  k-means actual. La comparación más exigente es con agrupar por tipo, y esa la
+  pierden.
 - Agrupar por tipo de siniestro, sin clustering, separa la gravedad mejor que
   cualquier tipología: 0,291 frente a 0,173 en el entrenamiento. Esa línea base se
   agregó después de abrir la prueba y, para no reabrirla, solo se midió con el
@@ -189,7 +204,7 @@ la etapa anterior.
 - **Contra el clasificador.** Ninguna variante de reglas llega a C01.
 - **Contra las bases triviales.** F2_R07 supera claramente a BASE_TIPO, por
   +0,031 [0,013; 0,049], y a REF, por +0,037 [0,008; 0,065]. F1_R03 no supera a
-  BASE_TIPO: +0,003 [−0,011; 0,018]. Las tres cifras están en el notebook `e04`.
+  BASE_TIPO: +0,003 [−0,011; 0,018]. Las tres cifras están en `finalistas.json`: `dif_pr_auc_vs_base_tipo` y `dif_pr_auc_vs_ref`.
 - **En la prueba.** Todas las reglas siguen con lift mayor que 1, pero su fuerza
   baja: es la regresión esperable después de elegir las mejores. Solo el 12 % de
   las confianzas de F2 cae dentro de su IC de entrenamiento (objeción 4 de
@@ -253,7 +268,7 @@ Fuentes: `e02_desbalance.csv` (PR-AUC, recall, Brier y segundos) y
 | Decisión anterior | ¿Sostenida o cambiada? | Evidencia |
 |---|---|---|
 | Desbalance: SMOTENC al 50/50 en la comparación; el actual, sin corregir | **Sostenida:** no corregir y mover el umbral. La comparación es ahora más amplia. | Tabla de la parte 3. Ninguna de 13 alternativas mejora; tres empeoran claramente (`registro_experimentos.csv`). |
-| Prioridad: el margen está en colisiones y choques; se prueban el detalle del parte y la composición de vehículos | **Cambiada en parte.** Con solo Arica, el detalle y la composición no mejoran de forma clara (C03 +0,009 [−0,006; 0,025]). Sumadas a los datos del país, sí en CV, también en el segmento. No se confirma en la prueba. | `registro_experimentos.csv`; `e02_prueba_arica.csv` (columnas `*_col_choque`). |
+| Prioridad: el margen está en colisiones y choques; se prueban el detalle del parte y la composición de vehículos | **Cambiada en parte.** Con solo Arica, el detalle y la composición no mejoran de forma clara (C03 +0,009 [−0,006; 0,025]). Sumadas a los datos del país, sí mejoran en CV, también en el segmento. No se confirma en la prueba. Los modelos segmentados de colisiones y choques tampoco mejoran de forma clara la PR-AUC del segmento frente a C01: C18 (HGB) −0,012 [−0,040; 0,012] y C19 (logística) +0,017 [−0,012; 0,045]. | `registro_experimentos.csv`; `e02_prueba_arica.csv` (columnas `*_col_choque`). |
 | Codificación: grupos de tipo y causa, hora, interacciones, target encoding | **Sostenida.** El detalle sin agrupar y las interacciones no mejoran de forma clara con solo Arica. | Ronda 1, bloques A y B (`registro_experimentos.csv`, C03 a C10; notebook `e02a`). |
 | Clustering: k = 4 elegido contra las métricas | **Cambiada.** Con un criterio que suma silueta, estabilidad y separación de la gravedad, la vista actual elige k = 2. k = 4 queda con ARI mínimo de 0,787. Las tipologías finalistas usan otras vistas (K03 k = 7, K05 k = 6). | `e03_comparativo.csv`. |
 | Clustering: pesos de las variables 0/1 | **Cambiada para k = 4, irrelevante para k = 2.** Con k = 4 los pesos cambian los grupos (ARI 0,33 y 0,51 contra peso 1). | `e03_comparativo.csv` (`ari_con_peso_1`). |
@@ -342,7 +357,7 @@ respuestas están en `ideas/validacion_codex.md` e `ideas/validacion_opencode.md
 
 | # | Objeción | Veredicto | Qué se hizo |
 |---|---|---|---|
-| Codex 1 = opencode 3 | La prueba de clustering se abrió más de una vez y una métrica cambió. | **Válida.** | Commit `7098415` (README). Aquí, en 2.2 y 7.2, se declara exploratoria. No se reabre ni cambia nada. |
+| Codex 1 = opencode 3 | La prueba de clustering se abrió más de una vez y una métrica cambió. | **Válida para clustering.** Opencode también menciona una «2.ª apertura» de reglas, pero no ocurrió. En el registro de decisiones era condicional: si se reejecutaba el notebook `e04`. No se reejecutó, porque la corrección de la tarea 6 solo editó markdown. Lo único que vino después fue el conteo de zona, sin gravedad (Codex 5). | Commit `7098415` (README). En 2.2 y 7.2 se declara exploratoria. No se reabre ni cambia nada. |
 | Codex 2 | Sin `vistas.py` ni `base_nacional.py` no se pueden auditar las fugas. | **Válida** como límite de la primera revisión. | Se hizo la consulta de seguimiento. Respuesta: las cinco variables consultadas salen solo de conductores. |
 | Codex 2a (seguimiento) | `bicicleta` y `motocicleta` vienen de la tabla de siniestros y podrían no ser de conductores. | **No válida.** Son indicadoras 0/1 de vehículo participante, no conteos de víctimas. En `datos/base_nacional.csv` solo toman 0 y 1. Siempre que hay moto entre los conductores, `motocicleta` = 1. Coinciden con `hay_moto` en el 99,6 % de los siniestros. En los 1.574 discordantes hay 9,7 % de graves, cerca del 8,0 % sin moto y lejos del 29,9 % con moto de conductor. Si la marca dependiera de una víctima, esa tasa sería alta. Además, el actual las usa, así que la comparación es pareja. | Verificación hecha en la tarea 8 sobre la base nacional, que está fuera de git. No hay cambio. |
 | Codex 2b (seguimiento) | `con_conductor` codifica la presencia de personas registradas. | **No válida.** Es 1 si hay un conductor registrado, y los conductores se registran parejo (skill del proyecto, spec 5.3). Sin conductor hay 12,0 % de graves (n = 4.267), frente a 10,0 % con conductor: la señal es débil. El actual también lo usa. | Ninguno. |
@@ -375,7 +390,11 @@ respuestas están en `ideas/validacion_codex.md` e `ideas/validacion_opencode.md
 1. **Potencia de la prueba.** Con 144 graves, el IC de la PR-AUC mide ±0,08, y
    una mejora real de 0,04 puede no confirmarse nunca con esta partición.
 2. **Varias aperturas de la prueba de clustering.** Fueron cuatro, y la métrica de
-   K12 cambió en la tercera. Clasificación y reglas abrieron la prueba una sola vez.
+   K12 cambió en la tercera.
+   - Clasificación abrió la prueba una sola vez.
+   - Reglas calculó sus métricas de prueba una sola vez. Después hubo un conteo
+     descriptivo de zona sobre 92 filas de prueba, sin gravedad ni métricas,
+     declarado como exploratorio (`e04_zona_prueba.csv`).
 3. **Presupuesto corto en la ronda 1.** Algunos candidatos se buscaron con 6 a 15
    combinaciones. Un candidato infra-afinado pudo quedar fuera.
 4. **Comprobación temporal imperfecta.** Los hiperparámetros se eligieron con
@@ -438,6 +457,6 @@ La decisión es del equipo.
 | **N1. Página «Arica frente al país».** | `e05_region` y `e05_descomposicion`, con la lectura de que la brecha está en la zona urbana y dentro de cada tipo. | Bajo a medio. | Bajo. La lectura cambia con el nivel de detalle (0,22 a 0,92 pp de mezcla); hay que mostrar los tres niveles. |
 | **N2. Mapa nacional de hexágonos.** | `e05_hexagonos_region` y `e03_hot_spots_hex_pais`. | Medio. | Medio. Los calientes por tasa (25) y por conteo (294) no son los mismos lugares. |
 
-**Si hay que elegir un mínimo:** I1 + I3 + I5 para el informe y A1 + N1 para la
-app. Usan solo cifras con IC que el reporte respalda y no necesitan reentrenar
-nada.
+**La combinación de menor costo y riesgo** es I1 + I3 + I5 para el informe y
+A1 + N1 para la app. Usa solo cifras con IC que el reporte respalda y no necesita
+reentrenar nada. Es una referencia, no una recomendación de promoción.

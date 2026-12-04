@@ -103,7 +103,8 @@ OpenStreetMap. Los cambios respecto de Arica son:
   (`bootstrap_pareado`).
 - La prueba solo se abre para los finalistas escritos de antemano en
   `resultados/finalistas.json` (`abrir_prueba` lanza un error si faltan).
-- Aperturas de la prueba. Clasificación y reglas la abrieron una vez. La de
+- Aperturas de la prueba. Clasificación y reglas la abrieron una vez (reglas,
+  además, contó después la zona de 92 filas de prueba, sin gravedad). La de
   clustering se calculó cuatro veces con el mismo código de selección y con
   `finalistas.json` idéntico; en la tercera, la métrica de K12 cambió (V de
   0,085 publicado) al fusionar una clase pequeña después de ver la prueba. Por

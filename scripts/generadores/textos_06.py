@@ -75,19 +75,19 @@ En las 15 finales, 10 incluyen `tipo=ATROPELLO`, 4 incluyen `causa=IMPRUDENCIA_D
 
 T["m11"] = """### 12. Lift en entrenamiento y en prueba
 
-En entrenamiento, el lift de las finales va de 3,38 a 5,73 y la confianza de 39,8 % a 67,4 %. En prueba, la confianza va de 26,7 % a 66,7 % y los antecedentes cubren entre 9 y 26 siniestros. Con tan pocos casos, el lift en prueba varía mucho de una regla a otra.
+En entrenamiento, el lift de las finales va de 3,38 a 5,73 y la confianza de 39,8 % a 67,4 %. En prueba, entre las reglas con 10 o más casos, la confianza va de 26,7 % a 64,3 %. Los antecedentes cubren entre 9 y 26 siniestros y, con menos de 10, no se publican la confianza ni el lift (son 4 de las 15). Con tan pocos casos, el lift en prueba varía mucho de una regla a otra.
 
 La figura 18 compara el lift de cada regla en los dos conjuntos. Las reglas con ítems de fuga o de dos ruedas llevan un asterisco."""
 
 T["m12"] = """### 13. Lift por año
 
-En la figura 18, las 15 reglas finales superan el lift 1 en la prueba. Las dos de motocicleta tienen lift 3,87 y 3,78. La más baja es `dist_colegio=>300m + vehiculo=dos_ruedas`, con 2,27, y entre las de atropello hay valores de 2,43 y 2,50 (`dia=Lunes + sexo=MASCULINO + tipo=ATROPELLO` y `edad=25-44 + maxspeed=desconocido + tipo=ATROPELLO`).
+En la figura 18, las 15 reglas finales superan el lift 1 en la prueba. De las dos de motocicleta, una tiene lift 3,87; la otra tiene menos de 10 casos en la prueba y su lift no se publica. La más baja es `dist_colegio=>300m + vehiculo=dos_ruedas`, con 2,27, y entre las de atropello hay valores de 2,43 y 2,50 (`dia=Lunes + sexo=MASCULINO + tipo=ATROPELLO` y `edad=25-44 + maxspeed=desconocido + tipo=ATROPELLO`).
 
 La figura 19 muestra el lift anual de cada regla final en entrenamiento. Sirve para ver si la asociación aparece cada año o depende de uno solo."""
 
 T["m13"] = """### 14. Resumen de filtros
 
-La figura 19 confirma que las 15 reglas finales superan el lift 1 en los cinco años. El lift mínimo anual entre ellas es 1,23, en `dist_colegio=>300m + vehiculo=dos_ruedas` en 2020, con 7 casos del antecedente ese año. Con 22 casos por regla y año en mediana, y hasta 4 en algún año, las diferencias entre años no deben leerse como tendencias.
+El cálculo muestra que las 15 reglas finales superan el lift 1 en los cinco años. La figura 19 no dibuja los años con menos de 10 casos del antecedente ni, en las reglas con un solo año así, el año visible de menor tamaño, para que no se puedan despejar los graves por diferencia con el total. De lo que sí se dibuja, el lift mínimo anual es 1,99, en `dist_colegio=>300m + tipo=ATROPELLO + ubicacion=TRAMO_DE_VIA_RECTA` en 2021, con 23 casos del antecedente ese año. Con 22 casos por regla y año en mediana, y hasta 4 en algún año, las diferencias entre años no deben leerse como tendencias.
 
 La tabla siguiente reúne cuántas reglas quedan tras cada filtro, desde los conjuntos frecuentes hasta las 15 finales. Las dos últimas filas, sobre la prueba, son informativas y no forman parte de la cadena de filtros."""
 
@@ -95,7 +95,7 @@ T["m14"] = """### 15. Conclusiones para RQ3
 
 De 302.026 reglas con confianza de al menos 0,25, solo 482 terminan en `grave=1`. Tras quitar redundancias quedan 186, y todas superan la prueba de Fisher con q menor que 0,05. Las 186 se repiten en al menos 4 de los 5 años. Con este criterio el filtro por año no descarta ninguna, así que es una condición débil y habría que exigir, por ejemplo, un lift mínimo anual mayor.
 
-En la prueba, que no se usó para elegir, 177 reglas mantienen un lift mayor que 1 y 9 no se replican: cuatro incluyen `motocicleta=1` y tres `tipo=VOLCADURA`. Esas nueve son las asociaciones menos confiables. Las 15 reglas finales sí se replican en la prueba, con lift de 2,27 a 5,68.
+En la prueba, que no se usó para elegir, 177 reglas mantienen un lift mayor que 1 y 9 no se replican: cuatro incluyen `motocicleta=1` y tres `tipo=VOLCADURA`. Esas nueve son las asociaciones menos confiables. Las 15 reglas finales sí se replican en la prueba, con lift de 2,27 a 5,47 (sin contar las cuatro con menos de 10 casos en la prueba, cuyo lift no se publica).
 
 Las reglas finales giran sobre dos ideas. La primera es el atropello, solo o con imprudencia del peatón, que concentra 12 de las 15 y los lifts más altos. La segunda es la motocicleta o el vehículo de dos ruedas, con 3 reglas, que dependen de ítems cuyo registro cambió en 2023 y se interpretan con cuidado. Estas reglas describen asociaciones y no demuestran causas.
 

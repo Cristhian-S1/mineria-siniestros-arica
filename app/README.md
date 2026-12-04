@@ -39,6 +39,10 @@ El script lee `datos/procesados/` y `resultados/`, borra la versión anterior de
 
 `datos_app/nacional/` son copias de `experimentacion/resultados/e05_*.csv` (todas con n de 30 o más, salvo el mapa, con 10 o más). En `e05_hexagonos_arica.csv` se quitan el % y los graves de cada hexágono y se renombran las clases Gi* (`vecindario_caliente_gi`, `vecindario_caliente_conteo_gi`, `vecindario_frio_gi`): el nombre original `es_caliente_tasa` era verdadero aunque la etiqueta dijera «sin diferencia clara».
 
+**Excepción declarada:** `exploracion/siniestros.csv` es una fila por siniestro y queda fuera de la regla de n mínimo 10 (el microdato no lleva coordenadas y deriva de datos abiertos de CONASET, que ya se publican fila a fila). Está listado como excepción explícita en `tests/test_privacidad.py`.
+
+En `reglas/reglas_por_anio.csv`, si de una regla queda oculto un solo año, sus graves se despejarían restando los demás años del total de entrenamiento de `reglas_finales.csv`. Por eso se oculta también el año visible de menor n (supresión complementaria): cada regla tiene 0 o al menos 2 años ocultos.
+
 La tabla por siniestro (`exploracion/siniestros.csv`) no trae fecha exacta, coordenadas ni identificador, y sus filas están barajadas. Los mapas usan solo el centro de cada hexágono de 250 m. Hay que volver a correr el script cada vez que cambien los resultados de los notebooks.
 
 ## Ejecutar en local

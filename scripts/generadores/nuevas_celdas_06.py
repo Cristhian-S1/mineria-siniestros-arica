@@ -95,7 +95,8 @@ columnas_corto = [
     "n_antecedente_prueba",
     "lift_prueba",
 ]
-print(sin_replica[columnas_corto].round(2).to_string(index=False))'''
+sin_replica = privacidad.anular_si_n_chico(sin_replica[columnas_corto])
+print(sin_replica.round(2).to_string(index=False))'''
 
 NUEVAS["c8"] = '''por_anio = reglas.metricas_por_anio(
     matriz, grave, entrenamiento["anio"], list(significativas["items"])
@@ -114,7 +115,8 @@ n_repiten = int(significativas["se_repite"].sum())
 print("Reglas que se repiten:", n_repiten, "de", len(significativas))
 mediana_casos = por_anio["n_antecedente"].median()
 print("Casos del antecedente por regla y año (mediana):", mediana_casos)
-print("Lift mínimo en un año:", formato_coma(por_anio["lift"].min(), 2))'''
+por_anio_pub = privacidad.anular_si_n_chico(por_anio, por="antecedente")
+print("Lift mínimo en un año:", formato_coma(por_anio_pub["lift"].min(), 2))'''
 
 NUEVAS["c8b"] = '''repetidas = significativas[significativas["se_repite"]]
 ordenadas = repetidas.sort_values("lift", ascending=False).reset_index(drop=True)
@@ -177,13 +179,18 @@ COLUMNAS_FINALES = [
     "marca_registro_2023",
 ]
 # Con n < 10 no se publican soporte, confianza ni lift (despejan los graves).
-privacidad.anular_si_n_chico(finales[COLUMNAS_FINALES]).to_csv(
+# Lo que se imprime y se grafica en adelante usa estas versiones publicables.
+finales_pub = privacidad.anular_si_n_chico(finales[COLUMNAS_FINALES])
+finales_pub.to_csv(
     CARPETA_REGLAS / "reglas_finales.csv", index=False, encoding="utf-8-sig"
 )
 
 por_anio_finales = por_anio[por_anio["antecedente"].isin(finales["antecedente"])]
 por_anio_finales = por_anio_finales.drop(columns="lift_mayor_1")
-privacidad.anular_si_n_chico(por_anio_finales).to_csv(
+# Si de una regla queda oculto un solo año, sus graves saldrían restando los
+# demás años del total de entrenamiento: se oculta también el año siguiente.
+por_anio_pub = privacidad.anular_si_n_chico(por_anio_finales, por="antecedente")
+por_anio_pub.to_csv(
     CARPETA_REGLAS / "reglas_por_anio.csv", index=False, encoding="utf-8-sig"
 )
 
@@ -194,7 +201,7 @@ print("Finales con ítems de fuga o dos ruedas:", n_marcadas)
 print("Finales que se repiten:", int(finales["se_repite"].sum()))
 print("Filas de reglas_por_anio.csv:", len(por_anio_finales))
 
-peor = por_anio_finales.loc[por_anio_finales["lift"].idxmin()]
+peor = por_anio_pub.loc[por_anio_pub["lift"].idxmin()]
 print("Lift mínimo anual entre las finales:", formato_coma(peor["lift"], 2))
 print("  regla:", peor["antecedente"], "| año:", int(peor["anio"]))
 print("  casos del antecedente ese año:", int(peor["n_antecedente"]))
@@ -204,7 +211,8 @@ print("Casos mínimos del antecedente en un año:", minimo_casos_anio)
 columnas_corto = ["antecedente", "n_antecedente", "confianza", "lift", "lift_prueba"]
 print("Las tres reglas con menor q:")
 menor_q = significativas.sort_values("q_bh").head(3)
-print(menor_q[columnas_corto].round(3).to_string(index=False))'''
+menor_q = privacidad.anular_si_n_chico(menor_q[columnas_corto])
+print(menor_q.round(3).to_string(index=False))'''
 
 NUEVAS["c13"] = '''resumen = pd.DataFrame(
     [

@@ -255,7 +255,7 @@ columnas_corto = ["antecedente", "n_antecedente", "confianza", "lift", "lift_pru
 print("Las tres reglas con menor q:")
 print(validadas.sort_values("q_bh").head(3)[columnas_corto].round(3).to_string(index=False))'''
 
-CODIGO["c10"] = '''tabla_finales = finales[COLUMNAS_FINALES].copy()
+CODIGO["c10"] = '''tabla_finales = finales_pub.copy()
 tabla_finales["soporte"] = tabla_finales["soporte"] * 100
 tabla_finales["confianza"] = tabla_finales["confianza"] * 100
 tabla_finales["confianza_prueba"] = tabla_finales["confianza_prueba"] * 100
@@ -277,7 +277,7 @@ CODIGO["c11"] = '''def etiqueta(fila):
     return "\\n".join(lineas) + (" *" if fila["marca_registro_2023"] else "")
 
 
-orden = finales.iloc[::-1].reset_index(drop=True)
+orden = finales_pub.iloc[::-1].reset_index(drop=True)
 posicion = np.arange(len(orden))
 alto = 0.38
 
@@ -300,7 +300,7 @@ fig.text(
 guardar(fig, "fig18_reglas_lift_entrenamiento_prueba.png")
 plt.show()'''
 
-CODIGO["c12"] = '''lift_anual = por_anio_finales.pivot(
+CODIGO["c12"] = '''lift_anual = por_anio_pub.pivot(
     index="antecedente", columns="anio", values="lift"
 )
 lift_anual = lift_anual.reindex(finales["antecedente"])

@@ -46,7 +46,7 @@ def test_hexagonos_solo_no_finitas_devuelve_vacio():
 # Ningún % ni conteo de graves con n < 10 en lo que se publica
 # ---------------------------------------------------------------------------
 
-DATOS_APP =config.RAIZ / "app" / "datos_app"
+DATOS_APP = config.RAIZ / "app" / "datos_app"
 NACIONAL = DATOS_APP / "nacional"
 ARCHIVOS_NACIONAL = [
     "e05_descomposicion.csv",
@@ -146,11 +146,82 @@ def test_mapa_gi_no_publica_el_porcentaje_ni_la_columna_con_nombre_enganoso():
     assert (tabla["n"] >= 10).all()
 
 
+# Archivos que se excluyen de la regla «sin graves con n < 10», por decisión
+# del controlador: ``exploracion/siniestros.csv`` es una fila por siniestro
+# (sin coordenadas, sin fecha exacta, con las filas barajadas) y deriva de los
+# datos abiertos de CONASET, que ya se publican fila a fila. Agregarlo con n
+# mínimo 10 destruiría la página de exploración y no protege nada nuevo.
+EXCEPCIONES = {
+    "siniestros.csv": "microdato sin coordenadas derivado de datos abiertos de CONASET",
+}
+
+
 def test_ningun_csv_de_la_app_publica_graves_con_n_menor_a_10():
     archivos = sorted(DATOS_APP.rglob("*.csv"))
     assert len(archivos) >= 20
     for archivo in archivos:
+        if archivo.name in EXCEPCIONES:
+            continue
         assert privacidad.violaciones(_leer(archivo)) == [], archivo.name
+
+
+def test_la_unica_excepcion_es_el_microdato_sin_coordenadas():
+    tabla = _leer(DATOS_APP / "exploracion" / "siniestros.csv")
+    assert list(EXCEPCIONES) == ["siniestros.csv"]
+    assert not {"lat", "lon", "x_utm_m", "y_utm_m", "id_siniestro"} & set(
+        tabla.columns
+    )
+
+
+def test_anular_con_por_oculta_un_segundo_grupo_si_solo_hay_uno_oculto():
+    tabla = pd.DataFrame(
+        {
+            "regla": ["a"] * 4 + ["b"] * 4 + ["c"] * 2,
+            "n_antecedente": [7, 30, 12, 50, 7, 9, 30, 50, 5, 6],
+            "confianza": [0.1] * 10,
+            "lift": [2.0] * 10,
+        }
+    )
+    resultado = privacidad.anular_si_n_chico(tabla, por="regla")
+    oculto = resultado["confianza"].isna()
+    # a: el año chico (7) más el siguiente de menor n entre los visibles (12).
+    assert oculto[:4].tolist() == [True, False, True, False]
+    # b: ya tenía dos ocultos, no se agrega ninguno.
+    assert oculto[4:8].tolist() == [True, True, False, False]
+    # c: dos ocultos, sin cambios.
+    assert oculto[8:].tolist() == [True, True]
+    assert resultado["lift"].isna().tolist() == oculto.tolist()
+    # Sin ``por`` no hay supresión complementaria.
+    assert privacidad.anular_si_n_chico(tabla)["confianza"].isna().sum() == 5
+
+
+@pytest.mark.parametrize(
+    "ruta",
+    [
+        DATOS_APP / "reglas" / "reglas_por_anio.csv",
+        config.RESULTADOS / "reglas" / "reglas_por_anio.csv",
+    ],
+    ids=["app", "resultados"],
+)
+def test_ningun_anio_oculto_se_despeja_restando_del_total(ruta):
+    """Con un solo año oculto, sus graves salen del total de entrenamiento.
+
+    ``reglas_finales.csv`` publica n y confianza de cada regla en todo el
+    entrenamiento; ``reglas_por_anio.csv`` publica los demás años. Si falta
+    un solo año, se despeja por diferencia. Por regla debe haber 0 o al menos
+    2 años ocultos, y las columnas derivadas de graves se ocultan juntas.
+    """
+    por_anio = _leer(ruta)
+    finales = _leer(ruta.parent / "reglas_finales.csv").set_index("antecedente")
+    columnas = ["soporte", "confianza", "lift"]
+    for antecedente, serie in por_anio.groupby("antecedente"):
+        if antecedente not in finales.index:
+            continue  # sin total publicado no hay con qué restar
+        ocultos = serie["confianza"].isna()
+        assert (serie[columnas].isna().T == ocultos).all().all(), antecedente
+        assert ocultos.sum() != 1, f"{antecedente}: un solo año oculto"
+        n_total = finales.loc[antecedente, "n_antecedente"]
+        assert serie["n_antecedente"].sum() == n_total, antecedente
 
 
 @pytest.mark.parametrize("relativo", RESULTADOS_PUBLICADOS)

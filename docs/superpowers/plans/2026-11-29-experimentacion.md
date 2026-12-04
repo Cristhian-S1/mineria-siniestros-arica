@@ -421,3 +421,38 @@
 - La tarea 8 depende de las tareas 3 a 7.
 - La tarea 9 va al final, independiente.
 - Las tareas 5 y 6 pueden correr en paralelo con la 3 y la 4, porque tocan archivos distintos. El único archivo compartido es `finalistas.json`, que se escribe por secciones con lectura, fusión y escritura.
+
+---
+
+## Promoción decidida por el equipo (04-12-2026)
+
+El equipo leyó `experimentacion/REPORTE.md` (parte 8) y eligió: para el informe **I1 + I2 + I3 + I5**; para la app **A1 + N1 + A2**; después, la Tarea 9. Orden: Tarea 11 (app) → Tarea 10 (informe, que describe las páginas nuevas) → Tarea 9 (humanizer y regeneración). Todo sigue en la rama `experimentacion`; no se hace merge ni push sin pedirlo.
+
+### Task 11: App ciudadana con tipos, zona, horarios, Arica frente al país y mapa Gi*
+
+**Files:**
+- Create: `app/datos_app/nacional/*.csv` (copias de `experimentacion/resultados/e05_*` que usen las páginas), `app/pages/6_Peligro_por_tipo_zona_horario.py`, `app/pages/7_Arica_y_el_pais.py`
+- Modify: `scripts/exportar_app.py` (copia de los e05), `app/comun.py` solo si hace falta un helper compartido, `app/pages/3_Clustering.py` o una página nueva para el mapa Gi* (A2), `tests/test_app.py`, `tests/test_privacidad.py`, `app/README.md`
+- Modify (privacidad de lo ya publicado): `app/datos_app/reglas/*.csv`, `app/datos_app/clustering/zonas_densas_hex.csv` y su origen en `resultados/`
+
+**Requisitos:**
+- A1: % de graves con IC 95 % y n por tipo (`e05_tipo_grupo`, `e05_tipo_detalle`), zona (`e05_zona`), franja (`e05_franja`) y hora × día (`e05_hora_dia`), Arica y país lado a lado. Texto: «% de los siniestros registrados que fueron graves», nunca «riesgo» ni «probabilidad». «Más/menos grave» solo si el IC lo sostiene (las tablas traen la etiqueta).
+- N1: `e05_region` y `e05_descomposicion` con los tres niveles de detalle (0,92, 0,75 y 0,22 pp) y la lectura «la brecha está sobre todo en la zona urbana y dentro de cada tipo».
+- A2: mapa de `e05_hexagonos_arica` con las clases Gi* publicadas (n ≥ 10), **sin pintar el %**, con la columna `es_caliente_tasa` renombrada a algo que no contradiga la etiqueta (p. ej. `vecindario_caliente_gi`) y un aviso de que la señal es débil (2 hexágonos).
+- Privacidad: ningún % ni conteo de graves con n < 10 en `app/datos_app/` (incluidas las reglas ya publicadas y `pct_grupo_dominante` de `zonas_densas_hex.csv`); sin lat/lon/UTM por fila nuevos; avisos de sesgo de registro.
+- Pruebas: cada página nueva carga sin error (patrón de `tests/test_app.py`); `tests/test_privacidad.py` cubre `app/datos_app/nacional/` y falla con n < 10.
+- Comprobar: `pytest tests -q` y `pytest experimentacion/tests -q` en PASS; `streamlit run app/Inicio.py` arranca y las páginas nuevas se ven (captura con Playwright si está disponible). Commit: `App: tipos, zona, horarios, Arica frente al país y mapa Gi*`.
+
+### Task 10: Informe con la experimentación ampliada
+
+**Files:**
+- Modify: `informe/informe.md` (resumen, 3.4/3.5 métodos, 4.1, 4.2, 4.4, V discusión, VI aplicación, VII limitaciones, VIII conclusiones), `informe/figuras/` (copiar `comparativo_clasificacion.png` y las `e05_*` elegidas)
+
+**Requisitos:**
+- I1: el modelo de referencia del informe sigue siendo el HGB actual; se agrega la experimentación ampliada (92 experimentos registrados) con la tabla CV / temporal / prueba y la conclusión «con estas fuentes y los candidatos probados, la PR-AUC se queda cerca de 0,40».
+- I2: C24 (LightGBM con datos del país) como resultado principal de la experimentación: mejora clara en CV (+0,052 [0,022; 0,078]), sin diferencia clara en la temporal (+0,007) ni en la prueba (+0,039). Nunca «mejora» sin decir dónde.
+- I3: tabla de desbalance (parte 3 del REPORTE) y replanteamientos (parte 4) en 4.1.1 y en la discusión.
+- I5: análisis nacional con `e05_*` (Arica 11,76 % frente a 9,99 %, descomposición en sus tres niveles, horarios y tipos) en 4.4, con 2 o 3 figuras ya hechas.
+- VI describe las páginas nuevas de la Tarea 11. VII suma los límites 7.x del REPORTE que correspondan (prueba de clustering exploratoria, hiperparámetros nacionales con 2024, sesgo de registro).
+- No cambiar RQ1–RQ3 ni la estructura de capítulos. Toda cifra sale de un CSV de `resultados/` o `experimentacion/resultados/` y se verifica con pandas. El humanizer **no** se aplica aquí (es la Tarea 9).
+- Comprobar: script de verificación de cifras (cada número nuevo contra su CSV), `pytest tests -q`. Commit: `Informe: experimentación ampliada, modelo nacional, desbalance y país`.

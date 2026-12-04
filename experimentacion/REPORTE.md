@@ -52,8 +52,8 @@ Gi* sobre hexágonos y subgroup discovery.
 | Reglas | Las reglas de la ronda 2 mejoran a las de la ronda 1, pero ninguna llega al clasificador actual. En la prueba, su confianza baja. | F2_R07 contra C01: −0,089 [−0,119; −0,060] (`e04_comparativo.csv`) |
 | Nacional y ciudadanía | Arica tiene más graves que el resto del país. Cuánto explica la mezcla de tipos depende del detalle. Con el tipo, explica la mitad de la brecha. Con tipo × zona, deja de explicarla y la brecha queda en la gravedad dentro de cada grupo, sobre todo en la zona urbana. | Arica 11,76 % frente al resto, +1,78 pp [0,99; 2,61] (`e05_region.csv`). Mezcla con tipo: 0,92 pp [0,68; 1,17]. Con tipo detallado: 0,75 pp [0,48; 1,02]. Con tipo × zona: 0,22 pp [−0,06; 0,50] (`e05_descomposicion.csv`). |
 
-**La cifra clave.** Con estas fuentes, la PR-AUC de Arica tiene un techo cercano a
-0,40. El mejor finalista llega a 0,417 [0,345; 0,502] en la prueba, frente a
+**La cifra clave.** Con estas fuentes y los candidatos probados, la PR-AUC de
+Arica se queda cerca de 0,40. El mejor finalista llega a 0,417 [0,345; 0,502] en la prueba, frente a
 0,375 [0,302; 0,461] del actual y 0,118 del dummy (`e02_prueba_arica.csv`). Con
 144 graves en la prueba, el IC mide ±0,08, y una ganancia de 0,04 no se puede
 confirmar.
@@ -434,7 +434,7 @@ La decisión es del equipo.
 
 | Opción | Qué se promueve | Costo | Riesgo |
 |---|---|---|---|
-| **I1. Techo honesto, sin cambiar el modelo.** | Se mantiene el HGB actual. Se agrega un capítulo corto: 92 experimentos registrados, la tabla 2.1 con CV, temporal y prueba, y la conclusión «techo de los datos con estas fuentes, cerca de 0,40». | Bajo: texto, la tabla y `comparativo_clasificacion.png`. | Bajo. Es lo que la evidencia sostiene. |
+| **I1. Techo honesto, sin cambiar el modelo.** | Se mantiene el HGB actual. Se agrega un capítulo corto: 92 experimentos registrados, la tabla 2.1 con CV, temporal y prueba, y la conclusión «con estas fuentes y los candidatos probados, la PR-AUC se queda cerca de 0,40». | Bajo: texto, la tabla y `comparativo_clasificacion.png`. | Bajo. Es lo que la evidencia sostiene. |
 | **I2. El modelo nacional como resultado principal.** | C24 (LightGBM con datos del país) con su mejora clara en CV (+0,052) y la prueba «sin diferencia clara» (+0,039). | Medio: describir la base nacional, la partición del país y la corrección de tasa base. | Medio. Si el texto dice «mejora» sin separar CV y prueba, afirma más de lo que hay (objeción 1 de opencode). |
 | **I3. Desbalance y replanteamientos.** | La tabla de la parte 3 y la tabla de la parte 4 como respuesta a las decisiones discutidas. | Bajo. | Bajo. |
 | **I4. Clustering como resultado negativo y descriptivo.** | K03 como perfiles horarios dentro del tipo, y la línea base por tipo como hallazgo. | Bajo. | Bajo si se declara exploratoria la prueba (7.2). |

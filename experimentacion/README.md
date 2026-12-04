@@ -144,7 +144,9 @@ OpenStreetMap. Los cambios respecto de Arica son:
 - Mirada descriptiva a la prueba, posterior a congelar y autorizada por el controlador:
   `scripts/e04_zona_prueba.py` cuenta la zona de las filas de prueba con la
   simetría con vulnerable (solo zona, sin gravedad). Las 92 son urbanas, lo que
-  explica que dos reglas de F2 cubran el mismo grupo en la prueba.
+  explica que dos reglas de F2 cubran el mismo grupo en la prueba. Es un
+  diagnóstico exploratorio, posterior a abrir la prueba: no confirma ninguna
+  hipótesis (validación externa, tarea 8).
 - Ronda 2 solo con conjuntos de filtros publicables: R09 y R10 son clasificadores
   que usan reglas, no entran. Ninguna variante alcanza a C01 (0,380); el mejor
   finalista, F2_R07, queda en 0,275.

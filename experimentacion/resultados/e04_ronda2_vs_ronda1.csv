@@ -1,0 +1,9 @@
+﻿origen,comparacion,variante,n_reglas,pr_auc_ronda1,pr_auc_ronda2,diferencia,ic_inf,ic_sup,mejora_clara
+R03,mejor sin privacidad (sin tope de reglas),R03_n0_lift_j0.8_m15,11,0.2712,0.275,0.0029,0.0008,0.0052,True
+R03,mejor sin privacidad (<= 25 reglas),R03_n0_lift_j0.8_m15,11,0.2712,0.275,0.0029,0.0008,0.0052,True
+R03,mejor con privacidad (sin tope de reglas),R03_n0_lift_j0.8_m10,7,0.2712,0.2328,-0.0406,-0.0635,-0.0202,False
+R03,"finalista (con privacidad, <= 25 reglas)",R03_n0_wilson_inf_j0.3_m10,4,0.2712,0.2326,-0.0417,-0.0644,-0.0213,False
+R07,mejor sin privacidad (sin tope de reglas),R07_p2_n30_m40,40,0.245,0.292,0.047,0.0284,0.0666,True
+R07,mejor sin privacidad (<= 25 reglas),R07_p2_n30_m25,25,0.245,0.272,0.0277,0.0122,0.0442,True
+R07,mejor con privacidad (sin tope de reglas),R07_p2_n30_m40,40,0.245,0.2845,0.0364,0.0192,0.0546,True
+R07,"finalista (con privacidad, <= 25 reglas)",R07_p2_n100_m25,25,0.245,0.2747,0.0269,0.0116,0.0418,True

@@ -59,6 +59,10 @@ agrega las librerías de esta etapa con versión exacta.
 | `notebooks/e01_base_nacional.ipynb` | Construye la base nacional, audita coordenadas y cobertura, y asigna la partición. |
 | `notebooks/e02a_clasificacion_ronda1.ipynb` | Resultados de la ronda 1 de clasificación: registro, tabla del desbalance y colisiones + choques. |
 | `notebooks/e02b_clasificacion_ronda2.ipynb` | Ronda 2, comprobación temporal, calibración, finalistas y la prueba única (Arica y país). |
+| `exp/reglas_exp.py`, `exp/calculos_reglas.py` | Reglas de la tarea 6: minería con conteos, filtros, subgrupos (pysubgroup), contraste Arica-país, reglas como clasificador y reglas de privacidad. Los cálculos pesados se guardan en `datos/e04_cache/`. |
+| `scripts/e04_reglas.py`, `scripts/e04_ronda2_vs_ronda1.py`, `scripts/registrar_e04_ronda2.py` | Precalculan las rondas 1 y 2, comparan la ronda 2 con la 1 (bootstrap pareado) y registran la ronda 2. Solo leen el entrenamiento. |
+| `scripts/construir_e04.py` | Arma `notebooks/e04_reglas.ipynb` (texto y celdas). |
+| `notebooks/e04_reglas.ipynb` | Reglas, rondas 1 y 2: comparación con las líneas base y con C01, finalistas, prueba única, contraste y subgrupos. |
 | `datos/` | Vistas generadas, con coordenadas por siniestro. **Fuera de git.** |
 | `resultados/` | Registro de experimentos, finalistas y tablas agregadas (sin coordenadas). |
 | `tests/` | Pruebas de la base, las vistas y el protocolo. |
@@ -113,6 +117,29 @@ OpenStreetMap. Los cambios respecto de Arica son:
   `resultados/e02b_oof/` (OOF, temporal, sensibilidad y probabilidades de
   prueba de los finalistas, sin ids ni coordenadas), `e02b_ronda2.csv`,
   `e02_temporal.csv`, `e02_prueba_arica.csv` y `e02_prueba_nacional.csv`.
+
+## Reglas de asociación (tarea 6)
+
+- Reproducir: `scripts/e04_reglas.py` (cálculos de entrenamiento, reanudable),
+  `scripts/construir_e04.py` (arma el notebook) y `nbconvert --execute` sobre
+  `notebooks/e04_reglas.ipynb`. El notebook se ejecuta una sola vez: abre la
+  prueba de Arica una vez, después de escribir `finalistas.json["reglas"]`.
+- Después, `scripts/e04_ronda2_vs_ronda1.py` escribe `resultados/e04_ronda2_vs_ronda1.csv`
+  y `e04_comprobaciones.csv` con el entrenamiento.
+- Ronda 2 solo con conjuntos de filtros publicables: R09 y R10 son clasificadores
+  que usan reglas, no entran. Ninguna variante alcanza a C01 (0,380); el mejor
+  finalista, F2_R07, queda en 0,275.
+- Cierre de la spec 5.2: R07 mejora de forma clara en la ronda 2 (+0,027, IC 0,012 a
+  0,042) y R03 no (con privacidad baja a 0,233). Por eso no se declara «techo de los
+  datos con estas fuentes» para la etapa; sí se declara que las reglas no
+  alcanzan a C01.
+- Advertencia sobre `finalistas.json`: en cada finalista de reglas, la clave
+  `pr_auc_cv_sin_privacidad` repite `pr_auc_cv` (con privacidad). No se corrigió
+  porque el archivo está congelado. Los valores sin privacidad están en
+  `resultados/e04_ronda2.csv` (F1_R03 0,2744 y F2_R07 0,2720) y una prueba fija
+  este hecho.
+- Privacidad: toda regla publicada tiene n de 10 o más y ningún grupo de 1 a 9
+  siniestros se deduce por diferencia entre reglas anidadas.
 
 Fuente: CONASET, Base de Siniestros y Base de Personas y Vehículos, a partir de
 registros de Carabineros (OS2), ArcGIS Hub, descarga del 10-11-2026.

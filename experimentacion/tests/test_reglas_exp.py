@@ -399,3 +399,55 @@ def test_e04_sin_diferencias_chicas_en_arica():
         pytest.skip("no hay reglas publicadas de Arica")
     pares = rx.pares_con_diferencia_chica(publicadas)
     assert not pares, pares[:5]
+
+
+# --- Aclaraciones de la corrección 1 de la tarea 6 -----------------------------
+
+
+def test_finalistas_pr_auc_sin_privacidad_repite_pr_auc_cv():
+    """Hecho congelado: la clave repite pr_auc_cv y no es un valor sin privacidad.
+
+    ``finalistas.json`` no se edita después de abrir la prueba. Los valores
+    correctos sin privacidad están en ``e04_ronda2.csv``. Esta prueba fija ambos
+    hechos para que la clave no se lea como un dato.
+    """
+    secciones = _secciones()
+    if "reglas" not in secciones:
+        pytest.skip("finalistas.json sin sección de reglas")
+    ruta = CARPETA_RESULTADOS / "e04_ronda2.csv"
+    if not ruta.exists():
+        pytest.skip("falta e04_ronda2.csv")
+    ronda2 = pd.read_csv(ruta, encoding="utf-8-sig").set_index("variante")
+    esperados = {"F1_R03": 0.2744, "F2_R07": 0.2720}
+    for finalista in secciones["reglas"]:
+        entrenamiento = finalista["entrenamiento"]
+        assert entrenamiento["pr_auc_cv_sin_privacidad"] == entrenamiento["pr_auc_cv"]
+        correcto = ronda2.loc[finalista["variante"], "pr_auc_cv_sin_privacidad"]
+        assert correcto == pytest.approx(esperados[finalista["id"]], abs=5e-5)
+        assert correcto != pytest.approx(entrenamiento["pr_auc_cv"], abs=5e-5)
+
+
+def test_e04_ronda2_vs_ronda1_y_comprobaciones():
+    """Cierre de la spec 5.2 y comprobaciones de entrenamiento (sin prueba)."""
+    rutas = [
+        CARPETA_RESULTADOS / "e04_ronda2_vs_ronda1.csv",
+        CARPETA_RESULTADOS / "e04_comprobaciones.csv",
+    ]
+    if not all(ruta.exists() for ruta in rutas):
+        pytest.skip("faltan las tablas del cierre de la ronda 2")
+    cierre = pd.read_csv(rutas[0], encoding="utf-8-sig")
+    assert set(cierre["origen"]) == {"R03", "R07"}
+    assert (cierre["ic_inf"] <= cierre["diferencia"]).all()
+    assert (cierre["diferencia"] <= cierre["ic_sup"]).all()
+    finalistas = cierre[cierre["comparacion"].str.startswith("finalista")]
+    por_origen = finalistas.set_index("origen")["mejora_clara"]
+    assert not bool(por_origen["R03"])  # con privacidad R03 empeora
+    assert bool(por_origen["R07"])
+    hechos = pd.read_csv(rutas[1], encoding="utf-8-sig").set_index("comprobacion")["valor"]
+    assert hechos["R08: con ítem de moto o dos ruedas"] == 8
+    # Un solo caso de simetría con vulnerable: urbano y rural suman el total.
+    total = hechos["Entrenamiento: simetria=multiple_con_vulnerable"]
+    assert total == (
+        hechos["Entrenamiento: ... y zona=URBANA"]
+        + hechos["Entrenamiento: ... y zona=RURAL"]
+    )

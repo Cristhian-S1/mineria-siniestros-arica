@@ -5,7 +5,7 @@ Uso, desde ``proyecto/``::
     uv run --no-project --python 3.12 --with-requirements         experimentacion/requirements.txt python experimentacion/scripts/construir_e04.py
 
 Después se ejecuta el notebook una sola vez con ``jupyter nbconvert --execute``.
-El texto está en las constantes ``P00`` a ``P15`` y el código en ``C_*``.
+El texto está en las constantes ``P00`` a ``P16`` y el código en ``C_*``.
 """
 
 from pathlib import Path
@@ -63,7 +63,7 @@ Cada experimento queda en `registro_experimentos.csv` con etapa `reglas`. Las fi
 
 P07 = """## 7. Ronda 2: afinado de los dos mejores conjuntos
 
-Los dos conjuntos de reglas con mayor PR-AUC de CV en la ronda 1 pasan a la ronda 2. En la selección por umbrales se varían el mínimo de siniestros del antecedente (el de la ronda 1 o 50), el orden (lift o límite inferior de Wilson de la confianza), el Jaccard máximo entre coberturas (0,3, 0,5 y 0,8) y el número máximo de reglas (10, 15, 25 y 40). En los subgrupos se varían la profundidad (2 o 3), el soporte mínimo (30, 50 y 100) y el número de subgrupos (10, 15, 25 y 40).
+Los dos conjuntos de reglas con mayor PR-AUC de CV en la ronda 1 pasan a la ronda 2. Compiten solo los conjuntos de filtros publicables: REF, R01, R02, R03, R04, R05 y R07. R09 y R10 no entran, aunque tengan mayor PR-AUC en la tabla de la sección 3 (R10 0,353 y R09 0,299), porque son clasificadores que usan reglas y no conjuntos de reglas publicables: no tienen filtros que afinar ni reglas que mostrar a la ciudadanía. Además, R10 queda bajo C01 (0,380). Las líneas base, R06 y R08 tampoco entran por la misma razón: no son conjuntos de filtros. En la selección por umbrales se varían el mínimo de siniestros del antecedente (el de la ronda 1 o 50), el orden (lift o límite inferior de Wilson de la confianza), el Jaccard máximo entre coberturas (0,3, 0,5 y 0,8) y el número máximo de reglas (10, 15, 25 y 40). En los subgrupos se varían la profundidad (2 o 3), el soporte mínimo (30, 50 y 100) y el número de subgrupos (10, 15, 25 y 40).
 
 Un finalista tiene que poder publicarse. Por eso cada variante se evalúa dos veces: sin restricción y con la regla de privacidad aplicada dentro de cada pliegue (sección 8) frente a las reglas que el proyecto ya publicó. La elección usa la segunda.
 
@@ -81,11 +81,15 @@ Para cada regla significativa de R05, minada en el país sin Arica, se calcula s
 
 P10 = """## 10. R07 y R08: descubrimiento de subgrupos
 
-R07 busca los 15 subgrupos de mayor WRAcc en Arica (ítems actuales más composición, profundidad 2, al menos 50 siniestros y 10 graves). R08 hace lo mismo en las colisiones y choques del país sin Arica, con el detalle del tipo y la composición. Dos descripciones que cubren exactamente los mismos siniestros (por ejemplo `n_vehiculos=1` y `simetria=un_conductor`) cuentan una sola vez."""
+R07 busca los 15 subgrupos de mayor WRAcc en Arica (ítems actuales más composición, profundidad 2, al menos 50 siniestros y 10 graves). R08 hace lo mismo en las colisiones y choques del país sin Arica, con el detalle del tipo y la composición. Dos descripciones que cubren exactamente los mismos siniestros (por ejemplo `n_vehiculos=1` y `simetria=un_conductor`) cuentan una sola vez.
+
+La salida de R08 dice «con moto». Esa cuenta incluye los ítems de moto, de dos ruedas y la simetría con vulnerable (moto o bicicleta). La sección 15 separa los subgrupos que nombran moto o dos ruedas de los que solo nombran un vulnerable."""
 
 P11 = """## 11. Congelar los finalistas
 
-La celda escribe la sección `reglas` de `finalistas.json` con la configuración, el criterio, las reglas y sus métricas de entrenamiento. Las secciones `clasificacion` y `clustering` no se tocan: se comparan sus huellas sha256 antes y después. Si el notebook se reejecuta, la celda comprueba que la sección es idéntica y no la reescribe."""
+La celda escribe la sección `reglas` de `finalistas.json` con la configuración, el criterio, las reglas y sus métricas de entrenamiento. Las secciones `clasificacion` y `clustering` no se tocan: se comparan sus huellas sha256 antes y después. Si el notebook se reejecuta, la celda comprueba que la sección es idéntica y no la reescribe.
+
+Una advertencia sobre lo congelado: en `finalistas.json` la clave `pr_auc_cv_sin_privacidad` de cada finalista repite `pr_auc_cv` (la PR-AUC con privacidad dentro del pliegue), porque la variante se tomó de la tabla con privacidad. No es un dato sin privacidad. El archivo no se corrige después de congelado; los valores correctos están en `e04_ronda2.csv`, columna `pr_auc_cv_sin_privacidad`, y la sección 15 los muestra."""
 
 P12 = """## 12. Prueba de Arica (apertura única)
 
@@ -99,7 +103,15 @@ P14 = """## 14. Tablas publicadas
 
 Se escriben las tablas `e04_*.csv`. La última revisión vuelve a leerlas y comprueba que toda métrica publicada tiene n ≥ 10 y que ningún par de reglas anidadas de Arica, junto con las ya publicadas por el proyecto, difiere en 1 a 9 siniestros."""
 
-P15 = """## 15. Conclusiones
+P15 = """## 15. Cierre de la ronda 2 y comprobaciones de entrenamiento
+
+La spec (5.2) cierra la etapa con una pregunta: si la ronda 2 mejora de forma clara a la ronda 1, es decir, si el IC 95 % del bootstrap pareado de la diferencia en CV excluye 0. La celda siguiente lee `e04_ronda2_vs_ronda1.csv`, que calcula `scripts/e04_ronda2_vs_ronda1.py` con las predicciones fuera de pliegue del entrenamiento (R03 y R07, ronda 2 frente a ronda 1, con y sin privacidad). No lee la prueba.
+
+También lee `e04_comprobaciones.csv`, con hechos de entrenamiento que se citan en las conclusiones: cuántos subgrupos de R08 nombran moto, y cuántos siniestros de Arica tienen la simetría con vulnerable en zona urbana y rural. Por último muestra la PR-AUC sin privacidad de las variantes finalistas, tomada de `e04_ronda2.csv`."""
+
+P16 = """## 16. Conclusiones
+
+**Cierre de la ronda 2 (spec 5.2).** R07 mejora de forma clara respecto de la ronda 1: el finalista F2_R07 (25 reglas, con privacidad) pasa de 0,245 a 0,275, una diferencia de +0,027 (IC 0,012 a 0,042); sin privacidad y con 40 reglas llega a 0,292. Parte de esa mejora viene de permitir más subgrupos (25 en lugar de 15). R03 casi no cambia: sin privacidad pasa de 0,271 a 0,275 (+0,003, IC 0,001 a 0,005, formalmente sobre 0 pero de tres milésimas) y con privacidad baja a 0,233 en F1_R03 (-0,042, IC -0,064 a -0,021). Como R07 sí mejora de forma clara, no se declara «techo de los datos con estas fuentes» para la etapa. Lo que sí se afirma es que, con las dos rondas hechas, ninguna variante alcanza a C01 (siguiente párrafo). Cabe notar que la ronda 1 no aplica privacidad y la ronda 2 sí, así que la comparación con privacidad no es de igual a igual.
 
 **Reglas como clasificador.** Ninguna variante alcanza a C01. Con la misma CV, C01 logra 0,380 de PR-AUC y el mejor finalista, F2_R07, 0,275 (diferencia -0,089, IC -0,119 a -0,060). Agregar las reglas de R04 a HGB (R10) tampoco supera a C01: 0,353, diferencia -0,025 (IC -0,038 a -0,010). Las reglas sirven para describir y no para clasificar mejor.
 
@@ -109,7 +121,9 @@ P15 = """## 15. Conclusiones
 
 **Arica y el país.** De las 34 reglas significativas de R05, 20 tienen el lado de Arica publicable. En ninguna la razón de lift tiene el IC sobre 1 y en dos lo tiene bajo 1 (atropello en zona rural y atropello por otras causas). La razón mediana es 0,89: las reglas del país no pesan más en Arica. Los 15 subgrupos de R08 se confirman en la prueba del país (razón mediana de lift 0,99), pero como clasificador en las colisiones y choques de Arica R08 queda bajo C01 (0,183 frente a 0,246).
 
-**Límites.** Las cifras de privacidad (n >= 10 y sin diferencias de 1 a 9 por resta) recortan lo que se publica: de las 25 reglas de F2_R07 se muestran 22 en la prueba. Todas las cifras de este notebook son del período 2020-2024."""
+**Límites.** Las cifras de privacidad (n >= 10 y sin diferencias de 1 a 9 por resta) recortan lo que se publica: de las 25 reglas de F2_R07 se muestran 22 en la prueba. Todas las cifras de este notebook son del período 2020-2024.
+
+**Dos aclaraciones.** Primero, de los 15 subgrupos de R08, 8 nombran moto o dos ruedas; la cuenta «con moto: 13» de la sección 10 incluye además los que solo nombran un vulnerable (moto o bicicleta). Segundo, en la prueba las reglas `simetria=multiple_con_vulnerable` y `simetria=multiple_con_vulnerable + zona=URBANA` cubren el mismo grupo (92 siniestros, mismas métricas). No es un error de código: en el entrenamiento los grupos son distintos (360 y 347 siniestros), porque 13 siniestros con esa simetría son rurales, y ambos ámbitos usan la misma función de cobertura. Que en la prueba no haya rurales es un hecho de esa partición que no se puede revisar sin mirarla, y con la proporción rural del entrenamiento un grupo de 92 sin ninguno es poco probable, aunque posible. Queda declarado como una coincidencia de los datos, no verificada."""
 
 
 # --- Código de las celdas ------------------------------------------------------
@@ -986,6 +1000,34 @@ assert not pares, pares[:5]
 '''
 
 
+C_CIERRE = r'''cierre = pd.read_csv(RESULTADOS / "e04_ronda2_vs_ronda1.csv", encoding="utf-8-sig")
+print("Ronda 2 frente a ronda 1 (bootstrap pareado, entrenamiento de Arica):")
+display(cierre.drop(columns="variante").round(3))
+print(
+    "Orígenes con mejora clara (IC sobre 0) en alguna variante:",
+    sorted(cierre.loc[cierre["mejora_clara"], "origen"].unique()),
+)
+finalistas_cierre = cierre[cierre["comparacion"].str.startswith("finalista")]
+print("Finalistas:")
+display(finalistas_cierre[["origen", "variante", "diferencia", "ic_inf", "ic_sup", "mejora_clara"]])
+
+comprobaciones = pd.read_csv(RESULTADOS / "e04_comprobaciones.csv", encoding="utf-8-sig")
+display(comprobaciones)
+
+ronda2_csv = pd.read_csv(RESULTADOS / "e04_ronda2.csv", encoding="utf-8-sig")
+congelados = json.loads(FINALISTAS.read_text(encoding="utf-8"))["reglas"]
+elegidas_csv = ronda2_csv[ronda2_csv["variante"].isin([f["variante"] for f in congelados])]
+print("PR-AUC sin privacidad de las variantes finalistas (e04_ronda2.csv):")
+display(elegidas_csv[["variante", "pr_auc_cv", "pr_auc_cv_sin_privacidad"]].round(4))
+print("Lo que dice finalistas.json en pr_auc_cv_sin_privacidad:")
+for finalista in congelados:
+    entrenamiento = finalista["entrenamiento"]
+    print(
+        finalista["id"], entrenamiento["pr_auc_cv_sin_privacidad"], "=", entrenamiento["pr_auc_cv"]
+    )
+'''
+
+
 # --- Armado del cuaderno -------------------------------------------------------
 
 SECUENCIA = [
@@ -1004,7 +1046,8 @@ SECUENCIA = [
     ("md", P12), ("code", C_PRUEBA),
     ("md", P13), ("code", C_PRUEBA_DETALLE),
     ("md", P14), ("code", C_PUBLICAR),
-    ("md", P15),
+    ("md", P15), ("code", C_CIERRE),
+    ("md", P16),
 ]
 
 

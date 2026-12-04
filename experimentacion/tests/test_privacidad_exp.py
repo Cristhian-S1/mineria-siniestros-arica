@@ -2,17 +2,23 @@
 
 Recorre **todos** los CSV de ``experimentacion/resultados/`` (tareas 1 a 7).
 Las reglas vienen de la especificación (sección 3, anti-objetivo «publicar
-datos individuales»):
+datos individuales»). ``violaciones`` devuelve el nombre de cada regla que
+una tabla incumple; el test principal exige que no haya ninguna y los tests
+con tablas inventadas comprueban que cada regla falla cuando debe fallar.
 
-1. ninguna columna con coordenadas por fila: ``lat``, ``lon``, ``x_utm_m``,
-   ``y_utm_m`` (el centro de un hexágono publicado, ``lat_centro`` y
-   ``lon_centro``, es un agregado y no entra en la regla);
-2. si hay columna ``n``, toda fila publicada tiene ``n >= 2``;
-3. si hay ``pct_grave``, es nulo donde ``n < 10``;
-4. los graves y los intervalos de confianza también van nulos donde
-   ``n < 10`` (con ``n`` y el porcentaje se despejaría el conteo de graves);
-5. ningún archivo con ``hex_id`` lleva ``id_siniestro``, ni ``fecha`` u
-   ``hora`` por fila.
+1. ``coordenadas``: ninguna columna ``lat``, ``lon``, ``x_utm_m`` ni
+   ``y_utm_m`` (``lat_centro`` y ``lon_centro`` de un hexágono publicado son
+   un agregado y no entran en la regla);
+2. ``n_minimo``: toda columna de tamaño de grupo (``n``, ``siniestros``,
+   ``n_antecedente``, ``n_prueba``, ``n_arica``, ``n_pais``, ``n_anio``,
+   ``n_pais_prueba``, ``n_col_choque``) vale 2 o más donde tiene valor;
+3. ``nulos_si_n_chico``: con ``n`` menor que 10 **o nulo**, los graves, el
+   ``pct_grave*`` y los intervalos de confianza son nulos (con ``n`` y el
+   porcentaje se despejaría el conteo de graves);
+4. ``dependientes_n_chico``: lo mismo para las columnas de otros tamaños
+   (``n_prueba`` y ``confianza_prueba``, ``n_arica`` y ``conf_arica``, etc.);
+5. ``hex_por_fila``: ningún archivo con ``hex_id`` lleva ``id_siniestro``,
+   ``fecha`` ni ``hora``.
 
 ``EXCEPCIONES`` lista, con su motivo, los archivos de tareas anteriores que
 no cumplen una regla. Cada excepción es una decisión del controlador, no del
@@ -21,6 +27,7 @@ test: aquí solo se deja explícita.
 
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -44,9 +51,58 @@ COLUMNAS_DE_GRAVES = {
     "ic_sup",
 }
 COLUMNAS_POR_FILA_CON_HEX = {"id_siniestro", "fecha", "hora"}
+# Columnas que son el tamaño de un grupo de siniestros (no n_reglas, n_grupos,
+# n_replicas ni otros contadores que no cuentan siniestros).
+TAMANOS_DE_GRUPO = {
+    "n",
+    "siniestros",
+    "n_antecedente",
+    "n_prueba",
+    "n_arica",
+    "n_pais",
+    "n_anio",
+    "n_pais_prueba",
+    "n_col_choque",
+}
+# Tamaño de grupo -> columnas que dependen de él y van nulas si es chico.
+DEPENDIENTES_DE_TAMANO = {
+    "n_prueba": {"confianza_prueba", "ic_inf_prueba", "ic_sup_prueba", "lift_prueba"},
+    "n_antecedente": {"confianza", "ic_inf", "ic_sup", "lift"},
+    "n_arica": {"conf_arica", "lift_arica"},
+    "n_pais": {"conf_pais", "lift_pais"},
+}
 
 # {nombre del archivo: {regla: motivo}}. Vacío si ningún CSV previo falla.
 EXCEPCIONES: dict[str, dict[str, str]] = {}
+
+
+def violaciones(tabla: pd.DataFrame) -> set[str]:
+    """Reglas de privacidad que incumple una tabla (conjunto vacío si cumple)."""
+    columnas = set(tabla.columns)
+    incumplidas: set[str] = set()
+    if columnas & COLUMNAS_COORDENADAS:
+        incumplidas.add("coordenadas")
+    if "hex_id" in columnas and columnas & COLUMNAS_POR_FILA_CON_HEX:
+        incumplidas.add("hex_por_fila")
+    for columna in sorted(TAMANOS_DE_GRUPO & columnas):
+        valores = pd.to_numeric(tabla[columna], errors="coerce")
+        if (valores.dropna() < MINIMO_FILA).any():
+            incumplidas.add("n_minimo")
+    if "n" in columnas:
+        n = pd.to_numeric(tabla["n"], errors="coerce")
+        chico = n.isna() | (n < MINIMO_PORCENTAJE)
+        for columna in COLUMNAS_DE_GRAVES & columnas:
+            if tabla.loc[chico, columna].notna().any():
+                incumplidas.add("nulos_si_n_chico")
+    for tamano, dependientes in DEPENDIENTES_DE_TAMANO.items():
+        if tamano not in columnas:
+            continue
+        valores = pd.to_numeric(tabla[tamano], errors="coerce")
+        chico = valores.isna() | (valores < MINIMO_PORCENTAJE)
+        for columna in dependientes & columnas:
+            if tabla.loc[chico, columna].notna().any():
+                incumplidas.add("dependientes_n_chico")
+    return incumplidas
 
 
 def _archivos_csv() -> list[Path]:
@@ -55,10 +111,6 @@ def _archivos_csv() -> list[Path]:
 
 def _leer(ruta: Path) -> pd.DataFrame:
     return pd.read_csv(ruta, encoding="utf-8-sig", low_memory=False)
-
-
-def _exceptuada(ruta: Path, regla: str) -> bool:
-    return regla in EXCEPCIONES.get(ruta.name, {})
 
 
 ARCHIVOS = _archivos_csv()
@@ -76,32 +128,89 @@ def test_e05_publica_sus_tablas():
 
 @pytest.mark.parametrize("ruta", ARCHIVOS, ids=lambda r: r.name)
 def test_resultados_privados(ruta: Path):
-    tabla = _leer(ruta)
-    columnas = set(tabla.columns)
+    """Ningún CSV de ``resultados/`` incumple una regla (salvo excepciones)."""
+    permitidas = set(EXCEPCIONES.get(ruta.name, {}))
+    pendientes = violaciones(_leer(ruta)) - permitidas
+    assert not pendientes, f"{ruta.name} incumple {sorted(pendientes)}"
 
-    prohibidas = columnas & COLUMNAS_COORDENADAS
-    if not _exceptuada(ruta, "coordenadas"):
-        assert not prohibidas, f"{ruta.name}: coordenadas por fila {prohibidas}"
 
-    if "hex_id" in columnas and not _exceptuada(ruta, "hex_por_fila"):
-        por_fila = columnas & COLUMNAS_POR_FILA_CON_HEX
-        assert not por_fila, f"{ruta.name}: hex_id con {por_fila}"
+# --- Casos negativos: cada regla debe fallar cuando corresponde ---------------
 
-    if "n" not in columnas:
-        return
-    n = tabla["n"]
-    if not _exceptuada(ruta, "n_minimo"):
-        chicas = n.dropna() < MINIMO_FILA
-        assert not chicas.any(), f"{ruta.name}: {int(chicas.sum())} filas con n < 2"
 
-    if not _exceptuada(ruta, "nulos_si_n_chico"):
-        chico = n < MINIMO_PORCENTAJE
-        for columna in sorted(COLUMNAS_DE_GRAVES & columnas):
-            con_valor = tabla.loc[chico, columna].notna()
-            assert not con_valor.any(), (
-                f"{ruta.name}: {columna} con valor en {int(con_valor.sum())} "
-                f"filas con n < {MINIMO_PORCENTAJE}"
-            )
+def _tabla_buena() -> pd.DataFrame:
+    return pd.DataFrame(
+        {
+            "grupo": ["a", "b"],
+            "n": [50, 12],
+            "graves": [10, 2],
+            "pct_grave": [20.0, 16.7],
+            "pct_grave_lo": [11.2, 4.7],
+            "pct_grave_hi": [33.0, 44.8],
+        }
+    )
+
+
+def test_tabla_buena_no_incumple_nada():
+    assert violaciones(_tabla_buena()) == set()
+
+
+@pytest.mark.parametrize("columna", sorted(COLUMNAS_COORDENADAS))
+def test_falla_con_coordenadas_por_fila(columna: str):
+    tabla = _tabla_buena().assign(**{columna: [1.0, 2.0]})
+    assert violaciones(tabla) == {"coordenadas"}
+
+
+@pytest.mark.parametrize("columna", ["id_siniestro", "fecha", "hora"])
+def test_falla_con_hex_y_datos_por_fila(columna: str):
+    tabla = _tabla_buena().assign(hex_id=["1_1", "1_2"], **{columna: [1, 2]})
+    assert violaciones(tabla) == {"hex_por_fila"}
+
+
+def test_fecha_sin_hex_no_incumple():
+    assert violaciones(_tabla_buena().assign(fecha=["2020-01-01"] * 2)) == set()
+
+
+def test_falla_con_n_menor_que_2():
+    tabla = _tabla_buena()
+    tabla["n"] = [50, 1]
+    tabla.loc[1, ["graves", "pct_grave", "pct_grave_lo", "pct_grave_hi"]] = np.nan
+    assert violaciones(tabla) == {"n_minimo"}
+
+
+@pytest.mark.parametrize("tamano", ["n_prueba", "n_arica", "siniestros", "n_antecedente"])
+def test_falla_con_otro_tamano_de_grupo_menor_que_2(tamano: str):
+    assert violaciones(pd.DataFrame({tamano: [30, 1]})) == {"n_minimo"}
+
+
+@pytest.mark.parametrize("columna", ["graves", "pct_grave", "pct_grave_lo", "pct_grave_hi"])
+def test_falla_si_hay_graves_o_ic_con_n_menor_que_10(columna: str):
+    tabla = _tabla_buena()
+    tabla.loc[1, "n"] = 9
+    tabla.loc[1, ["graves", "pct_grave", "pct_grave_lo", "pct_grave_hi"]] = np.nan
+    tabla.loc[1, columna] = 5.0
+    assert violaciones(tabla) == {"nulos_si_n_chico"}
+
+
+def test_falla_si_n_es_nulo_y_hay_porcentaje():
+    tabla = _tabla_buena()
+    tabla["n"] = [50.0, np.nan]
+    assert violaciones(tabla) == {"nulos_si_n_chico"}
+
+
+def test_n_nulo_sin_porcentaje_no_incumple():
+    tabla = pd.DataFrame({"n": [50.0, np.nan], "pct_grave": [20.0, np.nan]})
+    assert violaciones(tabla) == set()
+
+
+@pytest.mark.parametrize(
+    "tamano, dependiente",
+    [("n_prueba", "confianza_prueba"), ("n_arica", "conf_arica"), ("n_pais", "lift_pais")],
+)
+def test_falla_si_hay_valor_dependiente_con_tamano_chico(tamano: str, dependiente: str):
+    tabla = pd.DataFrame({tamano: [40, 9], dependiente: [0.3, 0.5]})
+    assert violaciones(tabla) == {"dependientes_n_chico"}
+    tabla.loc[1, dependiente] = np.nan
+    assert violaciones(tabla) == set()
 
 
 # --- Tablas de la tarea 7 (e05_*.csv): cobertura completa y consistencia ------

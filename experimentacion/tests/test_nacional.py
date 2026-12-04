@@ -182,3 +182,64 @@ def test_franja_gruesa_cubre_las_24_horas_sin_huecos():
     assert bloques.iloc[[0, 5, 21, 23]].eq(nac.FRANJAS_GRUESAS[2]).all()
     assert bloques.iloc[[6, 11]].eq(nac.FRANJAS_GRUESAS[0]).all()
     assert bloques.iloc[[12, 20]].eq(nac.FRANJAS_GRUESAS[1]).all()
+
+
+def _base_periodos(tasa_arica_1, tasa_arica_2, n_arica=200) -> pd.DataFrame:
+    """Arica y el resto, 2020-2022 y 2023-2024, con tasas de graves fijas."""
+    generador = np.random.default_rng(7)
+    filas = []
+    for region, anios, tasa, n in [
+        (nac.REGION_ARICA, (2021,), tasa_arica_1, n_arica),
+        (nac.REGION_ARICA, (2024,), tasa_arica_2, n_arica),
+        ("Otra", (2021,), 0.10, 2000),
+        ("Otra", (2024,), 0.10, 2000),
+    ]:
+        graves = np.zeros(n, dtype=int)
+        graves[: int(round(tasa * n))] = 1
+        generador.shuffle(graves)
+        filas.append(
+            pd.DataFrame(
+                {"region": region, "anio": anios[0], "tipo": "x", "grave": graves}
+            )
+        )
+    return pd.concat(filas, ignore_index=True)
+
+
+def test_etiqueta_periodos_si_mismo_sentido_en_ambos_periodos():
+    base = _base_periodos(0.20, 0.18)
+    es_arica = base["region"] == nac.REGION_ARICA
+    salida = nac.etiqueta_periodos(base, "tipo", ["x"], es_arica)
+    assert salida.iloc[0] == "sí"
+
+
+def test_etiqueta_periodos_no_si_cambia_el_sentido():
+    base = _base_periodos(0.20, 0.04)
+    es_arica = base["region"] == nac.REGION_ARICA
+    assert nac.etiqueta_periodos(base, "tipo", ["x"], es_arica).iloc[0] == "no"
+
+
+def test_etiqueta_periodos_sin_dato_si_hay_pocos_siniestros():
+    base = _base_periodos(0.20, 0.18, n_arica=20)
+    es_arica = base["region"] == nac.REGION_ARICA
+    assert nac.etiqueta_periodos(base, "tipo", ["x"], es_arica).iloc[0] == "sin dato"
+    assert nac.etiqueta_periodos(base, "tipo", ["otro"], es_arica).iloc[0] == "sin dato"
+
+
+def test_tabla_region_suma_el_pais_y_calcula_la_sensibilidad():
+    base = _base_sintetica(5)
+    base["region"] = np.where(
+        base["grave"].eq(1) & (base.index % 2 == 0), "Alta", base["region"]
+    )
+    region = nac.tabla_region(base)
+    regiones = region[region["region"] != "Todo el país"]
+    total = region[region["region"] == "Todo el país"].iloc[0]
+    assert regiones["n"].sum() == total["n"] == len(base)
+    assert regiones["graves"].sum() == total["graves"] == base["grave"].sum()
+    alta = regiones[regiones["region"] == "Alta"].iloc[0]
+    baja = regiones[regiones["region"] != "Alta"].iloc[0]
+    assert alta["etiqueta"] == "más grave que el resto del país"
+    assert alta["sensibilidad_registro_pct"] > 0
+    assert baja["sensibilidad_registro_pct"] == 0
+    assert alta["pct_resto"] == pytest.approx(
+        (base["grave"].sum() - alta["graves"]) / (len(base) - alta["n"]) * 100
+    )

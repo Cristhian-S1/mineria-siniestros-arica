@@ -114,6 +114,14 @@ C_REGION = r"""region = nac.tabla_region(base)
 guardar(region, "e05_region.csv")
 puesto = int(region.index[region["es_arica"]][0]) + 1
 print(f"Arica ocupa el puesto {puesto} de 16 regiones, de mayor a menor % de graves.")
+fila_arica = region[region["es_arica"]].iloc[0]
+traslapan = region[
+    (region["region"] != "Todo el país")
+    & ~region["es_arica"]
+    & (region["pct_grave_lo"] <= fila_arica["pct_grave_hi"])
+    & (region["pct_grave_hi"] >= fila_arica["pct_grave_lo"])
+]
+print("Regiones con IC que se traslapa con el de Arica:", ", ".join(traslapan["region"]))
 ver(
     region,
     ["region", "n", "graves", "pct_grave", "pct_grave_lo", "pct_grave_hi",
@@ -193,9 +201,18 @@ franja = tabla_y_guardar("franja", "e05_franja.csv", orden=nac.FRANJAS_3H)
 ver(franja, ["franja", *COLUMNAS_VISTA])
 dia = tabla_y_guardar("dia_semana", "e05_dia_semana.csv", orden=nac.DIAS_SEMANA)
 ver(dia, ["dia_semana", *COLUMNAS_VISTA])
+
+# Qué se separa del resto del país en Arica con franjas fijas de 3 horas y con
+# los 7 días (valores q con 3 decimales).
+for nombre, tabla, columna in [("franja de 3 h", franja, "franja"), ("día", dia, "dia_semana")]:
+    arica_h = tabla[tabla["ambito"] == "Arica"]
+    marcadas = arica_h[arica_h["etiqueta_arica"].str.startswith("más grave")]
+    print(f"\nArica más grave que el resto del país por {nombre}: {len(marcadas)} de {len(arica_h)}")
+    print(marcadas[[columna, "n", "pct_grave", "pct_resto_pais", "dif_arica_pp", "dif_arica_lo", "dif_arica_hi"]].round(2).to_string(index=False))
+    print("q:", {fila[columna]: round(float(fila["q_arica"]), 3) for _, fila in arica_h.iterrows()})
 ruta = gf.figura_dimension_arica_pais(
     [
-        ("Tres bloques del día", franja_gruesa.assign(columna=franja_gruesa["franja_gruesa"]), "columna"),
+        ("Tres bloques (post hoc)", franja_gruesa.assign(columna=franja_gruesa["franja_gruesa"]), "columna", False),
         ("Franja de 3 horas", franja.assign(columna=franja["franja"]), "columna"),
         ("Día de la semana", dia.assign(columna=dia["dia_semana"]), "columna"),
     ],
@@ -226,6 +243,14 @@ for ambito in ["Arica", "País"]:
         )
     else:
         print("ninguna")
+marcadas_pais = hora_dia[
+    (hora_dia["ambito"] == "País") & (hora_dia["etiqueta_interna"] != "sin diferencia clara")
+]
+print(
+    "\nEn el país, las", len(marcadas_pais), "celdas marcadas difieren del resto entre",
+    f"{marcadas_pais['dif_interna_pp'].abs().min():.2f} y {marcadas_pais['dif_interna_pp'].abs().max():.2f} puntos:",
+    "con tantos siniestros casi toda diferencia es clara, también las chicas.",
+)
 print("\nCelda de mayor % de graves de cada ámbito (la más ruidosa, no un hallazgo):")
 ver(
     hora_dia.sort_values("pct_grave", ascending=False).groupby("ambito").head(1),
@@ -284,6 +309,14 @@ for nivel, estratos in NIVELES.items():
         }
     )
 descomposicion = pd.DataFrame(filas)
+
+# Solo la zona (no se guarda): muestra cuánto pesa la zona urbana en la mezcla.
+solo_zona = nac.descomponer(nac.contar(dentro, "zona"), nac.contar(fuera, "zona"), "zona")
+print(
+    "Solo zona: mezcla {:.2f} pp, gravedad {:.2f} pp, diferencia {:.2f} pp".format(
+        solo_zona["efecto_mezcla_pp"], solo_zona["efecto_gravedad_pp"], solo_zona["diferencia_pp"]
+    )
+)
 guardar(descomposicion, "e05_descomposicion.csv")
 display(descomposicion.T)
 ruta = gf.figura_descomposicion(descomposicion.iloc[[0, 2]], FIGURAS / "e05_descomposicion.png")
@@ -359,7 +392,21 @@ display(prueba_cluster[["id", "n", "n_grupos", "pct_min", "pct_max", "rango_pct"
 reglas = pd.read_csv(RESULTADOS / "e04_reglas_finales_F1_R03.csv", encoding="utf-8-sig")
 print("\nReglas finales (tarea 6, entrenamiento de Arica y confirmación en la prueba):")
 for _, fila in reglas.iterrows():
-    print(" -", fila["texto_ciudadano"], "| en la prueba:", f"{fila['confianza_prueba']*100:.0f} % de {int(fila['n_prueba'])}")"""
+    print(" -", fila["texto_ciudadano"], "| en la prueba:", f"{fila['confianza_prueba']*100:.0f} % de {int(fila['n_prueba'])}")
+reglas["cambio_pp"] = (reglas["confianza_prueba"] - reglas["confianza"]) * 100
+resumen_reglas = pd.DataFrame(
+    {
+        "regla": reglas["antecedente"],
+        "% entrenamiento": reglas["confianza"] * 100,
+        "% prueba": reglas["confianza_prueba"] * 100,
+        "n prueba": reglas["n_prueba"],
+        "cambio (pp)": reglas["cambio_pp"],
+        "IC prueba inf.": reglas["ic_inf_prueba"] * 100,
+        "IC prueba sup.": reglas["ic_sup_prueba"] * 100,
+    }
+)
+display(resumen_reglas)
+print("Reglas cuyo % en la prueba bajó:", int((reglas["cambio_pp"] < 0).sum()), "de", len(reglas))"""
 
 C_VERIFICA = r"""# Sensibilidad al sesgo de registro y comprobaciones de privacidad.
 arica = region[region["es_arica"]].iloc[0]

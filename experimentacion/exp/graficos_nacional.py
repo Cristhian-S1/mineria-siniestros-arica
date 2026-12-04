@@ -16,6 +16,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from matplotlib.collections import PatchCollection  # noqa: E402
+from matplotlib.legend_handler import HandlerPatch  # noqa: E402
 from matplotlib.patches import RegularPolygon  # noqa: E402
 
 COLOR_ARICA = "#f47230"
@@ -152,7 +153,9 @@ def figura_dimension_arica_pais(
 ):
     """Puntos con IC de Arica y del país, por categoría, en uno o más paneles.
 
-    ``paneles`` es una lista de ``(título, tabla de tabla_dimension, columna)``.
+    ``paneles`` es una lista de ``(título, tabla de tabla_dimension, columna)``
+    o ``(..., marcar)``: con ``marcar`` falso no se dibuja el asterisco (por
+    ejemplo, en bloques definidos después de ver los resultados).
     Se marca con un círculo relleno lo que, dentro de Arica, se separa del resto
     de Arica con IC y q < 0,05 (``etiqueta_interna`` distinta de «sin
     diferencia clara» y de «pocos datos»).
@@ -162,10 +165,12 @@ def figura_dimension_arica_pais(
         1,
         len(paneles),
         figsize=(4.8 * len(paneles), alto),
-        gridspec_kw={"width_ratios": [max(len(t), 2) for _, t, _ in paneles]},
+        gridspec_kw={"width_ratios": [max(len(t), 2) for _, t, *_ in paneles]},
         squeeze=False,
     )
-    for eje, (subtitulo, tabla, columna) in zip(ejes[0], paneles):
+    for eje, panel in zip(ejes[0], paneles):
+        subtitulo, tabla, columna = panel[:3]
+        marcar = panel[3] if len(panel) > 3 else True
         arica = tabla[tabla["ambito"] == "Arica"].reset_index(drop=True)
         pais = (
             tabla[tabla["ambito"] == "País"]
@@ -182,7 +187,7 @@ def figura_dimension_arica_pais(
         eje.set_xlabel("% de graves (IC 95 %)")
         eje.grid(axis="y", visible=False)
         for posicion, (_, fila) in zip(posiciones, arica.iterrows()):
-            if fila["etiqueta_arica"] in (
+            if marcar and fila["etiqueta_arica"] in (
                 "más grave que el resto del país",
                 "menos grave que el resto del país",
             ):
@@ -205,7 +210,12 @@ def figura_dimension_arica_pais(
         0.01,
         -0.02,
         "* Arica se separa del resto del país (IC de la diferencia sin el 0 y q < 0,05). "
-        "Los porcentajes son sobre siniestros registrados.",
+        + (
+            "Los bloques de la izquierda son descriptivos y no se marcan. "
+            if any(len(panel) > 3 and not panel[3] for panel in paneles)
+            else ""
+        )
+        + "Los porcentajes son sobre siniestros registrados.",
         fontsize=7.5,
         color=COLOR_TEXTO_SUAVE,
     )
@@ -222,7 +232,7 @@ def figura_hora_dia(
     separan del resto del mismo ámbito (IC de la diferencia sin el 0 y q < 0,05).
     """
     estilo()
-    figura, ejes = plt.subplots(2, 1, figsize=(9.2, 8.2))
+    figura, ejes = plt.subplots(2, 1, figsize=(10.4, 9.6))
     vmin = tabla["pct_grave"].min()
     vmax = tabla["pct_grave"].max()
     mapa = plt.get_cmap("Blues")
@@ -234,6 +244,12 @@ def figura_hora_dia(
         cuentas = datos.pivot(index="dia_semana", columns="franja", values="n").loc[
             dias, franjas
         ]
+        inferior = datos.pivot(
+            index="dia_semana", columns="franja", values="pct_grave_lo"
+        ).loc[dias, franjas]
+        superior = datos.pivot(
+            index="dia_semana", columns="franja", values="pct_grave_hi"
+        ).loc[dias, franjas]
         marcas = datos.pivot(
             index="dia_semana", columns="franja", values="etiqueta_interna"
         ).loc[dias, franjas]
@@ -245,10 +261,13 @@ def figura_hora_dia(
                 eje.text(
                     j,
                     i,
-                    f"{_coma(valor)} %\nn={_formato_miles(int(cuentas.loc[dia, franja]))}",
+                    f"{_coma(valor)} %\n"
+                    f"({_coma(inferior.loc[dia, franja])}-"
+                    f"{_coma(superior.loc[dia, franja])})\n"
+                    f"n={_formato_miles(int(cuentas.loc[dia, franja]))}",
                     ha="center",
                     va="center",
-                    fontsize=6.8,
+                    fontsize=6.2,
                     color="white" if oscuro else COLOR_TEXTO,
                 )
                 etiqueta = marcas.loc[dia, franja]
@@ -290,7 +309,9 @@ def figura_hora_dia(
         0.0,
         "Borde naranja: más grave que el resto del mismo ámbito; borde punteado: menos grave "
         "(IC de la diferencia sin el 0 y q < 0,05).\nSin borde no significa «igual»: significa sin "
-        "diferencia clara. Misma escala de color en los dos paneles.",
+        "diferencia clara. Misma escala de color en los dos paneles.\nEn Arica ninguna celda se "
+        "separa: la más oscura (lunes 0-2 h, n = 59) es ruido, no un hallazgo; "
+        "entre paréntesis, el IC 95 % de Wilson.",
         fontsize=7.5,
         color=COLOR_TEXTO_SUAVE,
         va="top",
@@ -411,16 +432,26 @@ def _hexagonos(eje, tabla: pd.DataFrame, lado_m: float, lat0: float, **opciones)
     return coleccion
 
 
-def mapa_hexagonos_arica(hex_todos: pd.DataFrame, publicados: pd.DataFrame, ruta: Path):
-    """Hexágonos de 250 m de Arica: gris (sin % publicado) y % de graves (n >= 10).
+def mapa_hexagonos_arica(
+    hex_todos: pd.DataFrame, publicados: pd.DataFrame, ruta: Path
+):
+    """Hexágonos de 250 m de Arica: solo se colorea lo que se separa o es Gi*.
 
-    Borde naranja grueso: caliente por % de graves (Gi*); borde negro punteado:
-    caliente por conteo de graves. Solo hexágonos ya publicados en la tarea 5.
-    El mapa se recorta a la zona donde está el 96 % de los hexágonos con
-    n >= 10 (la ciudad de Arica); el resto son tramos de ruta alejados.
+    No se pinta el % crudo: con 10 a 29 siniestros por hexágono, los más
+    oscuros serían sobre todo ruido. Colores:
+
+    - naranja: caliente por % de graves (Gi*, clase publicada en la tarea 5);
+    - violeta: se separa del resto de los hexágonos (IC de la diferencia sin
+      el 0 y q < 0,05);
+    - borde punteado: caliente por conteo de graves (Gi*);
+    - gris: «sin diferencia clara» (n de 10 o más) y gris claro (n < 10).
+
+    El tamaño del punto central de cada hexágono es proporcional a su n. Solo
+    hexágonos ya publicados en la tarea 5. El mapa se recorta a la zona donde
+    está el 96 % de los hexágonos con n >= 10 (la ciudad de Arica).
     """
     estilo()
-    figura, eje = plt.subplots(figsize=(7.0, 6.6))
+    figura, eje = plt.subplots(figsize=(7.4, 7.0))
     lat0 = float(publicados["lat_centro"].mean())
     lat_min, lat_max = publicados["lat_centro"].quantile([0.02, 0.98])
     lon_min, lon_max = publicados["lon_centro"].quantile([0.02, 0.98])
@@ -431,43 +462,58 @@ def mapa_hexagonos_arica(hex_todos: pd.DataFrame, publicados: pd.DataFrame, ruta
     ventana = hex_todos[dentro]
     chicos = ventana[ventana["n"] < 10]
     _hexagonos(
-        eje, chicos, 250, lat0, facecolor="#e4e4e4", edgecolor="white", linewidth=0.4
+        eje, chicos, 250, lat0, facecolor="#efefef", edgecolor="white", linewidth=0.4
     )
     visibles = publicados[
         publicados["lat_centro"].between(lat_min - margen, lat_max + margen)
         & publicados["lon_centro"].between(lon_min - margen, lon_max + margen)
-    ]
+    ].copy()
     fuera_de_ventana = len(publicados) - len(visibles)
-    coleccion = _hexagonos(
-        eje, visibles, 250, lat0, edgecolor="white", linewidth=0.4, cmap="Blues"
+    separa = visibles["etiqueta"].str.startswith("más grave")
+    caliente = visibles["es_caliente_tasa"]
+    colores = np.where(caliente, COLOR_ARICA, np.where(separa, "#6a4ce2", "#cfcfcf"))
+    _hexagonos(
+        eje, visibles, 250, lat0, facecolor=colores, edgecolor="white", linewidth=0.6
     )
-    coleccion.set_array(visibles["pct_grave"].to_numpy())
-    coleccion.set_clim(0, 35)
-    for _, fila in visibles.iterrows():
-        x, y = _proyectar([fila["lat_centro"]], [fila["lon_centro"]], lat0)
-        if fila["es_caliente_tasa"]:
-            eje.add_patch(
-                RegularPolygon(
-                    (x[0], y[0]),
-                    6,
-                    radius=0.27,
-                    fill=False,
-                    edgecolor=COLOR_ARICA,
-                    linewidth=2.6,
-                )
-            )
+    x, y = _proyectar(visibles["lat_centro"], visibles["lon_centro"], lat0)
+    eje.scatter(
+        x,
+        y,
+        s=visibles["n"].to_numpy() * 0.9,
+        color=np.where(caliente | separa, "white", "#707070"),
+        edgecolors="none",
+        alpha=0.9,
+        zorder=3,
+    )
+    marcados = visibles[caliente | separa | visibles["es_caliente_conteo"]]
+    desplazamientos = [(-70, 26), (24, 30), (30, -34), (-70, -30)]
+    for orden, (_, fila) in enumerate(
+        marcados.sort_values(["lon_centro", "lat_centro"]).iterrows()
+    ):
+        px, py = _proyectar([fila["lat_centro"]], [fila["lon_centro"]], lat0)
         if fila["es_caliente_conteo"]:
             eje.add_patch(
                 RegularPolygon(
-                    (x[0], y[0]),
+                    (px[0], py[0]),
                     6,
                     radius=0.3,
                     fill=False,
                     edgecolor=COLOR_TEXTO,
                     linewidth=1.5,
                     linestyle=":",
+                    zorder=4,
                 )
             )
+        eje.annotate(
+            f"n = {int(fila['n'])}",
+            (px[0], py[0]),
+            xytext=desplazamientos[orden % len(desplazamientos)],
+            textcoords="offset points",
+            fontsize=7.5,
+            color=COLOR_TEXTO,
+            arrowprops={"arrowstyle": "-", "color": COLOR_NEUTRO, "linewidth": 0.6},
+            zorder=5,
+        )
     x_v, y_v = _proyectar(ventana["lat_centro"], ventana["lon_centro"], lat0)
     eje.set_xlim(x_v.min() - 0.4, x_v.max() + 0.4)
     eje.set_ylim(y_v.min() - 0.4, y_v.max() + 0.4)
@@ -477,23 +523,68 @@ def mapa_hexagonos_arica(hex_todos: pd.DataFrame, publicados: pd.DataFrame, ruta
     eje.set_yticks([])
     for lado in eje.spines.values():
         lado.set_visible(False)
-    barra = figura.colorbar(coleccion, ax=eje, shrink=0.55, pad=0.02, extend="max")
-    barra.set_label("% de graves (hexágonos con n ≥ 10)")
+    manejadores = [
+        RegularPolygon((0, 0), 6, facecolor=COLOR_ARICA, edgecolor="white"),
+        RegularPolygon((0, 0), 6, facecolor="#6a4ce2", edgecolor="white"),
+        RegularPolygon(
+            (0, 0), 6, fill=False, edgecolor=COLOR_TEXTO, linestyle=":", linewidth=1.5
+        ),
+        RegularPolygon((0, 0), 6, facecolor="#cfcfcf", edgecolor="white"),
+        RegularPolygon((0, 0), 6, facecolor="#efefef", edgecolor="#d0d0d0"),
+    ]
+    nombres = [
+        "Gi*: concentración de gravedad (clase publicada)",
+        "se separa del resto de hexágonos (IC y q < 0,05)",
+        "Gi*: concentración de graves en número",
+        "sin diferencia clara (n de 10 o más)",
+        "menos de 10 siniestros, sin % publicado",
+    ]
+    eje.legend(
+        manejadores,
+        nombres,
+        loc="upper left",
+        bbox_to_anchor=(0.0, -0.01),
+        frameon=False,
+        fontsize=7.5,
+        ncol=1,
+        handler_map={RegularPolygon: _ManejadorHexagono()},
+    )
     eje.set_title(
         "Hexágonos de Arica (250 m), recortado a la ciudad", loc="left", fontsize=11
     )
     figura.text(
         0.01,
-        0.04,
-        "Gris: menos de 10 siniestros, sin % publicado. Borde naranja: concentración de gravedad (Gi*, % suavizado).\n"
-        "Borde punteado: concentración de graves en número. No son lo mismo: más siniestros graves\n"
-        f"no siempre significa siniestros más graves. {fuera_de_ventana} hexágonos publicados de rutas lejanas quedan\n"
-        "fuera del recorte. Sin calles ni direcciones: solo hexágonos agregados.",
+        -0.08,
+        "No se pinta el % de graves de cada hexágono: con pocos siniestros sería ruido. "
+        "El punto central es más grande cuanto mayor es n.\n"
+        f"Es una imagen agregada, sin calles ni direcciones. {fuera_de_ventana} hexágonos "
+        "publicados de rutas lejanas quedan fuera del recorte.",
         fontsize=7.5,
         color=COLOR_TEXTO_SUAVE,
         va="top",
     )
     return _guardar(figura, ruta)
+
+
+class _ManejadorHexagono(HandlerPatch):
+    """Dibuja un hexágono chico en la leyenda."""
+
+    def create_artists(
+        self, legend, orig_handle, xdescent, ydescent, width, height, fontsize, trans
+    ):
+        centro = (xdescent + width / 2, ydescent + height / 2)
+        parche = RegularPolygon(
+            centro,
+            6,
+            radius=height * 0.62,
+            facecolor=orig_handle.get_facecolor(),
+            edgecolor=orig_handle.get_edgecolor(),
+            linestyle=orig_handle.get_linestyle(),
+            linewidth=orig_handle.get_linewidth(),
+            fill=orig_handle.get_fill(),
+            transform=trans,
+        )
+        return [parche]
 
 
 def mapa_hexagonos_pais(hex_pais: pd.DataFrame, resumen: pd.DataFrame, ruta: Path):

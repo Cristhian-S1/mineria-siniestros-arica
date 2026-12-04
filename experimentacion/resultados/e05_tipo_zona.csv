@@ -1,0 +1,21 @@
+﻿ambito,tipo_grupo,zona,n,graves,pct_grave,pct_grave_lo,pct_grave_hi,pct_complemento,dif_interna_pp,dif_interna_lo,dif_interna_hi,q_interno,etiqueta_interna,lift,pct_resto_pais,dif_arica_pp,dif_arica_lo,dif_arica_hi,q_arica,etiqueta_arica,estable_periodos
+Arica,Atropello,Rural,44,24,54.54545,40.06618,68.29477,11.4544,43.09106,28.58832,56.86225,0.0,más grave que el resto,4.63674,62.01521,-7.46975,-22.06498,6.4063,0.43766,sin diferencia clara,sin dato
+Arica,Atropello,Urbana,584,197,33.73288,30.01568,37.66268,9.44995,24.28292,20.48097,28.28219,0.0,más grave que el resto,2.86753,28.10843,5.62445,1.85962,9.5982,0.01784,más grave que el resto del país,sí
+Arica,Volcadura,Urbana,224,62,27.67857,22.23326,33.87657,11.16003,16.51854,11.01056,22.76517,0.0,más grave que el resto,2.35287,23.43952,4.23905,-1.28987,10.50665,0.28107,sin diferencia clara,no
+Arica,Volcadura,Rural,262,72,27.48092,22.43012,33.18252,11.06187,16.41904,11.30079,22.17339,0.0,más grave que el resto,2.33607,22.31183,5.16909,0.07541,10.90717,0.15519,sin diferencia clara,sí
+Arica,Colisión,Rural,265,48,18.11321,13.94267,23.195,11.47681,6.6364,2.38188,11.77934,0.0013,más grave que el resto,1.53975,15.9995,2.1137,-2.07637,7.21091,0.43766,sin diferencia clara,sí
+Arica,Otro tipo,Urbana,70,10,14.28571,7.94894,24.33842,11.73461,2.5511,-3.84041,12.63451,0.56677,sin diferencia clara,1.21438,10.56253,3.72318,-2.66596,13.8049,0.43766,sin diferencia clara,sí
+Arica,Choque,Rural,265,32,12.07547,8.68486,16.54989,11.74966,0.32581,-3.16956,4.87105,0.87207,sin diferencia clara,1.0265,12.26363,-0.18816,-3.60545,4.30536,0.92601,sin diferencia clara,sí
+Arica,Colisión,Urbana,2409,199,8.26069,7.22671,9.42757,14.03226,-5.77157,-7.32048,-4.18224,0.0,menos grave que el resto,0.70222,6.75724,1.50345,0.46222,2.67656,0.01784,más grave que el resto del país,sí
+Arica,Otro tipo,Rural,191,8,4.18848,2.1374,8.04599,12.00741,-7.81893,-10.0397,-3.87888,0.0013,menos grave que el resto,0.35605,7.57869,-3.39021,-5.60936,0.54306,0.20171,sin diferencia clara,sin dato
+Arica,Choque,Urbana,1815,69,3.80165,3.01496,4.78349,15.11358,-11.31193,-12.66417,-9.8833,0.0,menos grave que el resto,0.32317,3.50194,0.29972,-0.49705,1.28911,0.54701,sin diferencia clara,no
+País,Atropello,Rural,2674,1655,61.8923,60.03574,63.71473,9.63511,52.25718,50.39814,54.08211,0.0,más grave que el resto,6.17976,,,,,,,
+País,Atropello,Urbana,22645,6398,28.25348,27.6708,28.84353,8.8178,19.43568,18.84529,20.0332,0.0,más grave que el resto,2.82103,,,,,,,
+País,Volcadura,Urbana,7946,1872,23.55902,22.63887,24.50473,9.71603,13.84299,12.91771,14.7936,0.0,más grave que el resto,2.3523,,,,,,,
+País,Volcadura,Rural,15886,3558,22.39708,21.7555,23.05201,9.45595,12.94113,12.29223,13.60309,0.0,más grave que el resto,2.23628,,,,,,,
+País,Colisión,Rural,32516,5208,16.01673,15.62211,16.41938,9.43282,6.58391,6.17695,6.99843,0.0,más grave que el resto,1.59922,,,,,,,
+País,Choque,Rural,23692,2905,12.26152,11.84998,12.6853,9.86054,2.40098,1.97744,2.83622,0.0,más grave que el resto,1.22428,,,,,,,
+País,Otro tipo,Urbana,5883,624,10.60683,9.84552,11.41956,10.0057,0.60114,-0.16648,1.41967,0.12763,sin diferencia clara,1.05906,,,,,,,
+País,Otro tipo,Rural,4321,321,7.42884,6.68418,8.24912,10.04609,-2.61725,-3.36836,-1.79121,0.0,menos grave que el resto,0.74175,,,,,,,
+País,Colisión,Urbana,165967,11251,6.77906,6.65911,6.901,12.6801,-5.90104,-6.08997,-5.71192,0.0,menos grave que el resto,0.67687,,,,,,,
+País,Choque,Urbana,85997,3017,3.50826,3.38735,3.63332,12.00298,-8.49472,-8.66547,-8.32172,0.0,menos grave que el resto,0.35029,,,,,,,

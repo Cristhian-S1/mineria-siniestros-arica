@@ -1,0 +1,15 @@
+﻿ambito,dia_semana,n,graves,pct_grave,pct_grave_lo,pct_grave_hi,pct_complemento,dif_interna_pp,dif_interna_lo,dif_interna_hi,q_interno,etiqueta_interna,lift,pct_resto_pais,dif_arica_pp,dif_arica_lo,dif_arica_hi,q_arica,etiqueta_arica,estable_periodos
+Arica,Domingo,932,109,11.69528,9.78758,13.91745,11.77602,-0.08075,-2.19209,2.29781,0.94383,sin diferencia clara,0.99418,12.0856,-0.39032,-2.32257,1.85206,0.81792,sin diferencia clara,no
+Arica,Jueves,837,102,12.18638,10.14129,14.57698,11.6969,0.48948,-1.7424,3.02278,0.94383,sin diferencia clara,1.03593,9.513,2.67338,0.61243,5.07694,0.02113,más grave que el resto del país,sí
+Arica,Lunes,840,111,13.21429,11.09074,15.67276,11.53337,1.68091,-0.62118,4.2767,0.5604,sin diferencia clara,1.12331,9.35109,3.8632,1.72468,6.33401,0.001,más grave que el resto del país,sí
+Arica,Martes,770,94,12.20779,10.0812,14.7096,11.69994,0.50785,-1.79674,3.14476,0.94383,sin diferencia clara,1.03775,9.39698,2.81081,0.66871,5.32519,0.02113,más grave que el resto del país,sí
+Arica,Miércoles,878,81,9.22551,7.48491,11.32136,12.18815,-2.96264,-4.92798,-0.69823,0.08167,sin diferencia clara,0.78423,9.45473,-0.22922,-1.98843,1.8814,0.81792,sin diferencia clara,no
+Arica,Sábado,970,117,12.06186,10.16054,14.26248,11.7077,0.35416,-1.75196,2.71286,0.94383,sin diferencia clara,1.02534,11.03243,1.02942,-0.89123,3.24608,0.43534,sin diferencia clara,sí
+Arica,Viernes,902,107,11.86253,9.91238,14.13613,11.7467,0.11583,-2.03243,2.54135,0.94383,sin diferencia clara,1.0084,9.43009,2.43244,0.46764,4.71807,0.02323,más grave que el resto del país,sí
+País,Domingo,45183,5457,12.07755,11.7803,12.38125,9.72626,2.3513,2.03678,2.67161,0.0,más grave que el resto,1.20591,,,,,,,
+País,Jueves,52808,5046,9.55537,9.30757,9.80905,10.0925,-0.53712,-0.80654,-0.26266,0.00014,menos grave que el resto,0.95408,,,,,,,
+País,Lunes,53112,4999,9.41219,9.16678,9.66346,10.1172,-0.70502,-0.97229,-0.43272,0.0,menos grave que el resto,0.93978,,,,,,,
+País,Martes,51382,4850,9.4391,9.18933,9.69494,10.10897,-0.66987,-0.94103,-0.39347,0.0,menos grave que el resto,0.94247,,,,,,,
+País,Miércoles,52577,4969,9.4509,9.2038,9.70392,10.10954,-0.65864,-0.92742,-0.38478,0.0,menos grave que el resto,0.94364,,,,,,,
+País,Sábado,53080,5866,11.05124,10.78734,11.32079,9.84045,1.21079,0.92691,1.49957,0.0,más grave que el resto,1.10343,,,,,,,
+País,Viernes,59385,5622,9.46704,9.23419,9.70513,10.12098,-0.65395,-0.9102,-0.39333,0.0,menos grave que el resto,0.94526,,,,,,,

@@ -33,6 +33,10 @@ uv run --no-project --python 3.12 --with-requirements experimentacion/requiremen
 uv run --no-project --python 3.12 --with-requirements experimentacion/requirements.txt python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 experimentacion/notebooks/e02b_clasificacion_ronda2.ipynb
 ```
 
+Los notebooks `e03` a `e05` se ejecutan en orden: `e05` lee
+`datos/e03_hot_spots_hex_completo.csv`, la tabla de hexágonos completa que deja
+`e03` fuera de git (la versión versionada en `resultados/` no trae graves).
+
 Pruebas:
 
 ```

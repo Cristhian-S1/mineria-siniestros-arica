@@ -1,0 +1,39 @@
+﻿ambito,tipo_detalle,n,graves,pct_grave,pct_grave_lo,pct_grave_hi,pct_complemento,dif_interna_pp,dif_interna_lo,dif_interna_hi,q_interno,etiqueta_interna,lift,pct_resto_pais,dif_arica_pp,dif_arica_lo,dif_arica_hi,q_arica,etiqueta_arica,estable_periodos
+Arica,Atropello,628,221,35.19108,31.5563,39.00593,9.08926,26.10183,22.38252,29.98615,0.0,más grave que el resto,2.99149,31.72006,3.47102,-0.21026,7.32935,0.24747,sin diferencia clara,sí
+Arica,Volcadura,486,134,27.57202,23.78662,31.70919,10.40227,17.16975,13.29577,21.37793,0.0,más grave que el resto,2.34381,22.68483,4.88719,1.06323,9.05851,0.10461,sin diferencia clara,sí
+Arica,Colisión frontal,202,39,19.30693,14.45731,25.30215,11.50666,7.80027,2.87887,13.847,0.00136,más grave que el resto,1.64122,16.60448,2.70245,-2.17795,8.72134,0.57951,sin diferencia clara,sí
+Arica,Colisión,485,63,12.98969,10.28615,16.27491,11.6584,1.33129,-1.50679,4.71521,0.42189,sin diferencia clara,1.10421,8.875,4.11469,1.39635,7.41143,0.03005,más grave que el resto del país,sí
+Arica,Choque frontal,526,57,10.8365,8.45851,13.78238,11.85079,-1.01429,-3.54731,2.04366,0.48997,sin diferencia clara,0.92118,10.47973,0.35677,-2.05011,3.32462,0.93979,sin diferencia clara,no
+Arica,Otros tipos poco frecuentes,80,7,8.75,4.3032,16.9768,11.8036,-3.0536,-7.57857,5.21094,0.42189,sin diferencia clara,0.74381,6.48217,2.26783,-2.20187,10.50556,0.60531,sin diferencia clara,no
+Arica,Colisión perpendicular,297,23,7.74411,5.21548,11.35187,11.96845,-4.22434,-6.89464,-0.52717,0.03267,menos grave que el resto,0.6583,9.33611,-1.592,-4.15203,2.03624,0.60199,sin diferencia clara,sí
+Arica,Colisión lateral,1163,89,7.65262,6.26036,9.32371,12.72654,-5.07392,-6.7627,-3.17674,1e-05,menos grave que el resto,0.65053,7.34948,0.30315,-1.10287,1.98517,0.87967,sin diferencia clara,no
+Arica,Colisión por alcance,527,33,6.26186,4.49322,8.66352,12.28133,-6.01947,-7.99737,-3.4772,0.00011,menos grave que el resto,0.5323,5.44928,0.81258,-0.96835,3.22269,0.60531,sin diferencia clara,no
+Arica,Choque,325,19,5.84615,3.77426,8.94964,12.09511,-6.24895,-8.4938,-3.04052,0.00136,menos grave que el resto,0.49696,7.41535,-1.56919,-3.68287,1.55966,0.57951,sin diferencia clara,sí
+Arica,Otro tipo,234,13,5.55556,3.2751,9.27169,12.01018,-6.45462,-8.88998,-2.65226,0.0042,menos grave que el resto,0.47226,7.91803,-2.36247,-4.79471,1.4327,0.45456,sin diferencia clara,sin dato
+Arica,Choque posterior,140,7,5.0,2.44283,9.96073,11.92186,-6.92186,-9.61509,-1.89761,0.01625,menos grave que el resto,0.42503,2.59184,2.40816,-0.1994,7.38733,0.25826,sin diferencia clara,sí
+Arica,Choque frente/posterior,220,6,2.72727,1.2558,5.82129,12.10019,-9.37291,-11.07538,-6.17538,7e-05,menos grave que el resto,0.23184,2.76979,-0.04252,-1.52966,3.05796,0.99305,sin diferencia clara,no
+Arica,Choque lateral,150,4,2.66667,1.04179,6.65539,11.99197,-9.32531,-11.15813,-5.25731,0.0011,menos grave que el resto,0.22669,6.80134,-4.13467,-5.87356,-0.10527,0.21518,sin diferencia clara,sí
+Arica,Choque posterior/lado,59,1,1.69492,0.29982,8.99573,11.86161,-10.1667,-11.79394,-2.82334,0.02009,menos grave que el resto,0.14408,0.91944,0.77548,-0.70057,8.08318,0.73557,sin diferencia clara,sin dato
+Arica,Choque posterior/frente,83,1,1.20482,0.213,6.51358,11.9087,-10.70388,-12.00407,-5.33632,0.0042,menos grave que el resto,0.10242,1.19438,0.01044,-1.0174,5.32378,0.99305,sin diferencia clara,no
+Arica,Choque lado/lado,187,2,1.06952,0.29379,3.81509,12.1003,-11.03078,-12.18436,-8.16968,2e-05,menos grave que el resto,0.09092,0.94542,0.1241,-0.71554,2.88017,0.96545,sin diferencia clara,no
+Arica,Choque lado/posterior,273,2,0.7326,0.20114,2.63134,12.27801,-11.5454,-12.56095,-9.47879,0.0,menos grave que el resto,0.06228,2.84091,-2.10831,-3.40763,-0.03052,0.21518,sin diferencia clara,sí
+Arica,Choque frente/lado,64,0,0.0,0.0,5.66241,11.88788,-11.88788,-12.72663,-6.17056,0.00485,menos grave que el resto,0.0,2.59828,-2.59828,-2.98529,3.07421,0.45456,sin diferencia clara,sin dato
+País,Atropello,25319,8053,31.80615,31.23529,32.38253,8.40308,23.40308,22.82462,23.98683,0.0,más grave que el resto,3.17575,,,,,,,
+País,Volcadura,23832,5430,22.78449,22.25638,23.32138,9.1299,13.65459,13.11769,14.19997,0.0,más grave que el resto,2.27496,,,,,,,
+País,Colisión frontal,18426,3065,16.6341,16.10339,17.17873,9.66597,6.96813,6.42836,7.52143,0.0,más grave que el resto,1.66087,,,,,,,
+País,Choque frontal,27416,2875,10.48658,10.12943,10.8548,9.97733,0.50925,0.13805,0.89087,0.00689,más grave que el resto,1.04705,,,,,,,
+País,Colisión perpendicular,21430,1996,9.31405,8.93219,9.71048,10.05874,-0.7447,-1.13959,-0.3359,0.00045,menos grave que el resto,0.92998,,,,,,,
+País,Colisión,40316,3598,8.9245,8.6501,9.20672,10.14972,-1.22522,-1.51864,-0.92479,0.0,menos grave que el resto,0.89108,,,,,,,
+País,Otro tipo,4528,353,7.79594,7.05031,8.61311,10.043,-2.24707,-2.99913,-1.42411,0.0,menos grave que el resto,0.7784,,,,,,,
+País,Choque,16184,1195,7.38384,6.99098,7.79692,10.13653,-2.7527,-3.15814,-2.32783,0.0,menos grave que el resto,0.73725,,,,,,,
+País,Colisión lateral,70787,5206,7.35446,7.16447,7.54907,10.65006,-3.29561,-3.51589,-3.07182,0.0,menos grave que el resto,0.73432,,,,,,,
+País,Choque lateral,7031,472,6.71313,6.15151,7.32202,10.07972,-3.3666,-3.93682,-2.74989,0.0,menos grave que el resto,0.67029,,,,,,,
+País,Otros tipos poco frecuentes,12221,794,6.49701,6.07356,6.94781,10.13633,-3.63932,-4.07435,-3.17782,0.0,menos grave que el resto,0.64871,,,,,,,
+País,Colisión por alcance,47524,2594,5.45829,5.25764,5.66615,10.69209,-5.23379,-5.46145,-5.0002,0.0,menos grave que el resto,0.54499,,,,,,,
+País,Choque frente/posterior,24229,671,2.76941,2.57016,2.98364,10.52671,-7.75731,-7.98165,-7.51994,0.0,menos grave que el resto,0.27652,,,,,,,
+País,Choque posterior,4577,122,2.6655,2.23707,3.17332,10.108,-7.4425,-7.88211,-6.92538,0.0,menos grave que el resto,0.26614,,,,,,,
+País,Choque frente/lado,7492,193,2.57608,2.24093,2.95984,10.17012,-7.59404,-7.94355,-7.19789,0.0,menos grave que el resto,0.25721,,,,,,,
+País,Choque lado/posterior,1329,32,2.40783,1.71068,3.37931,10.04293,-7.6351,-8.33907,-6.6588,0.0,menos grave que el resto,0.24041,,,,,,,
+País,Choque posterior/frente,7702,92,1.19449,0.97505,1.4626,10.20413,-9.00963,-9.25051,-8.72401,0.0,menos grave que el resto,0.11927,,,,,,,
+País,Choque lado/lado,4841,46,0.95022,0.71318,1.26504,10.13632,-9.1861,-9.44285,-8.85643,0.0,menos grave que el resto,0.09488,,,,,,,
+País,Choque posterior/lado,2343,22,0.93897,0.6209,1.41765,10.07355,-9.13458,-9.46742,-8.64614,0.0,menos grave que el resto,0.09375,,,,,,,

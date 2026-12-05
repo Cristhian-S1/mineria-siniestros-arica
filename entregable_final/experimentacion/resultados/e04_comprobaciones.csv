@@ -1,0 +1,10 @@
+﻿comprobacion,valor
+R08: subgrupos publicados,15
+R08: con ítem de moto o dos ruedas,8
+"R08: con moto, dos ruedas o simetría con vulnerable (la cuenta de la celda 10)",13
+Entrenamiento: simetria=multiple_con_vulnerable,360
+Entrenamiento: ... y zona=URBANA,347
+Entrenamiento: ... y zona=RURAL,13
+Entrenamiento: ... sin zona,0
+Prueba (publicado): simetria=multiple_con_vulnerable,92
+Prueba (publicado): simetria=multiple_con_vulnerable + zona=URBANA,92

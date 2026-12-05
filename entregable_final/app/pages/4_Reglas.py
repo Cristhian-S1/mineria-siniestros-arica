@@ -180,6 +180,13 @@ else:
         f"que la cumplen, fue grave el "
         f"{comun.porcentaje(100 * mejor['confianza'])}. La marca de 2023 "
         "avisa que el registro de esos datos cambió ese año."
+        + (
+            " «s/d» en la prueba: menos de 10 siniestros que cumplen la regla, "
+            "sin lift para no mostrar cuántos fueron graves."
+            if "lift_prueba" in filtradas.columns
+            and filtradas["lift_prueba"].isna().any()
+            else ""
+        )
     )
 
 # ---------------------------------------------------------------------------
@@ -245,7 +252,9 @@ else:
     st.plotly_chart(figura, width="stretch")
     st.caption(
         "Cada punto usa solo los siniestros de ese año que cumplen la regla, "
-        "a veces pocos: las subidas y bajadas grandes son esperables."
+        "a veces pocos: las subidas y bajadas grandes son esperables. No se "
+        "dibuja el año en que la regla la cumplen menos de 10 siniestros, "
+        "porque con tan pocos casos el lift mostraría cuántos fueron graves."
     )
 
 repetidas = int(finales["se_repite"].sum()) if "se_repite" in finales else 0

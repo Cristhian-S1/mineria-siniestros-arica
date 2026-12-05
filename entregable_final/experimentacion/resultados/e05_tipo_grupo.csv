@@ -1,0 +1,11 @@
+﻿ambito,tipo_grupo,n,graves,pct_grave,pct_grave_lo,pct_grave_hi,pct_complemento,dif_interna_pp,dif_interna_lo,dif_interna_hi,q_interno,etiqueta_interna,lift,pct_resto_pais,dif_arica_pp,dif_arica_lo,dif_arica_hi,q_arica,etiqueta_arica,estable_periodos
+Arica,Atropello,628,221,35.19108,31.5563,39.00593,9.08926,26.10183,22.38252,29.98615,0.0,más grave que el resto,2.99149,31.72006,3.47102,-0.21026,7.32935,0.12417,sin diferencia clara,sí
+Arica,Volcadura,486,134,27.57202,23.78662,31.70919,10.40227,17.16975,13.29577,21.37793,0.0,más grave que el resto,2.34381,22.68483,4.88719,1.06323,9.05851,0.05506,sin diferencia clara,sí
+Arica,Colisión,2674,247,9.2371,8.19734,10.39381,13.71925,-4.48215,-6.06058,-2.88108,0.0,menos grave que el resto,0.78522,8.2795,0.9576,-0.08939,2.12065,0.12417,sin diferencia clara,no
+Arica,Otro tipo,261,18,6.89655,4.40659,10.63692,11.98023,-5.08368,-7.71662,-1.25743,0.01262,menos grave que el resto,0.58625,9.32314,-2.42659,-4.98488,1.35487,0.22737,sin diferencia clara,no
+Arica,Choque,2080,101,4.85577,4.01239,5.8656,15.31242,-10.45665,-11.87635,-8.98081,0.0,menos grave que el resto,0.41277,5.4094,-0.55363,-1.40803,0.46499,0.26846,sin diferencia clara,sí
+País,Atropello,25319,8053,31.80615,31.23529,32.38253,8.40308,23.40308,22.82462,23.98683,0.0,más grave que el resto,3.17575,,,,,,,
+País,Volcadura,23832,5430,22.78449,22.25638,23.32138,9.1299,13.65459,13.11769,14.19997,0.0,más grave que el resto,2.27496,,,,,,,
+País,Otro tipo,10204,945,9.26107,8.71384,9.83897,10.03686,-0.77578,-1.33189,-0.18962,0.01006,menos grave que el resto,0.92469,,,,,,,
+País,Colisión,198483,16459,8.2924,8.17188,8.41453,12.03829,-3.74589,-3.94301,-3.54913,0.0,menos grave que el resto,0.82797,,,,,,,
+País,Choque,109689,5922,5.3989,5.26671,5.53421,11.97923,-6.58033,-6.76288,-6.39627,0.0,menos grave que el resto,0.53906,,,,,,,

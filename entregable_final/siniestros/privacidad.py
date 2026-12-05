@@ -93,3 +93,104 @@ def hexagonos(
     return conteo.reset_index(drop=True)[
         ["hex_id", "x_centro", "y_centro", "n"]
     ]
+
+
+# ---------------------------------------------------------------------------
+# n mínimo para publicar graves, porcentajes e intervalos
+# ---------------------------------------------------------------------------
+
+MINIMO_PORCENTAJE = 10
+
+# Columna de tamaño -> columnas que, con ese tamaño bajo el mínimo, dejarían
+# despejar el conteo de graves (con n y el % basta una división).
+DEPENDIENTES_DEL_TAMANO = {
+    "n": {
+        "graves",
+        "pct_grave",
+        "pct_grave_suavizado",
+        "pct_grave_lo",
+        "pct_grave_hi",
+        "pct_lo",
+        "pct_hi",
+        "pct",
+        "ic_inf",
+        "ic_sup",
+        "ic95_inferior",
+        "ic95_superior",
+        "lift_grave",
+        "pct_grupo_dominante",
+    },
+    "n_antecedente": {
+        "soporte",
+        "confianza",
+        "lift",
+        "p_fisher",
+        "q_bh",
+        "ic_inf",
+        "ic_sup",
+    },
+    "n_antecedente_prueba": {"confianza_prueba", "lift_prueba"},
+}
+
+
+def _chicos(tabla: pd.DataFrame, columna_n: str, minimo: int) -> pd.Series:
+    """Filas cuyo tamaño es menor que ``minimo`` o falta."""
+    tamano = pd.to_numeric(tabla[columna_n], errors="coerce")
+    return tamano.isna() | (tamano < minimo)
+
+
+def anular_si_n_chico(
+    tabla: pd.DataFrame, minimo: int = MINIMO_PORCENTAJE, por: str | None = None
+) -> pd.DataFrame:
+    """Copia de ``tabla`` con nulos los graves y porcentajes de grupos chicos.
+
+    Mira cada columna de tamaño de ``DEPENDIENTES_DEL_TAMANO`` que exista y
+    deja nulas sus columnas dependientes donde el tamaño es menor que
+    ``minimo`` (o nulo). El tamaño en sí se conserva.
+
+    Con ``por`` (columna que agrupa las filas, por ejemplo la regla en una
+    serie por año) se agrega la supresión complementaria: si un grupo queda
+    con **una sola** fila oculta, sus graves se despejarían restando las
+    demás del total publicado, así que se oculta también la fila de menor
+    tamaño de las que quedaban visibles.
+    """
+    resultado = tabla.copy()
+    for columna_n, dependientes in DEPENDIENTES_DEL_TAMANO.items():
+        if columna_n not in resultado.columns:
+            continue
+        chicos = _chicos(resultado, columna_n, minimo)
+        if por is not None:
+            chicos = chicos | _complementarias(resultado, columna_n, chicos, por)
+        for columna in sorted(dependientes & set(resultado.columns)):
+            resultado[columna] = resultado[columna].astype(float).mask(chicos)
+    return resultado
+
+
+def _complementarias(
+    tabla: pd.DataFrame, columna_n: str, chicos: pd.Series, por: str
+) -> pd.Series:
+    """Fila visible de menor tamaño en cada grupo con una sola fila oculta."""
+    extra = pd.Series(False, index=tabla.index)
+    tamano = pd.to_numeric(tabla[columna_n], errors="coerce")
+    for _, filas in tabla.groupby(por).groups.items():
+        filas = pd.Index(filas)
+        ocultas = chicos.loc[filas]
+        if ocultas.sum() != 1:
+            continue
+        visibles = filas[~ocultas.to_numpy()]
+        if len(visibles):
+            extra.loc[tamano.loc[visibles].idxmin()] = True
+    return extra
+
+
+def violaciones(tabla: pd.DataFrame, minimo: int = MINIMO_PORCENTAJE) -> list[str]:
+    """Columnas que publican graves o porcentajes de grupos con n < ``minimo``."""
+    incumplidas = []
+    for columna_n, dependientes in DEPENDIENTES_DEL_TAMANO.items():
+        if columna_n not in tabla.columns:
+            continue
+        chicos = _chicos(tabla, columna_n, minimo)
+        for columna in sorted(dependientes & set(tabla.columns)):
+            if tabla.loc[chicos, columna].notna().any():
+                incumplidas.append(f"{columna} con {columna_n} < {minimo}")
+    return incumplidas

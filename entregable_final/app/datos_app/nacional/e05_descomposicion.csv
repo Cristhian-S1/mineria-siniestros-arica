@@ -1,0 +1,4 @@
+﻿nivel,n_estratos,n_minimo_arica,pct_arica,pct_resto_pais,diferencia_pp,diferencia_pp_lo,diferencia_pp_hi,efecto_mezcla_pp,efecto_mezcla_pp_lo,efecto_mezcla_pp_hi,efecto_gravedad_pp,efecto_gravedad_pp_lo,efecto_gravedad_pp_hi,pct_arica_con_mezcla_pais,pct_arica_con_mezcla_pais_lo,pct_arica_con_mezcla_pais_hi
+tipo,5,261,11.76375,9.98567,1.77808,0.96083,2.55077,0.92316,0.67777,1.17042,0.85492,0.07864,1.63777,10.82575,10.05895,11.59578
+tipo detallado,19,59,11.76375,9.98567,1.77808,0.99705,2.56817,0.75201,0.47651,1.01813,1.02607,0.2882,1.79874,11.10024,10.34114,11.87922
+tipo × zona,10,44,11.76375,9.98567,1.77808,0.99106,2.60304,0.22366,-0.05762,0.50255,1.55442,0.78463,2.36707,11.5365,10.76502,12.38487

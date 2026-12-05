@@ -1,0 +1,124 @@
+{
+  "id": "R2_C30",
+  "origen": "C30",
+  "categoria": "despues_del_hecho",
+  "vista": "arica_base+parte+detalle",
+  "datos": "arica",
+  "algoritmo": "lightgbm",
+  "tratamiento": "focal",
+  "descripcion": "LightGBM, pérdida focal (gamma buscado) y calibración sigmoide",
+  "opciones": {
+    "codificacion": "onehot",
+    "hora": "ciclica"
+  },
+  "n_busqueda": 60,
+  "espacio_extra": {
+    "gamma": [
+      0.5,
+      1.0,
+      2.0
+    ]
+  },
+  "calibrar_interno": true,
+  "submuestreo_pais": null,
+  "max_filas_busqueda": null,
+  "columnas": [
+    "hora",
+    "mes",
+    "dia_semana",
+    "zona",
+    "comuna_grupo",
+    "en_ruta",
+    "periodo_covid",
+    "tipo_grupo",
+    "causa_grupo",
+    "ubicacion_grupo",
+    "bicicleta",
+    "motocicleta",
+    "tipo_detalle",
+    "causa_detalle",
+    "ubicacion_detalle"
+  ],
+  "busqueda_por_pliegue": [
+    {
+      "params": {
+        "cat_smooth": 15.646172845245513,
+        "colsample_bytree": 0.681814801189647,
+        "gamma": 0.5,
+        "learning_rate": 0.02139693512407702,
+        "min_child_samples": 21,
+        "n_estimators": 394,
+        "num_leaves": 5,
+        "reg_lambda": 0.7064515131755322
+      },
+      "pr_auc_interna": 0.34502367298893577
+    },
+    {
+      "params": {
+        "cat_smooth": 15.646172845245513,
+        "colsample_bytree": 0.681814801189647,
+        "gamma": 0.5,
+        "learning_rate": 0.02139693512407702,
+        "min_child_samples": 21,
+        "n_estimators": 394,
+        "num_leaves": 5,
+        "reg_lambda": 0.7064515131755322
+      },
+      "pr_auc_interna": 0.37959540530327995
+    },
+    {
+      "params": {
+        "cat_smooth": 3.001230180898044,
+        "colsample_bytree": 0.7713480415791243,
+        "gamma": 0.5,
+        "learning_rate": 0.024291857109906573,
+        "min_child_samples": 54,
+        "n_estimators": 164,
+        "num_leaves": 28,
+        "reg_lambda": 8.862326508576253
+      },
+      "pr_auc_interna": 0.3484723389705558
+    },
+    {
+      "params": {
+        "cat_smooth": 15.646172845245513,
+        "colsample_bytree": 0.681814801189647,
+        "gamma": 0.5,
+        "learning_rate": 0.02139693512407702,
+        "min_child_samples": 21,
+        "n_estimators": 394,
+        "num_leaves": 5,
+        "reg_lambda": 0.7064515131755322
+      },
+      "pr_auc_interna": 0.38806174063567606
+    },
+    {
+      "params": {
+        "cat_smooth": 1.1640698714162407,
+        "colsample_bytree": 0.6516327573366114,
+        "gamma": 2.0,
+        "learning_rate": 0.014632196953182063,
+        "min_child_samples": 17,
+        "n_estimators": 152,
+        "num_leaves": 47,
+        "reg_lambda": 7.26118198611599
+      },
+      "pr_auc_interna": 0.39579948371706464
+    }
+  ],
+  "segundos_cv": 366.1,
+  "params": {
+    "cat_smooth": 15.646172845245513,
+    "colsample_bytree": 0.681814801189647,
+    "gamma": 0.5,
+    "learning_rate": 0.02139693512407702,
+    "min_child_samples": 21,
+    "n_estimators": 394,
+    "num_leaves": 5,
+    "reg_lambda": 0.7064515131755322
+  },
+  "pr_auc_interna_final": 0.3840314983794036,
+  "n_combinaciones": 60,
+  "segundos_busqueda_final": 83.6,
+  "segundos_temporal": 1.0
+}

@@ -1,0 +1,7 @@
+﻿ambito,franja_gruesa,n,graves,pct_grave,pct_grave_lo,pct_grave_hi,pct_complemento,dif_interna_pp,dif_interna_lo,dif_interna_hi,q_interno,etiqueta_interna,lift,pct_resto_pais,dif_arica_pp,dif_arica_lo,dif_arica_hi,q_arica,etiqueta_arica,estable_periodos
+Arica,Mañana (06-11 h),1606,184,11.45704,9.99044,13.10758,11.87265,-0.41561,-2.17684,1.4694,0.65697,sin diferencia clara,0.97393,9.19688,2.26016,0.78215,3.92049,0.00524,más grave que el resto del país,sí
+Arica,Tarde (12-20 h),2937,316,10.75928,9.68945,11.93162,12.68797,-1.92869,-3.5361,-0.31424,0.02883,menos grave que el resto,0.91461,9.18906,1.57022,0.49271,2.74941,0.00524,más grave que el resto del país,sí
+Arica,Noche y madrugada (21-05 h),1586,221,13.93443,12.31706,15.72608,11.00594,2.92848,1.05618,4.92341,0.00549,más grave que el resto,1.18452,13.44489,0.48953,-1.14851,2.29929,0.57228,sin diferencia clara,sí
+País,Mañana (06-11 h),98802,9123,9.23362,9.05469,9.41572,10.30273,-1.06911,-1.28208,-0.85407,0.0,menos grave que el resto,0.92195,,,,,,,
+País,Tarde (12-20 h),199671,18394,9.21215,9.08609,9.33979,10.97071,-1.75856,-1.95481,-1.56266,0.0,menos grave que el resto,0.91981,,,,,,,
+País,Noche y madrugada (21-05 h),69054,9292,13.45614,13.20364,13.7127,9.21926,4.23688,3.96368,4.51344,0.0,más grave que el resto,1.34356,,,,,,,

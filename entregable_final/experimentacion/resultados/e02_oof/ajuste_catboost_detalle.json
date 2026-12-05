@@ -1,0 +1,59 @@
+{
+  "clave": "catboost_detalle",
+  "params": {
+    "depth": 6,
+    "iterations": 613,
+    "l2_leaf_reg": 1.8891200276189386,
+    "learning_rate": 0.030398696602619617
+  },
+  "pr_auc_validacion_pais": 0.3927101630861235,
+  "candidatos": [
+    {
+      "depth": 5,
+      "iterations": 635,
+      "l2_leaf_reg": 17.25471657328035,
+      "learning_rate": 0.10790061933340454
+    },
+    {
+      "depth": 3,
+      "iterations": 220,
+      "l2_leaf_reg": 1.5958237752949744,
+      "learning_rate": 0.02864339657822303
+    },
+    {
+      "depth": 5,
+      "iterations": 658,
+      "l2_leaf_reg": 13.39433470675048,
+      "learning_rate": 0.0798261175712336
+    },
+    {
+      "depth": 6,
+      "iterations": 330,
+      "l2_leaf_reg": 1.0636066512540283,
+      "learning_rate": 0.18661212048851336
+    },
+    {
+      "depth": 6,
+      "iterations": 613,
+      "l2_leaf_reg": 1.8891200276189386,
+      "learning_rate": 0.030398696602619617
+    },
+    {
+      "depth": 3,
+      "iterations": 360,
+      "l2_leaf_reg": 2.4878734419814426,
+      "learning_rate": 0.06695552617031866
+    }
+  ],
+  "puntajes": [
+    0.3913141733954454,
+    0.36424290384381763,
+    0.39155293058709684,
+    0.3867261559559595,
+    0.3927101630861235,
+    0.3843576086548576
+  ],
+  "n_ajuste": 80000,
+  "n_validacion": 57824,
+  "segundos": 410.4
+}

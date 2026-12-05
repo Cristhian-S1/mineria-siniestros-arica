@@ -1,0 +1,34 @@
+{
+  "id": "C27",
+  "vista": "nacional_base",
+  "columnas": [
+    "hora",
+    "mes",
+    "dia_semana",
+    "zona",
+    "region",
+    "comuna",
+    "en_ruta",
+    "periodo_covid"
+  ],
+  "algoritmo": "lightgbm",
+  "tratamiento": "sin_corregir",
+  "datos": "pais_mas_arica",
+  "opciones": {},
+  "params": {
+    "cat_smooth": 7.790698667460367,
+    "colsample_bytree": 0.6999304858576277,
+    "learning_rate": 0.011500412753684741,
+    "min_child_samples": 24,
+    "n_estimators": 289,
+    "num_leaves": 47,
+    "reg_lambda": 0.11400863701127326
+  },
+  "ajuste_pais": {
+    "clave": "lightgbm_base",
+    "pr_auc_validacion_pais": 0.1719240519663848,
+    "segundos": 55.2
+  },
+  "n_filas_pais": 289118,
+  "segundos": 20.9
+}

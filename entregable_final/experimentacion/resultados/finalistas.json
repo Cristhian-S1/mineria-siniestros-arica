@@ -1,0 +1,570 @@
+{
+  "clasificacion": [
+    {
+      "id": "R2_C03",
+      "origen": "C03",
+      "categoria": "despues_del_hecho",
+      "rol": "ganador",
+      "vista": "arica_base+parte+detalle",
+      "datos": "arica",
+      "algoritmo": "hgb",
+      "tratamiento": "sin_corregir",
+      "params": {
+        "l2_regularization": 0.001158417231054399,
+        "learning_rate": 0.021930986997479973,
+        "max_iter": 141,
+        "max_leaf_nodes": 10,
+        "min_samples_leaf": 17
+      },
+      "opciones": {},
+      "calibrar_interno": false,
+      "submuestreo_pais": null,
+      "calibracion": null,
+      "umbral": 0.2007891078192413,
+      "valor_cv": 0.3887456594177517,
+      "n_combinaciones": 60
+    },
+    {
+      "id": "R2_C27",
+      "origen": "C27",
+      "categoria": "antes_del_hecho",
+      "rol": "ganador",
+      "vista": "nacional_base",
+      "datos": "pais_mas_arica",
+      "algoritmo": "lightgbm",
+      "tratamiento": "sin_corregir",
+      "params": {
+        "cat_smooth": 16.834367653595876,
+        "colsample_bytree": 0.6179924598744779,
+        "learning_rate": 0.021535381457547638,
+        "min_child_samples": 36,
+        "n_estimators": 492,
+        "num_leaves": 18,
+        "reg_lambda": 0.05130551760589835
+      },
+      "opciones": {},
+      "calibrar_interno": false,
+      "submuestreo_pais": null,
+      "calibracion": null,
+      "umbral": 0.12285139694881365,
+      "valor_cv": 0.1723768719622877,
+      "n_combinaciones": 60
+    },
+    {
+      "id": "R2_C24",
+      "origen": "C24",
+      "categoria": "nacional",
+      "rol": "ganador",
+      "vista": "nacional_detalle+composicion",
+      "datos": "pais_mas_arica",
+      "algoritmo": "lightgbm",
+      "tratamiento": "sin_corregir",
+      "params": {
+        "cat_smooth": 5.802340537116705,
+        "colsample_bytree": 0.5477050582452057,
+        "learning_rate": 0.03037006133742824,
+        "min_child_samples": 71,
+        "n_estimators": 315,
+        "num_leaves": 40,
+        "reg_lambda": 0.8287522363768158
+      },
+      "opciones": {},
+      "calibrar_interno": false,
+      "submuestreo_pais": null,
+      "calibracion": null,
+      "umbral": 0.20584089726747862,
+      "valor_cv": 0.4115279227241186,
+      "n_combinaciones": 60
+    },
+    {
+      "id": "R2_C14",
+      "origen": "C14",
+      "categoria": "interpretable",
+      "rol": "ganador",
+      "vista": "arica_base+parte+detalle",
+      "datos": "arica",
+      "algoritmo": "ebm",
+      "tratamiento": "sin_corregir",
+      "params": {
+        "learning_rate": 0.005272692318851594,
+        "max_bins": 256,
+        "min_samples_leaf": 43
+      },
+      "opciones": {},
+      "calibrar_interno": false,
+      "submuestreo_pais": null,
+      "calibracion": null,
+      "umbral": 0.18872639401923827,
+      "valor_cv": 0.3915538459683662,
+      "n_combinaciones": 60
+    },
+    {
+      "id": "R2_C09",
+      "origen": "C09",
+      "categoria": "despues_del_hecho",
+      "rol": "segundo",
+      "vista": "arica_base+parte+detalle+asimetria_masa",
+      "datos": "arica",
+      "algoritmo": "hgb",
+      "tratamiento": "sin_corregir",
+      "params": {
+        "l2_regularization": 0.001158417231054399,
+        "learning_rate": 0.021930986997479973,
+        "max_iter": 141,
+        "max_leaf_nodes": 10,
+        "min_samples_leaf": 17
+      },
+      "opciones": {},
+      "calibrar_interno": false,
+      "submuestreo_pais": null,
+      "calibracion": null,
+      "umbral": 0.1477214296182656,
+      "valor_cv": 0.3913725903940573,
+      "n_combinaciones": 60
+    },
+    {
+      "id": "R2_C26",
+      "origen": "C26",
+      "categoria": "nacional",
+      "rol": "segundo",
+      "vista": "nacional_detalle+composicion",
+      "datos": "pais_mas_arica",
+      "algoritmo": "lightgbm",
+      "tratamiento": "sin_corregir",
+      "params": {
+        "cat_smooth": 2.1526280972215273,
+        "colsample_bytree": 0.522613644455269,
+        "learning_rate": 0.02650113770745898,
+        "min_child_samples": 91,
+        "n_estimators": 466,
+        "num_leaves": 27,
+        "reg_lambda": 0.026730883107816707
+      },
+      "opciones": {},
+      "calibrar_interno": false,
+      "submuestreo_pais": 4,
+      "calibracion": {
+        "metodo": "platt",
+        "a": 1.02426210779331,
+        "b": 0.8638307219263504
+      },
+      "umbral": 0.24999740181951996,
+      "valor_cv": 0.41096002650042623,
+      "n_combinaciones": 60
+    }
+  ],
+  "clustering": [
+    {
+      "id": "R2_K03",
+      "origen": "K03",
+      "vista": "tiempo_tipo",
+      "algoritmo": "kmodes",
+      "k_o_eps": "7",
+      "criterio": "tipología estable con mayor V de Cramér corregido",
+      "entrenamiento": {
+        "silueta": 0.2226958168,
+        "ari_medio": 0.9959488633,
+        "ari_minimo": 0.9555692757,
+        "rango_pct": 25.0142426955,
+        "cramer_v": 0.176782497,
+        "cramer_v_corregido": 0.1733037448,
+        "pct_ruido": 0.0
+      }
+    },
+    {
+      "id": "R2_K05",
+      "origen": "K05",
+      "vista": "tipo_causa_vehiculos",
+      "algoritmo": "kprototypes",
+      "k_o_eps": "6_g0.5",
+      "criterio": "segunda tipología estable por V corregido",
+      "entrenamiento": {
+        "silueta": 0.1311302847,
+        "ari_medio": 0.98442139,
+        "ari_minimo": 0.8542198732,
+        "rango_pct": 13.0060772279,
+        "cramer_v": 0.148935482,
+        "cramer_v_corregido": 0.1454857512,
+        "pct_ruido": 0.0
+      }
+    },
+    {
+      "id": "K12_250",
+      "origen": "K12",
+      "vista": "hexagonos",
+      "algoritmo": "gi_estrella_fdr",
+      "k_o_eps": "250",
+      "criterio": "hot spots Gi*: lado con mayor estabilidad temporal",
+      "entrenamiento": {
+        "ari_medio": null,
+        "rango_pct": null,
+        "cramer_v": null,
+        "rho_temporal": 0.24866587831720813,
+        "calientes_tasa": 3,
+        "calientes_conteo": 21
+      }
+    }
+  ],
+  "reglas": [
+    {
+      "id": "F1_R03",
+      "origen": "R03",
+      "variante": "R03_n0_wilson_inf_j0.3_m10",
+      "datos": "Arica",
+      "items": "items_simples",
+      "metodo": "seleccion",
+      "filtros": {
+        "lift_percentil": null,
+        "max_antecedente": 2,
+        "max_jaccard": 0.3,
+        "max_reglas": 10,
+        "min_anios": 4,
+        "min_conf": 0.25,
+        "min_conf_base": 0.25,
+        "min_graves": 0,
+        "min_lift": 1.5,
+        "min_n_antecedente": 0,
+        "min_soporte": 0.005,
+        "orden": "wilson_inf",
+        "q_max": 0.05
+      },
+      "criterio": "mayor PR-AUC de CV como clasificador entre las variantes con <= 25 reglas; empate (IC pareado con 0) al de menos reglas; reglas publicables (n >= 10 y sin grupos de 1 a 9 por resta)",
+      "tasa_base_entrenamiento": 0.117683,
+      "entrenamiento": {
+        "n_reglas": 4,
+        "lift_mediano": 2.640909,
+        "conf_mediana": 0.31079,
+        "soporte_min_n": 141,
+        "pct_se_repite": 100.0,
+        "pr_auc_cv": 0.232649,
+        "sd_cv": 0.027158,
+        "pr_auc_cv_sin_privacidad": 0.232649,
+        "estabilidad": 0.495,
+        "dif_pr_auc_vs_c01": -0.117223,
+        "ic_dif_vs_c01": [
+          -0.149751,
+          -0.085994
+        ],
+        "supera_base_tipo": false,
+        "dif_pr_auc_vs_base_tipo": 0.002543,
+        "ic_dif_vs_base_tipo": [
+          -0.011424,
+          0.017825
+        ],
+        "dif_pr_auc_vs_ref": 0.009209,
+        "ic_dif_vs_ref": [
+          -0.020511,
+          0.036618
+        ]
+      },
+      "reglas": [
+        {
+          "antecedente": "tipo=ATROPELLO",
+          "n_antecedente": 505,
+          "confianza": 0.330693,
+          "ic_inf": 0.291074,
+          "ic_sup": 0.372869,
+          "lift": 2.810031,
+          "anios_lift_mayor_1": 5
+        },
+        {
+          "antecedente": "vehiculo=dos_ruedas",
+          "n_antecedente": 210,
+          "confianza": 0.309524,
+          "ic_inf": 0.250889,
+          "ic_sup": 0.375002,
+          "lift": 2.630148,
+          "anios_lift_mayor_1": 5
+        },
+        {
+          "antecedente": "tipo=VOLCADURA + vehiculo=liviano",
+          "n_antecedente": 232,
+          "confianza": 0.301724,
+          "ic_inf": 0.246284,
+          "ic_sup": 0.363624,
+          "lift": 2.563871,
+          "anios_lift_mayor_1": 5
+        },
+        {
+          "antecedente": "franja=tarde + tipo=VOLCADURA",
+          "n_antecedente": 141,
+          "confianza": 0.312057,
+          "ic_inf": 0.241421,
+          "ic_sup": 0.392662,
+          "lift": 2.651671,
+          "anios_lift_mayor_1": 5
+        }
+      ]
+    },
+    {
+      "id": "F2_R07",
+      "origen": "R07",
+      "variante": "R07_p2_n100_m25",
+      "datos": "Arica",
+      "items": "items_composicion",
+      "metodo": "subgrupos",
+      "filtros": {
+        "max_subgrupos": 25,
+        "min_graves": 10,
+        "min_n": 100,
+        "profundidad": 2
+      },
+      "criterio": "mayor PR-AUC de CV como clasificador entre las variantes con <= 25 reglas; empate (IC pareado con 0) al de menos reglas; reglas publicables (n >= 10 y sin grupos de 1 a 9 por resta)",
+      "tasa_base_entrenamiento": 0.117683,
+      "entrenamiento": {
+        "n_reglas": 25,
+        "lift_mediano": 2.45628,
+        "conf_mediana": 0.289062,
+        "soporte_min_n": 224,
+        "pct_se_repite": 100.0,
+        "pr_auc_cv": 0.274722,
+        "sd_cv": 0.03687,
+        "pr_auc_cv_sin_privacidad": 0.274722,
+        "estabilidad": 0.730782,
+        "dif_pr_auc_vs_c01": -0.089177,
+        "ic_dif_vs_c01": [
+          -0.118933,
+          -0.060013
+        ],
+        "supera_base_tipo": true,
+        "dif_pr_auc_vs_base_tipo": 0.030589,
+        "ic_dif_vs_base_tipo": [
+          0.013035,
+          0.049122
+        ],
+        "dif_pr_auc_vs_ref": 0.037254,
+        "ic_dif_vs_ref": [
+          0.008482,
+          0.064614
+        ]
+      },
+      "reglas": [
+        {
+          "antecedente": "tipo=ATROPELLO",
+          "n_antecedente": 505,
+          "confianza": 0.330693,
+          "ic_inf": 0.291074,
+          "ic_sup": 0.372869,
+          "lift": 2.810031,
+          "anios_lift_mayor_1": 5
+        },
+        {
+          "antecedente": "n_vehiculos=1",
+          "n_antecedente": 1790,
+          "confianza": 0.17486,
+          "ic_inf": 0.157965,
+          "ic_sup": 0.193148,
+          "lift": 1.485858,
+          "anios_lift_mayor_1": 5
+        },
+        {
+          "antecedente": "n_vehiculos=1 + tipo=ATROPELLO",
+          "n_antecedente": 480,
+          "confianza": 0.329167,
+          "ic_inf": 0.28863,
+          "ic_sup": 0.372416,
+          "lift": 2.797061,
+          "anios_lift_mayor_1": 5
+        },
+        {
+          "antecedente": "n_vehiculos=1 + sexo=MASCULINO",
+          "n_antecedente": 1538,
+          "confianza": 0.179454,
+          "ic_inf": 0.161082,
+          "ic_sup": 0.199423,
+          "lift": 1.524891,
+          "anios_lift_mayor_1": 5
+        },
+        {
+          "antecedente": "sexo=MASCULINO + tipo=ATROPELLO",
+          "n_antecedente": 416,
+          "confianza": 0.34375,
+          "ic_inf": 0.299725,
+          "ic_sup": 0.390634,
+          "lift": 2.920981,
+          "anios_lift_mayor_1": 5
+        },
+        {
+          "antecedente": "tipo=ATROPELLO + zona=URBANA",
+          "n_antecedente": 469,
+          "confianza": 0.315565,
+          "ic_inf": 0.275148,
+          "ic_sup": 0.358979,
+          "lift": 2.681482,
+          "anios_lift_mayor_1": 5
+        },
+        {
+          "antecedente": "tipo=ATROPELLO + vehiculo=liviano",
+          "n_antecedente": 441,
+          "confianza": 0.326531,
+          "ic_inf": 0.284425,
+          "ic_sup": 0.371632,
+          "lift": 2.774661,
+          "anios_lift_mayor_1": 5
+        },
+        {
+          "antecedente": "servicio=particular + tipo=ATROPELLO",
+          "n_antecedente": 405,
+          "confianza": 0.330864,
+          "ic_inf": 0.286816,
+          "ic_sup": 0.37809,
+          "lift": 2.811486,
+          "anios_lift_mayor_1": 5
+        },
+        {
+          "antecedente": "n_vehiculos=1 + servicio=particular",
+          "n_antecedente": 1471,
+          "confianza": 0.172672,
+          "ic_inf": 0.154216,
+          "ic_sup": 0.192833,
+          "lift": 1.46726,
+          "anios_lift_mayor_1": 5
+        },
+        {
+          "antecedente": "dist_colegio=>300m",
+          "n_antecedente": 1874,
+          "confianza": 0.15635,
+          "ic_inf": 0.140611,
+          "ic_sup": 0.173495,
+          "lift": 1.328569,
+          "anios_lift_mayor_1": 5
+        },
+        {
+          "antecedente": "n_vehiculos=1 + vehiculo=liviano",
+          "n_antecedente": 1521,
+          "confianza": 0.163708,
+          "ic_inf": 0.145964,
+          "ic_sup": 0.183146,
+          "lift": 1.391093,
+          "anios_lift_mayor_1": 5
+        },
+        {
+          "antecedente": "dist_colegio=>300m + sexo=MASCULINO",
+          "n_antecedente": 1581,
+          "confianza": 0.160658,
+          "ic_inf": 0.143383,
+          "ic_sup": 0.179578,
+          "lift": 1.365174,
+          "anios_lift_mayor_1": 5
+        },
+        {
+          "antecedente": "tipo=ATROPELLO + ubicacion=TRAMO_DE_VIA_RECTA",
+          "n_antecedente": 256,
+          "confianza": 0.375,
+          "ic_inf": 0.317955,
+          "ic_sup": 0.435741,
+          "lift": 3.186525,
+          "anios_lift_mayor_1": 5
+        },
+        {
+          "antecedente": "tipo=VOLCADURA",
+          "n_antecedente": 384,
+          "confianza": 0.289062,
+          "ic_inf": 0.245987,
+          "ic_sup": 0.336316,
+          "lift": 2.45628,
+          "anios_lift_mayor_1": 5
+        },
+        {
+          "antecedente": "dist_colegio=>300m + n_vehiculos=1",
+          "n_antecedente": 911,
+          "confianza": 0.186608,
+          "ic_inf": 0.162644,
+          "ic_sup": 0.213204,
+          "lift": 1.585684,
+          "anios_lift_mayor_1": 5
+        },
+        {
+          "antecedente": "n_vehiculos=1 + zona=URBANA",
+          "n_antecedente": 1234,
+          "confianza": 0.168558,
+          "ic_inf": 0.148706,
+          "ic_sup": 0.190466,
+          "lift": 1.432301,
+          "anios_lift_mayor_1": 5
+        },
+        {
+          "antecedente": "sexo=MASCULINO + tipo=VOLCADURA",
+          "n_antecedente": 338,
+          "confianza": 0.295858,
+          "ic_inf": 0.249713,
+          "ic_sup": 0.346591,
+          "lift": 2.514024,
+          "anios_lift_mayor_1": 5
+        },
+        {
+          "antecedente": "simetria=multiple_con_vulnerable",
+          "n_antecedente": 360,
+          "confianza": 0.283333,
+          "ic_inf": 0.239262,
+          "ic_sup": 0.331979,
+          "lift": 2.407597,
+          "anios_lift_mayor_1": 5
+        },
+        {
+          "antecedente": "dist_colegio=>300m + servicio=particular",
+          "n_antecedente": 1408,
+          "confianza": 0.158381,
+          "ic_inf": 0.140243,
+          "ic_sup": 0.178377,
+          "lift": 1.345824,
+          "anios_lift_mayor_1": 5
+        },
+        {
+          "antecedente": "maxspeed=40-50 + tipo=ATROPELLO",
+          "n_antecedente": 301,
+          "confianza": 0.305648,
+          "ic_inf": 0.256325,
+          "ic_sup": 0.359869,
+          "lift": 2.597212,
+          "anios_lift_mayor_1": 5
+        },
+        {
+          "antecedente": "simetria=multiple_con_vulnerable + zona=URBANA",
+          "n_antecedente": 347,
+          "confianza": 0.279539,
+          "ic_inf": 0.234932,
+          "ic_sup": 0.328974,
+          "lift": 2.375354,
+          "anios_lift_mayor_1": 5
+        },
+        {
+          "antecedente": "motocicleta=1",
+          "n_antecedente": 224,
+          "confianza": 0.366071,
+          "ic_inf": 0.305738,
+          "ic_sup": 0.430921,
+          "lift": 3.110655,
+          "anios_lift_mayor_1": 5
+        },
+        {
+          "antecedente": "servicio=particular + tipo=VOLCADURA",
+          "n_antecedente": 277,
+          "confianza": 0.31769,
+          "ic_inf": 0.265675,
+          "ic_sup": 0.374692,
+          "lift": 2.699535,
+          "anios_lift_mayor_1": 5
+        },
+        {
+          "antecedente": "sexo=MASCULINO + simetria=multiple_con_vulnerable",
+          "n_antecedente": 304,
+          "confianza": 0.296053,
+          "ic_inf": 0.247538,
+          "ic_sup": 0.349657,
+          "lift": 2.515678,
+          "anios_lift_mayor_1": 5
+        },
+        {
+          "antecedente": "servicio=particular + simetria=multiple_con_vulnerable",
+          "n_antecedente": 323,
+          "confianza": 0.28483,
+          "ic_inf": 0.238363,
+          "ic_sup": 0.336354,
+          "lift": 2.420312,
+          "anios_lift_mayor_1": 5
+        }
+      ]
+    }
+  ]
+}

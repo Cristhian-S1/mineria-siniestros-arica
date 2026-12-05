@@ -10,6 +10,12 @@ script copia y agrega solo lo necesario, con estas reglas de privacidad:
   (``siniestros.privacidad.hexagonos``) y solo con el centro de la celda;
 - el porcentaje de graves de un hexágono queda vacío si tiene menos de 10
   siniestros;
+- ninguna tabla publica graves, porcentajes, intervalos, soporte, confianza
+  ni lift de un grupo con n < 10 (``privacidad.violaciones``); el script se
+  detiene si alguna lo hace;
+- las tablas ``nacional/`` son copias de ``experimentacion/resultados/e05_*``;
+  el mapa de hexágonos de Arica no lleva ni el % ni los graves de cada
+  hexágono;
 - la carpeta completa no pasa de 50 MB y no incluye ``modelo_final.joblib``.
 
 Uso, desde ``proyecto/``:
@@ -90,6 +96,32 @@ COPIAS = [
     ("reglas", "conteo_filtros.csv"),
     ("contexto", "comparacion_nacional.csv"),
     ("contexto", "pruebas_arica.csv"),
+]
+
+# Tablas de la experimentación (Arica frente al país) para las páginas 6 y 7.
+ORIGEN_NACIONAL = RAIZ_PROYECTO / "experimentacion" / "resultados"
+COPIAS_NACIONAL = [
+    "e05_tipo_grupo.csv",
+    "e05_tipo_detalle.csv",
+    "e05_zona.csv",
+    "e05_franja.csv",
+    "e05_hora_dia.csv",
+    "e05_region.csv",
+    "e05_descomposicion.csv",
+]
+HEXAGONOS_GI = "e05_hexagonos_arica.csv"
+RENOMBRE_GI = {
+    "es_caliente_tasa": "vecindario_caliente_gi",
+    "es_caliente_conteo": "vecindario_caliente_conteo_gi",
+    "es_frio_tasa": "vecindario_frio_gi",
+}
+COLUMNAS_HEXAGONOS_GI = [
+    "hex_id",
+    "lat_centro",
+    "lon_centro",
+    "n",
+    "etiqueta",
+    *RENOMBRE_GI.values(),
 ]
 
 
@@ -199,7 +231,7 @@ def exportar_zonas_densas() -> pd.DataFrame:
     """Hexágonos del clustering, con las reglas de privacidad reaplicadas."""
     tabla = leer_csv(config.RESULTADOS / "clustering" / "zonas_densas_hex.csv")
     tabla = tabla[tabla["n"] >= MINIMO_HEX].copy()
-    tabla["pct_grave"] = tabla["pct_grave"].where(tabla["n"] >= MINIMO_PCT_HEX)
+    tabla = privacidad.anular_si_n_chico(tabla, MINIMO_PCT_HEX)
     escribir_csv(tabla, DATOS_APP / "clustering" / "zonas_densas_hex.csv")
     return tabla
 
@@ -226,6 +258,21 @@ def exportar_curvas_pr() -> pd.DataFrame:
     ].round(5)
     escribir_csv(resultado, DATOS_APP / "clasificacion" / "curvas_pr.csv")
     return resultado
+
+
+def exportar_nacional() -> None:
+    """Copia las tablas ``e05_*`` de la experimentación a ``datos_app/nacional/``.
+
+    El mapa de hexágonos sale sin el % ni los graves de cada hexágono (la app
+    no los pinta) y con las clases Gi* renombradas: ``es_caliente_tasa`` era
+    verdadero aunque la etiqueta dijera «sin diferencia clara».
+    """
+    carpeta = DATOS_APP / "nacional"
+    for archivo in COPIAS_NACIONAL:
+        escribir_csv(leer_csv(ORIGEN_NACIONAL / archivo), carpeta / archivo)
+    hexagonos = leer_csv(ORIGEN_NACIONAL / HEXAGONOS_GI)
+    hexagonos = hexagonos.rename(columns=RENOMBRE_GI)[COLUMNAS_HEXAGONOS_GI]
+    escribir_csv(hexagonos, carpeta / HEXAGONOS_GI)
 
 
 def copiar_resultados() -> None:
@@ -262,6 +309,9 @@ def verificar() -> int:
                 pocos = tabla["n"] < MINIMO_PCT_HEX
                 if tabla.loc[pocos, "pct_grave"].notna().any():
                     raise ValueError(f"{archivo.name}: % de graves con n < 10")
+        chicas = privacidad.violaciones(tabla, MINIMO_PCT_HEX)
+        if chicas:
+            raise ValueError(f"{archivo.name}: {chicas}")
     hexagonos = leer_csv(DATOS_APP / "exploracion" / "hexagonos.csv")
     periodos = hexagonos[["anio_desde", "anio_hasta"]].drop_duplicates()
     if len(periodos) != 1:
@@ -279,6 +329,7 @@ def main() -> None:
     zonas = exportar_zonas_densas()
     curvas = exportar_curvas_pr()
     copiar_resultados()
+    exportar_nacional()
     total = verificar()
 
     print(f"Siniestros publicados: {len(siniestros)} filas")

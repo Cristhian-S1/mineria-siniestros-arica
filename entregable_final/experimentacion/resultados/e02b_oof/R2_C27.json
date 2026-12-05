@@ -1,0 +1,45 @@
+{
+  "id": "R2_C27",
+  "origen": "C27",
+  "categoria": "antes_del_hecho",
+  "vista": "nacional_base",
+  "datos": "pais_mas_arica",
+  "algoritmo": "lightgbm",
+  "tratamiento": "sin_corregir",
+  "descripcion": "LightGBM, antes del hecho nacional",
+  "opciones": {},
+  "n_busqueda": 60,
+  "espacio_extra": {},
+  "calibrar_interno": false,
+  "submuestreo_pais": null,
+  "max_filas_busqueda": null,
+  "columnas": [
+    "hora",
+    "mes",
+    "dia_semana",
+    "zona",
+    "region",
+    "comuna",
+    "en_ruta",
+    "periodo_covid"
+  ],
+  "params": {
+    "cat_smooth": 16.834367653595876,
+    "colsample_bytree": 0.6179924598744779,
+    "learning_rate": 0.021535381457547638,
+    "min_child_samples": 36,
+    "n_estimators": 492,
+    "num_leaves": 18,
+    "reg_lambda": 0.05130551760589835
+  },
+  "n_combinaciones": 60,
+  "busqueda_pais": {
+    "pr_auc_validacion_pais": 0.17318511298054595,
+    "n_ajuste": 231294,
+    "n_validacion": 57824,
+    "segundos": 196.0
+  },
+  "n_filas_pais": 289118,
+  "segundos_cv": 22.0,
+  "segundos_temporal": 3.7
+}

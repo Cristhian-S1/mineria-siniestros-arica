@@ -1,0 +1,49 @@
+{
+  "id": "SENS_R2_C24",
+  "base": "R2_C24",
+  "sin": [
+    "n_vehiculos",
+    "n_conductores_hombres"
+  ],
+  "columnas": [
+    "hora",
+    "mes",
+    "dia_semana",
+    "zona",
+    "region",
+    "comuna",
+    "en_ruta",
+    "periodo_covid",
+    "tipo_grupo",
+    "causa_grupo",
+    "ubicacion_grupo",
+    "bicicleta",
+    "motocicleta",
+    "tipo_detalle",
+    "causa_detalle",
+    "ubicacion_detalle",
+    "con_conductor",
+    "sexo_conductor",
+    "edad_conductor",
+    "edad_desconocida",
+    "vehiculo_grupo",
+    "simetria_vehicular",
+    "hay_pesado",
+    "hay_bus",
+    "hay_moto",
+    "hay_bici",
+    "servicio_grupo",
+    "edad_conductor_min",
+    "edad_conductor_max"
+  ],
+  "params": {
+    "cat_smooth": 5.802340537116705,
+    "colsample_bytree": 0.5477050582452057,
+    "learning_rate": 0.03037006133742824,
+    "min_child_samples": 71,
+    "n_estimators": 315,
+    "num_leaves": 40,
+    "reg_lambda": 0.8287522363768158
+  },
+  "segundos": 43.7
+}

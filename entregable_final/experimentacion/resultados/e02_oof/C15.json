@@ -1,0 +1,66 @@
+{
+  "id": "C15",
+  "vista": "arica_base+parte+detalle",
+  "columnas": [
+    "hora",
+    "mes",
+    "dia_semana",
+    "zona",
+    "comuna_grupo",
+    "en_ruta",
+    "periodo_covid",
+    "tipo_grupo",
+    "causa_grupo",
+    "ubicacion_grupo",
+    "bicicleta",
+    "motocicleta",
+    "tipo_detalle",
+    "causa_detalle",
+    "ubicacion_detalle"
+  ],
+  "algoritmo": "naive_bayes",
+  "tratamiento": "sin_corregir",
+  "datos": "arica",
+  "opciones": {},
+  "busqueda": {
+    "por_pliegue": [
+      {
+        "params": {
+          "alpha": 0.014936568554617643
+        },
+        "pr_auc_interna": 0.30227536244616976
+      },
+      {
+        "params": {
+          "alpha": 0.13292918943162169
+        },
+        "pr_auc_interna": 0.33740267131793994
+      },
+      {
+        "params": {
+          "alpha": 0.6358358856676253
+        },
+        "pr_auc_interna": 0.3132582274868425
+      },
+      {
+        "params": {
+          "alpha": 0.04335281794951567
+        },
+        "pr_auc_interna": 0.3398482300634475
+      },
+      {
+        "params": {
+          "alpha": 0.08179499475211674
+        },
+        "pr_auc_interna": 0.3397808606497595
+      }
+    ],
+    "mejor_promedio": {
+      "params": {
+        "alpha": 0.011527987128232402
+      },
+      "pr_auc_interna_media": 0.3263986395170403
+    }
+  },
+  "segundos": 11.5
+}

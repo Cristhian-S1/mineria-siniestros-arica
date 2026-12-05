@@ -22,7 +22,8 @@ El proyecto identifica los factores asociados a la gravedad de 6.129 siniestros 
 | `datos/procesados/` | Datos que generan los notebooks 01 a 03 |
 | `datos/diccionario_datos.md` | Definición de cada columna de los datos procesados |
 | `resultados/` | Tablas de resultados de los notebooks 04 a 07 y el modelo entrenado (`clasificacion/modelo_final.joblib`) |
-| `informe/` | Fuente del informe (`informe.md`), plantilla UTA (`formato_informe.docx`) y `figuras/`, que los notebooks vuelven a generar. `scripts/generar_informe.ps1` arma el `.docx` desde aquí (requiere Word) |
+| `informe/` | Fuente del informe (`informe.md`), plantilla UTA (`formato_informe.docx`) y `figuras/` (24 figuras: la 1 a la 21 las generan los notebooks y la 22 a la 24 vienen de `experimentacion/figuras/`). `scripts/generar_informe.ps1` arma el `.docx` desde aquí (requiere Word) |
+| `experimentacion/` | Experimentación ampliada (92 experimentos de clasificación, clustering y reglas, con datos de Arica y del país): código, notebooks `e01` a `e05`, resultados, figuras, pruebas y `REPORTE.md`. No incluye `experimentacion/datos/` (vistas nacionales con coordenadas por siniestro), que se regenera con `e01`; ver `experimentacion/README.md` |
 | `requirements.txt` | Versiones de las bibliotecas de Python |
 
 ## Notebooks
@@ -35,7 +36,7 @@ El proyecto identifica los factores asociados a la gravedad de 6.129 siniestros 
 6. `06_reglas.ipynb`: reglas de asociación hacia `grave = 1` con FP-Growth (RQ3). Genera `resultados/reglas/` y las figuras 18 y 19.
 7. `07_contexto_nacional.ipynb`: compara Arica con el Norte, el Centro-Sur y el país. Genera `resultados/contexto/` y las figuras 20 y 21.
 
-Todas las cifras del informe salen de estos notebooks. Toda operación aleatoria usa la semilla 42.
+Los notebooks generan las figuras 1 a 21 del informe; las figuras 22 a 24 (comparativo de clasificación, descomposición de la brecha con el país y horarios) vienen de la experimentación ampliada, en `experimentacion/`. Las cifras del informe salen de estos notebooks y de los resultados de `experimentacion/`. Toda operación aleatoria usa la semilla 42.
 
 ## Cómo reproducir
 
@@ -87,7 +88,7 @@ Desde esta carpeta:
 uv run --no-project --python 3.12 --with-requirements app/requirements.txt python -m streamlit run app/Inicio.py
 ```
 
-o, con el entorno de pip activado, `streamlit run app/Inicio.py`. La app se abre en el navegador (por defecto en `http://localhost:8501`). Tiene seis páginas: Inicio, Exploración, Clasificación, Clustering, Reglas y Conclusiones. No entrena modelos ni lee los datos crudos: solo lee `app/datos_app/`.
+o, con el entorno de pip activado, `streamlit run app/Inicio.py`. La app se abre en el navegador (por defecto en `http://localhost:8501`). Tiene ocho páginas: Inicio, Exploración, Clasificación, Clustering, Reglas y Conclusiones, más dos de la experimentación ampliada: la 6, «Gravedad por tipo, zona y horario», y la 7, «Arica y Parinacota frente al país», que leen las tablas de `app/datos_app/nacional/`. No entrena modelos ni lee los datos crudos: solo lee `app/datos_app/`.
 
 **Enlace de la app publicada:** pendiente de publicación. Las instrucciones para publicarla en Streamlit Community Cloud están en `app/README.md`.
 

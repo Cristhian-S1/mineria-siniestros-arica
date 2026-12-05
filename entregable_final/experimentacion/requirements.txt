@@ -1,0 +1,33 @@
+# Python 3.12. Ejecutar desde proyecto/:
+#   uv run --no-project --python 3.12 --with-requirements experimentacion/requirements.txt python -m pytest experimentacion/tests -q
+# Mismas versiones que requirements.txt, más las librerías de la experimentación.
+pandas==3.1.1
+numpy==2.5.4
+matplotlib==3.11.2
+scikit-learn==1.9.1
+shapely==2.2.0
+pyproj==3.8.0
+ipykernel==7.4.0
+nbconvert==7.17.2
+nbclient==0.11.0
+nbformat==5.11.1
+jupyter-core==5.9.1
+imbalanced-learn==0.14.2
+mlxtend==0.25.0
+scipy==1.18.1
+streamlit==1.67.0
+plotly==7.1.0
+pydeck==0.9.3
+joblib==1.6.0
+pytest==9.2.0
+# Experimentación
+pyarrow==26.0.1
+lightgbm==4.7.0
+catboost==1.2.10
+xgboost==3.4.1
+interpret-core==0.7.8
+kmodes==0.12.2
+pysubgroup==0.8.0
+esda==2.10.0
+libpysal==4.15.1
+optuna==5.1.0

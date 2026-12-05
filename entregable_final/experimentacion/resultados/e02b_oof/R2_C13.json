@@ -1,0 +1,88 @@
+{
+  "id": "R2_C13",
+  "origen": "C13",
+  "categoria": "interpretable",
+  "vista": "arica_base+parte+detalle",
+  "datos": "arica",
+  "algoritmo": "logistica",
+  "tratamiento": "sin_corregir",
+  "descripcion": "Logística L2 con interacciones de V*",
+  "opciones": {
+    "interacciones": [
+      [
+        "tipo_grupo",
+        "zona"
+      ],
+      [
+        "tipo_grupo",
+        "en_ruta"
+      ],
+      [
+        "tipo_detalle",
+        "ubicacion_detalle"
+      ]
+    ]
+  },
+  "n_busqueda": 60,
+  "espacio_extra": {},
+  "calibrar_interno": false,
+  "submuestreo_pais": null,
+  "max_filas_busqueda": null,
+  "columnas": [
+    "hora",
+    "mes",
+    "dia_semana",
+    "zona",
+    "comuna_grupo",
+    "en_ruta",
+    "periodo_covid",
+    "tipo_grupo",
+    "causa_grupo",
+    "ubicacion_grupo",
+    "bicicleta",
+    "motocicleta",
+    "tipo_detalle",
+    "causa_detalle",
+    "ubicacion_detalle"
+  ],
+  "busqueda_por_pliegue": [
+    {
+      "params": {
+        "C": 0.15876781526924
+      },
+      "pr_auc_interna": 0.3314738184170463
+    },
+    {
+      "params": {
+        "C": 0.2991469302130217
+      },
+      "pr_auc_interna": 0.37759359221972427
+    },
+    {
+      "params": {
+        "C": 0.2991469302130217
+      },
+      "pr_auc_interna": 0.3299300993442371
+    },
+    {
+      "params": {
+        "C": 0.4205156450913872
+      },
+      "pr_auc_interna": 0.37147734375289804
+    },
+    {
+      "params": {
+        "C": 0.19069966103000435
+      },
+      "pr_auc_interna": 0.37819276984589417
+    }
+  ],
+  "segundos_cv": 45.2,
+  "params": {
+    "C": 0.19069966103000435
+  },
+  "pr_auc_interna_final": 0.36240677408228783,
+  "n_combinaciones": 60,
+  "segundos_busqueda_final": 11.2,
+  "segundos_temporal": 0.2
+}

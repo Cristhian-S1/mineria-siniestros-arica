@@ -1,0 +1,37 @@
+{
+  "id": "C29",
+  "vista": "arica_base+parte+detalle",
+  "columnas": [
+    "hora",
+    "mes",
+    "dia_semana",
+    "zona",
+    "comuna_grupo",
+    "en_ruta",
+    "periodo_covid",
+    "tipo_grupo",
+    "causa_grupo",
+    "ubicacion_grupo",
+    "bicicleta",
+    "motocicleta",
+    "tipo_detalle",
+    "causa_detalle",
+    "ubicacion_detalle"
+  ],
+  "algoritmo": "hgb",
+  "tratamiento": "pesos_moderados",
+  "datos": "arica",
+  "opciones": {
+    "codificacion": "onehot",
+    "hora": "ciclica",
+    "peso_positivo": 3.0
+  },
+  "params": {
+    "l2_regularization": 0.001158417231054399,
+    "learning_rate": 0.021930986997479973,
+    "max_iter": 141,
+    "max_leaf_nodes": 10,
+    "min_samples_leaf": 17
+  },
+  "segundos": 2.6
+}

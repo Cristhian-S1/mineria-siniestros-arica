@@ -1,0 +1,18 @@
+﻿region,n,graves,pct_grave,pct_grave_lo,pct_grave_hi,pct_resto,dif_pp,dif_lo,dif_hi,q_valor,etiqueta,sensibilidad_registro_pct,es_arica
+Aysén del General Carlos Ibáñez del Campo,1977,263,13.30298,11.87691,14.87139,9.99754,3.30545,1.87603,4.87684,0.0,más grave que el resto del país,33.0626,False
+Ñuble,11707,1413,12.0697,11.49199,12.6723,9.94773,2.12198,1.53588,2.73248,0.0,más grave que el resto del país,21.33126,False
+Arica y Parinacota,6129,721,11.76375,10.98101,12.59438,9.98567,1.77808,0.98921,2.6144,1e-05,más grave que el resto del país,17.80632,True
+La Araucanía,26303,3054,11.61084,11.22929,12.00361,9.89233,1.71851,1.32391,2.12374,0.0,más grave que el resto del país,17.37219,False
+Libertador General Bernardo O'Higgins,25220,2846,11.28469,10.90008,11.6811,9.9218,1.3629,0.96534,1.77165,0.0,más grave que el resto del país,13.73642,False
+Biobío,38262,4141,10.82275,10.51539,11.13798,9.92149,0.90126,0.57723,1.23247,0.0,más grave que el resto del país,9.08388,False
+Los Ríos,9810,1034,10.54027,9.94798,11.16344,10.00092,0.53934,-0.06111,1.17016,0.09048,sin diferencia clara,5.39293,False
+Atacama,6456,679,10.51735,9.79236,11.2893,10.00634,0.51101,-0.22062,1.28908,0.17522,sin diferencia clara,5.10682,False
+Coquimbo,15665,1631,10.41175,9.94314,10.89976,9.99767,0.41408,-0.06498,0.91197,0.09727,sin diferencia clara,4.14173,False
+Los Lagos,23001,2191,9.52567,9.15301,9.91185,10.04801,-0.52234,-0.9084,-0.12344,0.01545,menos grave que el resto del país,0.0,False
+Valparaíso,39351,3719,9.45084,9.16575,9.74384,10.083,-0.63216,-0.93545,-0.32173,0.00013,menos grave que el resto del país,0.0,False
+Antofagasta,13365,1259,9.42013,8.93649,9.92708,10.03778,-0.61765,-1.1114,-0.10121,0.02606,menos grave que el resto del país,0.0,False
+Maule,32795,3073,9.37033,9.05968,9.6905,10.07851,-0.70818,-1.03529,-0.3723,8e-05,menos grave que el resto del país,0.0,False
+Metropolitana de Santiago,104145,9755,9.36675,9.19129,9.54521,10.27177,-0.90502,-1.11565,-0.69252,0.0,menos grave que el resto del país,0.0,False
+Magallanes y de la Antártica Chilena,4961,459,9.25217,8.47708,10.09031,10.02576,-0.77359,-1.55488,0.07018,0.08792,sin diferencia clara,0.0,False
+Tarapacá,8380,571,6.81384,6.29388,7.37338,10.09002,-3.27618,-3.80546,-2.70811,0.0,menos grave que el resto del país,0.0,False
+Todo el país,367527,36809,10.01532,9.91868,10.11279,,,,,,,,False

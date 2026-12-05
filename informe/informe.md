@@ -164,7 +164,7 @@ El contexto nacional es descriptivo. Se comparan cuatro ámbitos: Arica y Parina
 
 ### 3.4.5. Experimentación ampliada
 
-Después se hizo una etapa de experimentación más amplia, con 92 experimentos registrados: 51 de clasificación, 22 de clustering y 19 de reglas. En clasificación se agregaron LightGBM, CatBoost, Explainable Boosting Machine (EBM, un modelo aditivo interpretable), Naive Bayes y ensambles balanceados, variables del parte sin agrupar y de composición de los vehículos, y 13 tratamientos del desbalance (sección 4.1.5). En clustering se probaron k-modes, k-prototypes, la distancia de Gower, mezclas gaussianas y el estadístico Gi* de Getis-Ord sobre hexágonos, y la gravedad de los grupos se midió con el V de Cramér corregido. En reglas se agregó el descubrimiento de subgrupos (WRAcc). El contraste con el país se repitió por región, tipo, zona, franja y día, con control de falsos descubrimientos, y la diferencia de Arica se separó en la parte que viene de su mezcla de tipos y la que viene de la gravedad dentro de cada tipo.
+Después se hizo una experimentación más amplia, con 92 experimentos: 51 de clasificación, 22 de clustering y 19 de reglas. En clasificación se agregaron LightGBM, CatBoost, Explainable Boosting Machine (EBM, un modelo aditivo interpretable), Naive Bayes y ensambles balanceados, variables del parte sin agrupar y de composición de los vehículos, y 13 tratamientos del desbalance (sección 4.1.5). En clustering se probaron k-modes, k-prototypes, la distancia de Gower, mezclas gaussianas y el estadístico Gi* de Getis-Ord sobre hexágonos, y la gravedad de los grupos se midió con el V de Cramér corregido. En reglas se agregó el descubrimiento de subgrupos (WRAcc). El contraste con el país se repitió por región, tipo, zona, franja y día, con control de falsos descubrimientos, y la diferencia de Arica se separó en la parte que viene de su mezcla de tipos y la que viene de la gravedad dentro de cada tipo.
 
 ## 3.5. Diseño experimental
 
@@ -174,7 +174,7 @@ Después se hizo una etapa de experimentación más amplia, con 92 experimentos 
 
 **Comprobación temporal.** Como la partición mezcla los años, se agrega un experimento aparte: el modelo elegido se entrena con todos los siniestros de 2020-2023 (4.717) y se evalúa con todos los de 2024 (1.412, 143 graves). Así se ve qué pasaría al aplicar el modelo a un año nuevo.
 
-**Experimentación ampliada.** Para entrenar con datos del país se construyó una base nacional con los 367.527 siniestros de 2020-2024, con las mismas reglas de integración y de fuga que la de Arica, pero sin OSM. Arica conserva su partición, y el resto del país se divide 80/20 estratificando por año y gravedad, con semilla 42 (289.118 siniestros de entrenamiento y 72.280 de prueba). Todo se elige con la validación cruzada de 5 pliegues sobre el entrenamiento de Arica; los datos del país se agregan solo al lado de ajuste de cada pliegue, y los hiperparámetros de los modelos nacionales se buscan en el 80/20 del resto del país. Hubo una ronda corta para muchos candidatos y otra de 60 combinaciones para los diez mejores. La comprobación temporal de esta etapa valida con los 1.129 siniestros de 2024 del entrenamiento (114 graves), sin tocar la prueba.
+**Experimentación ampliada.** Para entrenar con datos del país se construyó una base nacional con los 367.527 siniestros de 2020-2024, con las mismas reglas de integración y de fuga que la de Arica, pero sin OSM. Arica conserva su partición, y el resto del país se divide 80/20 estratificando por año y gravedad, con semilla 42 (289.118 siniestros de entrenamiento y 72.280 de prueba). Todo se elige con la validación cruzada de 5 pliegues sobre el entrenamiento de Arica, y los datos del país se agregan solo al lado de ajuste de cada pliegue. Hubo una ronda corta para muchos candidatos y otra de 60 combinaciones (40 en CatBoost) para los diez mejores. La comprobación temporal de esta etapa valida con los 1.129 siniestros de 2024 del entrenamiento (114 graves), sin tocar la prueba.
 
 Los finalistas y sus umbrales se escribieron en un archivo congelado (`finalistas.json`) antes de abrir la prueba, que en clasificación se abrió una sola vez. Las diferencias con el modelo de la sección 4.1.3 se miden con un bootstrap pareado, y una mejora se llama clara solo si el intervalo del 95 % excluye el 0.
 
@@ -275,25 +275,25 @@ Los errores de la prueba se concentran en los tipos comunes (Figura 5). El model
 
 El HGB de la sección 4.1.3 sigue siendo el modelo de referencia. Con el protocolo de la experimentación ampliada (sección 3.5) obtiene 0,380 en validación cruzada y 0,333 en la comprobación temporal, que aquí usa solo el 2024 del entrenamiento y no se compara con la Tabla 6. La Tabla 7 y la Figura 6 lo comparan con los seis finalistas.
 
-**Tabla 7.** Finalistas de la experimentación ampliada frente al modelo de referencia. Δ: diferencia pareada de PR-AUC con su intervalo del 95 %; en negrita, las diferencias claras.
+**Tabla 7.** Finalistas de la experimentación ampliada frente al modelo de referencia. En CV, la PR-AUC es la media de los 5 pliegues, y Δ (IC 95 %) sale del bootstrap pareado sobre las predicciones fuera de pliegue reunidas (referencia 0,356; C24 0,408), así que no es la resta de las medias. En negrita, las diferencias claras.
 
 | Modelo | CV: PR-AUC; Δ | Temporal 2024: Δ | Prueba: PR-AUC (IC 95 %) | Prueba: Δ | ROC prueba |
 |----------------|----------------|----------------|----------------|----------------|-----:|
 | Referencia: HGB, `base + osm + parte` | 0,380 | 0,333 (valor) | 0,375 (0,302-0,461) | — | 0,816 |
 | C24: LightGBM con datos del país | 0,412; **+0,052 [0,021; 0,078]** | +0,007 [−0,056; 0,070] | 0,414 (0,339-0,499) | +0,039 [−0,019; 0,094] | 0,824 |
 | C26: igual a C24, país submuestreado 1:4 y calibrado | 0,411; **+0,051 [0,022; 0,076]** | +0,013 [−0,052; 0,073] | 0,417 (0,345-0,502) | +0,042 [−0,010; 0,091] | 0,831 |
-| C09: HGB de Arica, detalle del parte y asimetría de masa | 0,391; +0,011 [−0,006; 0,027] | −0,012 [−0,057; 0,029] | 0,404 (0,332-0,489) | +0,029 [−0,005; 0,062] | 0,821 |
+| C09: HGB de Arica, detalle del parte y asimetría de masa | 0,391; +0,011 [−0,005; 0,027] | −0,012 [−0,057; 0,029] | 0,404 (0,332-0,489) | +0,029 [−0,005; 0,062] | 0,821 |
 | C03: HGB de Arica, detalle del parte | 0,389; +0,009 [−0,006; 0,025] | +0,017 [−0,032; 0,057] | 0,402 (0,329-0,488) | +0,027 [−0,005; 0,057] | 0,818 |
-| C14: EBM, detalle del parte | 0,392; +0,012 [−0,012; 0,033] | −0,025 [−0,089; 0,035] | 0,365 (0,296-0,445) | −0,011 [−0,060; 0,037] | 0,795 |
+| C14: EBM, detalle del parte | 0,392; +0,011 [−0,012; 0,033] | −0,025 [−0,089; 0,035] | 0,365 (0,296-0,445) | −0,011 [−0,060; 0,037] | 0,795 |
 | C27: LightGBM con datos del país, antes del hecho | 0,172; **−0,191 [−0,230; −0,155]** | **−0,197 [−0,283; −0,117]** | 0,166 (0,131-0,219) | **−0,209 [−0,286; −0,133]** | 0,582 |
 
 ![Figura 6. Diferencia de PR-AUC de cada finalista contra el modelo de referencia en validación cruzada, en la comprobación temporal y en la prueba, con intervalos pareados del 95 %.](figuras/fig22_comparativo_clasificacion.png)
 
-El resultado principal de esta etapa es C24, un LightGBM entrenado con los siniestros del país y de Arica, con el detalle del parte y la composición de vehículos. Su mejora es clara en validación cruzada (+0,052 [0,021; 0,078]), pero no se confirma en la comprobación temporal (+0,007 [−0,056; 0,070]) ni en la prueba (+0,039 [−0,019; 0,094]): en ambos casos el intervalo incluye el 0. Lo mismo ocurre con C26. Los modelos con solo datos de Arica no se separan del de referencia en ningún nivel. Con 144 graves en la prueba, el intervalo de la PR-AUC mide unos ±0,08, y una ganancia de 0,04 no se puede confirmar. Por eso la conclusión es acotada: con estas fuentes y los candidatos probados, la PR-AUC de Arica se queda cerca de 0,40. El modelo que solo usa lugar, fecha, hora y vía (C27) empeora claramente en los tres niveles y queda cerca del azar en la prueba (0,166 frente a 0,118).
+El resultado principal de esta etapa es C24, un LightGBM entrenado con los siniestros del país y de Arica, con el detalle del parte y la composición de vehículos. Su mejora es clara en validación cruzada (+0,052 [0,021; 0,078]), pero no se confirma en la comprobación temporal (+0,007 [−0,056; 0,070]) ni en la prueba (+0,039 [−0,019; 0,094]): en ambos casos el intervalo incluye el 0. Lo mismo ocurre con C26. Los modelos con solo datos de Arica no se separan del de referencia en ningún nivel. Como la prueba tiene poca potencia (sección 7.3), la conclusión es acotada: con estas fuentes y los candidatos probados, la PR-AUC de Arica se queda cerca de 0,40. El modelo que solo usa lugar, fecha, hora y vía (C27) empeora claramente en los tres niveles y queda cerca del azar en la prueba (0,166 frente a 0,118).
 
-La Tabla 8 resume los 13 tratamientos del desbalance, aplicados dentro de cada pliegue y comparados con la misma vista sin corregir. Ninguno mejora de forma clara, y tres empeoran claramente. Los que suben el recall con umbral 0,5 empeoran el Brier. Con datos del país pasa lo mismo: C26, que submuestrea 1:4 los no graves y recalibra, queda igual que C24 (0,411 frente a 0,412).
+La Tabla 8 resume los 13 tratamientos del desbalance, aplicados dentro de cada pliegue y comparados con la misma vista sin corregir. Ninguno mejora de forma clara, y tres empeoran claramente. Con datos del país pasa lo mismo: C26, que submuestrea 1:4 los no graves y recalibra, queda igual que C24 (0,411 frente a 0,412).
 
-**Tabla 8.** Tratamientos del desbalance en validación cruzada (HGB salvo donde se indica, vista `base + parte` con detalle). Δ: diferencia pareada contra «sin corregir»; en negrita, las diferencias claras.
+**Tabla 8.** Tratamientos del desbalance en validación cruzada (HGB salvo donde se indica, vista `base + parte` con detalle). PR-AUC y Δ contra «sin corregir» se calculan como en la Tabla 7.
 
 | Tratamiento | PR-AUC | Δ (IC 95 %) | Recall con umbral 0,5 | Brier |
 |----------------------------|-----:|----------------|-----:|-----:|
@@ -302,12 +302,12 @@ La Tabla 8 resume los 13 tratamientos del desbalance, aplicados dentro de cada p
 | Pesos moderados (3:1) | 0,385 | −0,003 [−0,011; 0,005] | 0,430 | 0,108 |
 | LightGBM con pérdida focal y calibración | 0,390 | +0,004 [−0,011; 0,019] | 0,118 | 0,089 |
 | Sobremuestreo aleatorio 0,3 | 0,382 | −0,006 [−0,019; 0,008] | 0,291 | 0,097 |
-| SMOTENC parcial 0,2 | 0,363 | −0,011 [−0,026; 0,005] | 0,132 | 0,091 |
+| SMOTENC parcial 0,2 | 0,363 | −0,011 [−0,026; 0,004] | 0,132 | 0,091 |
 | SMOTENC parcial 0,4 | 0,340 | **−0,035 [−0,056; −0,013]** | 0,250 | 0,104 |
 | Submuestreo 1:1 | 0,349 | **−0,026 [−0,045; −0,006]** | 0,669 | 0,188 |
 | Submuestreo 1:2 | 0,372 | −0,012 [−0,030; 0,006] | 0,504 | 0,124 |
 | Submuestreo 1:4 | 0,383 | −0,008 [−0,020; 0,005] | 0,248 | 0,094 |
-| ENN | 0,382 | −0,002 [−0,018; 0,014] | 0,371 | 0,097 |
+| ENN | 0,382 | −0,002 [−0,017; 0,014] | 0,371 | 0,097 |
 | Instance Hardness Threshold | 0,277 | **−0,098 [−0,131; −0,066]** | 0,939 | 0,511 |
 | SMOTE + Tomek 0,3 | 0,376 | −0,007 [−0,021; 0,009] | 0,135 | 0,091 |
 | EasyEnsemble | 0,377 | −0,011 [−0,026; 0,003] | 0,692 | 0,186 |
@@ -351,7 +351,7 @@ La Figura 10 agrega los siniestros de la ciudad en hexágonos de 250 m. Hay 355 
 
 ### 4.2.4. Tipologías de la experimentación ampliada
 
-Las tipologías nuevas separan la gravedad mejor que k-means, pero no mejor que agrupar por tipo de siniestro. La mejor, k-modes con siete grupos sobre la franja, el fin de semana y el tipo, tiene un V de Cramér corregido de 0,173 en el entrenamiento, frente a 0,091 del k-means; los cinco tipos, sin clustering, llegan a 0,291. En la prueba supera al k-means (+0,146 [0,032; 0,263]), pero la cifra es exploratoria (sección 7.2). Su valor es descriptivo: muestra perfiles horarios dentro de cada tipo. Con Gi* sobre los 124 hexágonos con 10 o más siniestros, solo 2 quedan en un vecindario con más graves de lo esperable, y ninguno se separa del resto por sí solo.
+Las tipologías nuevas separan la gravedad mejor que k-means, pero no mejor que agrupar por tipo de siniestro. La mejor, k-modes con siete grupos sobre la franja, el fin de semana y el tipo, tiene un V de Cramér corregido de 0,173 en el entrenamiento, frente a 0,091 del k-means; los cinco tipos, sin clustering, llegan a 0,291. En la prueba supera al k-means (+0,146 [0,032; 0,263]), pero la cifra es exploratoria (sección 7.2). Su valor es descriptivo: muestra perfiles horarios dentro de cada tipo. Con Gi* sobre los 124 hexágonos con 10 o más siniestros (la grilla de la Figura 10, pero solo con el entrenamiento; por eso no son 138), solo 2 quedan en un vecindario con más graves de lo esperable, y ninguno se separa del resto por sí solo.
 
 ## 4.3. RQ3: reglas asociadas a la gravedad y su repetición entre años
 
@@ -431,21 +431,21 @@ Los patrones de gravedad sí se repiten en los cuatro ámbitos (Figura 14). En t
 
 ![Figura 14. Porcentaje de siniestros graves por tipo de siniestro y por zona, en los cuatro ámbitos.](figuras/fig21_porcentaje_grave_tipo_zona.png)
 
-Arica tiene además otra mezcla de tipos: los atropellos son el 10,2 % de sus siniestros, frente al 6,9 % en el país. Con su mezcla de tipos y los porcentajes por tipo del país, Arica tendría 10,91 % de graves en lugar de 11,76 %. La experimentación ampliada repitió esta descomposición con intervalos y tres niveles de detalle (Tabla 13, Figura 15). Con cinco tipos, la mezcla explica 0,92 de los 1,78 puntos, cerca de la mitad; con más detalle explica menos, y al separar también por zona su aporte (0,22) no se distingue de cero. A ese nivel, la diferencia está en la gravedad dentro de cada combinación de tipo y zona, sobre todo en la ciudad, donde Arica supera al resto del país por 2,54 puntos (1,72 a 3,42) en 2020-2022 y en 2023-2024.
+Arica tiene además otra mezcla de tipos: los atropellos son el 10,2 % de sus siniestros, frente al 6,9 % en el país. Con su mezcla de tipos y los porcentajes por tipo del país, Arica tendría 10,91 % de graves en lugar de 11,76 %. La experimentación ampliada repitió esta descomposición con intervalos y tres niveles de detalle (Tabla 13, Figura 15). Con cinco tipos, la mezcla explica 0,92 de los 1,78 puntos, cerca de la mitad; con más detalle explica menos, y al separar también por zona su aporte (0,22) no se distingue de cero. A ese nivel, la diferencia está en la gravedad dentro de cada combinación de tipo y zona, sobre todo en la ciudad, donde Arica supera al resto del país por 2,54 puntos (1,72 a 3,42), diferencia que se mantiene en 2020-2022 y en 2023-2024.
 
 **Tabla 13.** Descomposición de la diferencia entre Arica (11,76 %) y el resto del país (9,99 %), en puntos porcentuales, con intervalos bootstrap del 95 %.
 
 | Nivel de detalle | Grupos | Por la mezcla de tipos | Por la gravedad dentro de cada grupo |
 |----------------|-----:|----------------|----------------|
-| Tipo | 5 | 0,92 (0,68-1,17) | 0,85 (0,08-1,64) |
-| Tipo detallado | 19 | 0,75 (0,48-1,02) | 1,03 (0,29-1,80) |
-| Tipo × zona | 10 | 0,22 (−0,06-0,50) | 1,55 (0,78-2,37) |
+| Tipo | 5 | 0,92 [0,68; 1,17] | 0,85 [0,08; 1,64] |
+| Tipo detallado | 19 | 0,75 [0,48; 1,02] | 1,03 [0,29; 1,80] |
+| Tipo × zona | 10 | 0,22 [−0,06; 0,50] | 1,55 [0,78; 2,37] |
 
 ![Figura 15. Descomposición de la diferencia de graves entre Arica y el resto del país con tipo y con tipo × zona: diferencia total, parte debida a la mezcla de siniestros y parte debida a la gravedad dentro de cada grupo (IC 95 %).](figuras/fig23_descomposicion_arica_pais.png)
 
 Por horario (Figura 16), en Arica la madrugada y la noche tienen más graves: 15,2 % entre las 00 y las 02 h y 13,9 % entre las 21 y las 23 h, aunque ninguna franja es claramente más grave que el resto de Arica. Frente al resto del país, solo la franja de 06 a 08 h es más grave (+3,29 puntos, 1,15 a 5,75; q = 0,013). Por día, el país tiene más graves el fin de semana, y Arica no: sus lunes, martes, jueves y viernes son más graves que los del resto del país (de +2,43 a +3,86 puntos), y sus sábados y domingos no se distinguen. Ninguna de las 56 combinaciones de día y franja de Arica se separa del resto de Arica.
 
-![Figura 16. Porcentaje de graves por bloque horario, franja de 3 horas y día de la semana, en Arica y en el país, con intervalos de Wilson del 95 %. El asterisco marca las diferencias claras de Arica con el resto del país (q < 0,05).](figuras/fig24_horarios_arica_pais.png)
+![Figura 16. Porcentaje de graves por bloque horario, franja de 3 horas y día de la semana, en Arica y en el país, con intervalos de Wilson del 95 %. Los tres bloques son post hoc y no se marcan. El asterisco marca las diferencias claras de Arica con el resto del país (q < 0,05).](figuras/fig24_horarios_arica_pais.png)
 
 # V. DISCUSIÓN
 
@@ -459,13 +459,13 @@ En la ciudad, la gravedad no sigue a la cantidad de siniestros. Los hexágonos c
 
 ## 5.2. Comparación con trabajos anteriores
 
-**Atropellos y usuarios vulnerables.** Córdova et al. (2025) estudian la gravedad de las lesiones de peatones con CONASET a escala nacional (Tabla 1). Este trabajo encuentra el mismo foco en la región: el atropello tiene la mayor razón de odds (4,02), 12 de las 15 reglas finales lo incluyen a él o a la imprudencia del peatón, y la comparación territorial muestra que el atropello es el tipo con más graves en los cuatro ámbitos (de 30,4 % a 35,2 %). Lo que agrega este trabajo es que, en Arica, el atropello pesa más por frecuencia que por gravedad: la región tiene una proporción mayor de atropellos (10,2 % frente a 6,9 %), y con cinco tipos esa mezcla explica cerca de la mitad de su brecha con el país. Al separar también por zona, la mezcla deja de explicarla, y la brecha queda en la gravedad dentro de cada grupo, sobre todo en la ciudad.
+**Atropellos y usuarios vulnerables.** Córdova et al. (2025) estudian la gravedad de las lesiones de peatones con CONASET a escala nacional (Tabla 1). Este trabajo encuentra el mismo foco en la región: el atropello tiene la mayor razón de odds (4,02), 12 de las 15 reglas finales lo incluyen a él o a la imprudencia del peatón, y la comparación territorial muestra que el atropello es el tipo con más graves en los cuatro ámbitos (de 30,4 % a 35,2 %). Lo que agrega este trabajo es que, en Arica, el atropello pesa más por frecuencia que por gravedad: la región tiene una proporción mayor de atropellos (10,2 % frente a 6,9 %), y con cinco tipos esa mezcla explica cerca de la mitad de su brecha con el país, aunque con más detalle explica menos (sección 4.4).
 
 **Velocidad, vía y zona.** Huang et al. (2023) y J. Wang et al. (2023) encuentran que el entorno vial ayuda a explicar la gravedad en ciudades grandes. Aquí los atributos de OSM agregan poco cuando la zona ya está en el modelo: 0,021 de PR-AUC sin el parte y 0,007 con él. La exploración de la fase 1 ya mostraba por qué: el 98 % de los siniestros en vías de 80 km/h o más ocurre en zona rural, de modo que la velocidad de la vía y la zona dicen casi lo mismo. La causa «velocidad imprudente», registrada en el parte, sí se asocia a la gravedad (razón de odds 1,42). En una región pequeña, con una ciudad y un territorio rural extenso, la diferencia que importa es ciudad o ruta, y la etiqueta de la vía la repite.
 
 **Desbalance.** Kotsyubynska et al. (2026) reportan que combinar remuestreo y pesos sube la detección de casos fatales. Aquí corregir el desbalance no mejoró la PR-AUC, y SMOTENC la empeoró en todos los modelos. No es una contradicción: la detección depende del umbral, y bajar el umbral a 0,213 basta para encontrar la mitad de los graves sin alterar cómo el modelo ordena los siniestros. Con muchas variables categóricas, los graves sintéticos de SMOTENC agregan casos que no se parecen a los reales.
 
-La experimentación ampliada confirma que el desbalance no explica por qué la PR-AUC se queda cerca de 0,40: de 13 tratamientos, ninguno mejora de forma clara (Tabla 8). Los que suben el recall cambian la escala de las probabilidades y empeoran el Brier, sin mejorar la capacidad de ordenar los siniestros, que es lo que mide la PR-AUC; mover el umbral sube el recall sin ese costo. El límite parece estar en la información de las fuentes: ni con mucho más entrenamiento, del país, se confirmó una mejora fuera de la validación cruzada. Esto vale para los candidatos probados y no demuestra que no exista un modelo mejor.
+La experimentación ampliada confirma que el desbalance no explica por qué la PR-AUC se queda cerca de 0,40: de 13 tratamientos, ninguno mejora de forma clara (Tabla 8). Los que suben el recall cambian la escala de las probabilidades y empeoran el Brier, sin mejorar la capacidad de ordenar los siniestros, que es lo que mide la PR-AUC; mover el umbral sube el recall sin ese costo. Con estas fuentes y los candidatos probados no se confirma una mejora: la prueba tiene poca potencia (sección 7.3) y la comprobación temporal tampoco la confirma. Esto no demuestra que no exista un modelo mejor.
 
 **Modelos.** Como en la revisión de Santos et al. (2022), los modelos de árboles combinados (HGB y Random Forest) quedan arriba, pero la regresión logística queda a menos de 0,03 de PR-AUC, dentro de la variación entre pliegues. Con 577 graves en el entrenamiento, un modelo lineal interpretable rinde casi igual. Los valores de AUC no son comparables con los de Gabardo et al. (2025) o Merino-Vivanco et al. (2026), por las diferencias de datos y diseño. Lo que sí comparte este trabajo con el de Loja es la decisión de limitar los predictores para reducir la fuga, y aquí además se mide cuánto depende el desempeño de las variables del parte.
 
@@ -495,22 +495,22 @@ El clasificador no debe usarse para anticipar siniestros ni para evaluar a perso
 
 ## 5.6. Decisiones revisadas en la experimentación ampliada
 
-La experimentación ampliada revisó las decisiones de diseño anteriores (Tabla 14). La mayoría se sostiene; cambian la elección de *k* y los umbrales de las reglas.
+La Tabla 14 resume qué decisiones de diseño anteriores se sostienen y cuáles cambian tras la experimentación ampliada.
 
 **Tabla 14.** Decisiones de diseño revisadas en la experimentación ampliada.
 
 | Decisión anterior | Resultado | Evidencia |
 |----------------------------|----------------|------------------------------|
 | No corregir el desbalance y fijar el umbral de máximo F1 | Sostenida | Ninguno de 13 tratamientos mejora y tres empeoran claramente (Tabla 8) |
-| Buscar margen en colisiones y choques con el detalle del parte y los vehículos | Cambiada en parte | Con solo Arica no mejora (C03 +0,009 [−0,006; 0,025]), ni con modelos solo de ese segmento (HGB −0,012 [−0,040; 0,012]). Con datos del país mejora en validación cruzada, no en la prueba |
+| Buscar margen en colisiones y choques con el detalle del parte y los vehículos | Cambiada en parte | Con solo Arica no mejora (C03 +0,009 [−0,006; 0,025]), ni con un modelo solo de ese segmento. Con datos del país mejora en validación cruzada, no en la temporal ni en la prueba |
 | *k* = 4 en k-means | Cambiada | Sumando silueta, estabilidad y separación de la gravedad, la vista actual elige *k* = 2 |
 | Hexágonos de 250 m; DBSCAN | 250 m sostenido; DBSCAN descartado | 250 m es el tamaño más estable entre períodos; DBSCAN no tiene un `eps` útil y estable |
 | Umbrales de reglas laxos | Cambiada | Soporte en conteo, n ≥ 10 y evaluación como clasificador; los subgrupos mejoran a su primera ronda (+0,027 [0,012; 0,042]) |
-| Partición, período y definición de `grave` | Sostenidas | Con 144 graves, la prueba no confirma diferencias de 0,04 |
+| Partición, período y definición de `grave` | Sostenidas | La prueba tiene poca potencia (sección 7.3) |
 
 ## 5.7. Qué se aprendió
 
-Antes del estudio se sabía que los atropellos y las rutas rurales eran graves. Lo que se aprendió es cuánto pesa cada cosa en esta región: el tipo de siniestro y la participación de un usuario vulnerable explican casi todo lo que los datos permiten separar, y la información de la vía apenas agrega algo una vez que se sabe si el siniestro fue en la ciudad o en la ruta. Ni algoritmos más complejos, ni tratar el desbalance, ni sumar los datos del país mejoraron de forma confirmada la clasificación en la prueba. También se aprendió que la diferencia de Arica con el país está en la ciudad, que cuánto se debe a su mayor proporción de atropellos depende del detalle con que se mire, y que el registro de los vehículos probablemente cambió en 2023, algo que cualquier análisis de estos datos debe considerar.
+Antes del estudio se sabía que los atropellos y las rutas rurales eran graves. Lo que se aprendió es cuánto pesa cada cosa en esta región: el tipo de siniestro y la participación de un usuario vulnerable explican casi todo lo que los datos permiten separar, y la información de la vía apenas agrega algo una vez que se sabe si el siniestro fue en la ciudad o en la ruta. También se aprendió que la diferencia de Arica con el país está en la ciudad, que cuánto se debe a su mayor proporción de atropellos depende del detalle con que se mire, y que el registro de los vehículos probablemente cambió en 2023, algo que cualquier análisis de estos datos debe considerar.
 
 # VI. APLICACIÓN WEB
 
@@ -547,7 +547,7 @@ En la exploración, el usuario filtra los siniestros y todas las cifras y gráfi
 
 Las demás páginas también son interactivas. En clasificación se elige la métrica de la comparación y los modelos cuyas curvas se muestran. En clustering se elige la métrica para comparar valores de *k*, el grupo que se quiere ver en detalle, si el mapa se colorea por siniestros, por porcentaje de graves o por grupo de k-means dominante, y el mínimo de siniestros por hexágono. En reglas se elige el conjunto de reglas, se filtran por lift mínimo y por las condiciones que deben incluir, se pueden ocultar las que usan datos cuyo registro cambió en 2023 y se eligen las reglas cuyo lift por año se grafica. Los gráficos de plotly permiten ver el valor de cada barra o celda al pasar el cursor.
 
-En la página de tipo, zona y horario, el usuario elige entre 5 grupos de tipos o los tipos detallados, y si el cuadro de día y hora muestra Arica o el país. Su mapa marca los hexágonos con 10 o más siniestros cuyo vecindario tiene más o menos graves según Gi*, avisa que la señal es débil y no pinta el porcentaje de cada hexágono, que con tan pocos siniestros sería sobre todo azar. La página de Arica y el país muestra los tres niveles de la descomposición, porque la lectura cambia con el detalle. Ambas hablan de «siniestros registrados que fueron graves» y no de riesgo. La aplicación no incluye un clasificador: el que no usa el parte no sirve para anticipar, y el que lo usa no le sirve a un vecino.
+En la página de tipo, zona y horario, el usuario elige el nivel de detalle de los tipos y si el cuadro de día y hora muestra Arica o el país. Su mapa marca los hexágonos cuyo vecindario tiene más o menos graves según Gi*, avisa que la señal es débil y no pinta el porcentaje de cada hexágono, que sería sobre todo azar. La página de Arica y el país muestra los tres niveles de la descomposición. Ambas hablan de siniestros registrados, no de riesgo. La aplicación no incluye un clasificador: el que no usa el parte no sirve para anticipar, y el que lo usa no le sirve a un vecino.
 
 Cada página indica sus fuentes («CONASET, a partir de registros de Carabineros (OS2)» y «© OpenStreetMap contributors (ODbL)») y sus limitaciones. Los mapas nunca muestran ubicaciones exactas: solo hexágonos de 250 m con 2 o más siniestros.
 
@@ -555,7 +555,7 @@ Cada página indica sus fuentes («CONASET, a partir de registros de Carabineros
 
 ## 7.1. Fuentes de datos
 
-**Sesgo de registro de personas.** Los ilesos casi no se registran: figura con lesión o fallecimiento el 79,8 % de los pasajeros y el 78,2 % de los peatones, frente al 25,8 % de los conductores. Por eso se usan solo atributos de conductores, y los porcentajes por rol valen solo para las personas registradas, no para la población. La regla del conductor principal es arbitraria y afecta a los siniestros con dos o más conductores. Lo mismo vale para los porcentajes por tipo, zona y horario de la sección 4.4 y de la aplicación: son porcentajes de siniestros registrados que fueron graves, no el riesgo de tener un siniestro.
+**Sesgo de registro de personas.** Los ilesos casi no se registran: figura con lesión o fallecimiento el 79,8 % de los pasajeros y el 78,2 % de los peatones, frente al 25,8 % de los conductores. Por eso se usan solo atributos de conductores, y los porcentajes por rol valen solo para las personas registradas, no para la población. La regla del conductor principal es arbitraria y afecta a los siniestros con dos o más conductores. Los porcentajes de la sección 4.4 y de la aplicación son de siniestros registrados que fueron graves, no el riesgo de tener un siniestro.
 
 **OSM es una captura posterior a los siniestros.** La red vial se descargó el 13-11-2026 y pudo cambiar después de 2020-2024. Sus etiquetas están incompletas y no al azar (la velocidad falta en el 37,5 % de los siniestros, sobre todo en zona rural), solo hay 18 centros de salud mapeados y la asignación a la vía más cercana no se validó con otra fuente.
 
@@ -579,9 +579,9 @@ Cada página indica sus fuentes («CONASET, a partir de registros de Carabineros
 
 **DBSCAN con una zona dominante.** Con un solo `eps`, DBSCAN junta la ciudad en una zona con el 81,6 % de los siniestros y no distingue densidades dentro de ella. Las zonas de ambos métodos dependen de `eps` y de `min_cluster_size`, y las 12 zonas de HDBSCAN con más graves se eligieron después de mirar.
 
-**Prueba de clustering exploratoria.** En la experimentación ampliada, las métricas de prueba de clustering se calcularon cuatro veces, y en la tercera cambió la de los hexágonos Gi*, al fusionar una clase pequeña después de ver la prueba. Esas cifras son exploratorias. La comparación con agrupar por tipo solo se midió con el entrenamiento.
+**Prueba de clustering exploratoria.** En la experimentación ampliada, las métricas de prueba de clustering se calcularon cuatro veces, y en la tercera cambió la de los hexágonos Gi*, al fusionar una clase pequeña después de ver la prueba. La comparación con agrupar por tipo solo se midió con el entrenamiento.
 
-**Hiperparámetros elegidos con datos de 2024.** La comprobación temporal de la experimentación ampliada usa hiperparámetros elegidos con datos que incluyen 2024 (la validación cruzada de Arica y, en los modelos nacionales, el 80/20 del resto del país). No es una validación temporal pura y puede favorecer un poco a todos los candidatos.
+**Hiperparámetros elegidos con datos de 2024.** La comprobación temporal de la experimentación ampliada usa hiperparámetros elegidos con datos que incluyen 2024, así que no es una validación temporal pura y puede favorecer un poco a todos los candidatos.
 
 **Búsqueda limitada.** En la primera ronda, algunos candidatos se buscaron con 6 a 15 combinaciones, y uno mal afinado pudo quedar fuera; las conclusiones valen para los candidatos que llegaron a la lista final. Seis finalistas se compararon con la misma prueba, pero como ninguna mejora es clara, esto no infla ningún resultado.
 
@@ -595,17 +595,17 @@ Los resultados valen para los siniestros registrados en Arica y Parinacota entre
 
 Este trabajo integró 6.129 siniestros de Arica y Parinacota (2020-2024) con su conductor principal y la vía de OSM más cercana, y aplicó clasificación, clustering y reglas de asociación sobre la misma base, con control explícito de las variables que revelan el resultado.
 
-**Respuesta a RQ1.** Los atributos más asociados a que un siniestro sea grave son el tipo (atropello y volcadura), la participación de una motocicleta, la causa (imprudencia del peatón y velocidad imprudente) y la hora; del conductor, solo la fuga y la combinación de vehículos. El parte policial es la fuente que más mejora la clasificación: con HGB la PR-AUC sube de 0,172 a 0,377. El conductor ayuda solo cuando falta el parte (de 0,172 a 0,254), y OSM agrega 0,007 junto al parte. El mejor modelo alcanza en la prueba una PR-AUC de 0,375 y encuentra 69 de los 144 graves con una precisión de 0,369, y mantiene su capacidad de ordenar en 2024 (PR-AUC 0,353). En la experimentación ampliada, un LightGBM con datos del país mejora claramente en validación cruzada (+0,052 [0,021; 0,078]), pero no en la comprobación temporal (+0,007) ni en la prueba (+0,039, con un intervalo que incluye el 0). Con estas fuentes y los candidatos probados, la PR-AUC se queda cerca de 0,40, y ningún tratamiento del desbalance la mejora de forma clara.
+**Respuesta a RQ1.** Los atributos más asociados a que un siniestro sea grave son el tipo (atropello y volcadura), la participación de una motocicleta, la causa (imprudencia del peatón y velocidad imprudente) y la hora; del conductor, solo la fuga y la combinación de vehículos. El parte policial es la fuente que más mejora la clasificación: con HGB la PR-AUC sube de 0,172 a 0,377. El conductor ayuda solo cuando falta el parte (de 0,172 a 0,254), y OSM agrega 0,007 junto al parte. El mejor modelo alcanza en la prueba una PR-AUC de 0,375 y encuentra 69 de los 144 graves con una precisión de 0,369, y mantiene su capacidad de ordenar en 2024 (PR-AUC 0,353). En la experimentación ampliada, un LightGBM con datos del país mejora claramente solo en validación cruzada, no en la comprobación temporal ni en la prueba. Con estas fuentes y los candidatos probados, la PR-AUC se queda cerca de 0,40, y ningún tratamiento del desbalance la mejora de forma clara.
 
 **Respuesta a RQ2.** Hay un grupo rural, de volcaduras en vías troncales, con 18,1 % de graves, y tres grupos urbanos con 9,3 % a 11,6 % que no se distinguen por gravedad; la estructura firme son tres grupos. La ciudad de Arica forma una sola zona de concentración con DBSCAN, y los siniestros aislados del territorio rural tienen el doble de graves. Dentro de la ciudad, los hexágonos con más siniestros tienen menos graves en proporción (Spearman -0,32). Las tipologías probadas después separan la gravedad mejor que k-means, pero peor que agrupar por tipo de siniestro, así que su valor es descriptivo.
 
 **Respuesta a RQ3.** Quedaron 186 reglas no redundantes y significativas que terminan en `grave = 1`, y todas se repiten en al menos 4 de los 5 años. De las 15 finales, 12 combinan el atropello o la imprudencia del peatón con la noche, la madrugada, el fin de semana, el conductor hombre o la vía troncal, y 3 involucran motocicletas o vehículos de dos ruedas. Las 15 tienen un lift mayor que 1 en los cinco años, y las 11 que cubren 10 o más siniestros de la prueba lo mantienen en ella.
 
-En el contexto nacional, Arica tiene más graves que el resto del país (11,76 % frente a 9,99 %), y la brecha está en la zona urbana. Con cinco tipos, cerca de la mitad se explica por su mayor proporción de atropellos; al separar también por zona, la mezcla deja de explicarla y la brecha queda en la gravedad dentro de cada grupo. Frente al resto del país, Arica tiene más graves entre las 06 y las 08 h y de lunes a viernes, salvo el miércoles. Los patrones por tipo y zona se repiten en el Norte, el Centro-Sur y el país.
+En el contexto nacional, Arica tiene más graves que el resto del país (11,76 % frente a 9,99 %), y la brecha está en la zona urbana. Con cinco tipos, cerca de la mitad se explica por su mayor proporción de atropellos; separando también por zona, la brecha queda en la gravedad dentro de cada grupo. Frente al resto del país, Arica tiene más graves entre las 06 y las 08 h y de lunes a viernes, salvo el miércoles. Los patrones por tipo y zona se repiten en el Norte, el Centro-Sur y el país.
 
 Las contribuciones son una base integrada y reproducible para la región, una medición del aporte de cada fuente a la clasificación, una tipología con su gravedad y un mapa agregado, un conjunto de reglas filtradas con criterios fijados de antemano, la identificación de un probable cambio de registro en 2023 y una aplicación web abierta a la ciudadanía. Los resultados describen asociaciones entre siniestros registrados y no causas ni riesgos por habitante.
 
-Quedan cuatro líneas de trabajo futuro. Primero, repetir el análisis con años posteriores a 2024, cuando la base de personas los incluya, para ver si el cambio de registro de 2023 se estabiliza. Segundo, incorporar denominadores de tránsito o población para pasar de proporciones a tasas de riesgo. Tercero, contar con una prueba con más graves, por ejemplo con años nuevos, para confirmar o descartar la mejora de los modelos con datos del país; un clasificador con solo hora, lugar y vía ya se probó y no sirve para anticipar. Y cuarto, validar en terreno las zonas candidatas de HDBSCAN y comparar los patrones con otras regiones mediante modelos entrenados en cada una.
+Quedan cuatro líneas de trabajo futuro. Primero, repetir el análisis con años posteriores a 2024, cuando la base de personas los incluya, para ver si el cambio de registro de 2023 se estabiliza. Segundo, incorporar denominadores de tránsito o población para pasar de proporciones a tasas de riesgo. Tercero, contar con una prueba con más graves, por ejemplo con años nuevos, para confirmar o descartar la mejora que los modelos con datos del país muestran en validación cruzada; un clasificador con solo hora, lugar y vía ya se probó y no sirve para anticipar. Y cuarto, validar en terreno las zonas candidatas de HDBSCAN y comparar los patrones con otras regiones mediante modelos entrenados en cada una.
 
 # REFERENCIAS
 

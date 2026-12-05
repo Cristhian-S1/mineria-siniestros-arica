@@ -85,13 +85,13 @@ el modelo de la etapa anterior, HGB sin corregir sobre `base+osm+parte`, CV 0,38
 |---|---|---|---|---|---|---|
 | ACTUAL | HGB, `base+osm+parte` | 0,380 | 0,333 (valor) | 0,375 [0,302; 0,461] | — | 0,816 |
 | R2_C26 | LightGBM nacional, país submuestreado 1:4 y Platt | 0,411; **+0,051 [0,022; 0,076]** | +0,013 [−0,052; 0,073] | 0,417 [0,345; 0,502] | +0,042 [−0,010; 0,091] | 0,831 |
-| R2_C24 | LightGBM nacional, `nacional_detalle+composicion` | 0,412; **+0,052 [0,022; 0,078]** | +0,007 [−0,056; 0,070] | 0,414 [0,339; 0,499] | +0,039 [−0,019; 0,094] | 0,824 |
-| R2_C09 | HGB Arica, detalle + asimetría de masa | 0,391; +0,011 [−0,006; 0,027] | −0,012 [−0,057; 0,029] | 0,404 [0,332; 0,489] | +0,029 [−0,005; 0,062] | 0,821 |
+| R2_C24 | LightGBM nacional, `nacional_detalle+composicion` | 0,412; **+0,052 [0,021; 0,078]** | +0,007 [−0,056; 0,070] | 0,414 [0,339; 0,499] | +0,039 [−0,019; 0,094] | 0,824 |
+| R2_C09 | HGB Arica, detalle + asimetría de masa | 0,391; +0,011 [−0,005; 0,027] | −0,012 [−0,057; 0,029] | 0,404 [0,332; 0,489] | +0,029 [−0,005; 0,062] | 0,821 |
 | R2_C03 | HGB Arica, detalle del parte | 0,389; +0,009 [−0,006; 0,025] | +0,017 [−0,032; 0,057] | 0,402 [0,329; 0,488] | +0,027 [−0,005; 0,057] | 0,818 |
-| R2_C14 | EBM interpretable, detalle del parte | 0,392; +0,012 [−0,012; 0,033] | −0,025 [−0,089; 0,035] | 0,365 [0,296; 0,445] | −0,011 [−0,060; 0,037] | 0,795 |
+| R2_C14 | EBM interpretable, detalle del parte | 0,392; +0,011 [−0,012; 0,033] | −0,025 [−0,089; 0,035] | 0,365 [0,296; 0,445] | −0,011 [−0,060; 0,037] | 0,795 |
 | R2_C27 | LightGBM nacional, antes del hecho | 0,172; **−0,191 [−0,230; −0,155]** | **−0,197 [−0,283; −0,117]** | 0,166 [0,131; 0,219] | **−0,209 [−0,286; −0,133]** | 0,582 |
 
-Fuentes: CV en `registro_experimentos.csv` (columnas `valor_cv` y nota `vs_C01`);
+Fuentes: CV en `e02b_ronda2.csv` (`valor_cv` y `diferencia_vs_C01` con su IC, a precisión completa);
 temporal en `e02_temporal.csv`; prueba en `e02_prueba_arica.csv`. En negrita, las
 diferencias claras. Figura: `figuras/comparativo_clasificacion.png`.
 
@@ -100,7 +100,7 @@ diferencias claras. Figura: `figuras/comparativo_clasificacion.png`.
 **Lectura por nivel de evidencia.**
 
 - **CV:** solo los nacionales (C24, C25 y C26) mejoran de forma clara, en unos
-  +0,05. Los modelos de solo Arica quedan entre +0,009 y +0,012, sin diferencia
+  +0,05. Los modelos de solo Arica quedan entre +0,009 y +0,011, sin diferencia
   clara.
 - **Temporal:** ningún candidato se separa del actual (0,333). Los nacionales
   quedan entre 0,341 y 0,347 (`e02_temporal.csv`). Ver también el límite 7.4.
@@ -238,18 +238,18 @@ sin corregir (C28_ref, PR-AUC 0,385).
 | pesos moderados (3:1) | C29 | 0,385 | −0,003 [−0,011; 0,005] | 0,430 | 0,108 | 2,6 |
 | LightGBM focal (γ = 1) + sigmoide | C30 | 0,390 | +0,004 [−0,011; 0,019] | 0,118 | 0,089 | 5,6 |
 | oversampling aleatorio 0,3 | C31 | 0,382 | −0,006 [−0,019; 0,008] | 0,291 | 0,097 | 2,6 |
-| SMOTENC parcial 0,2 | C32 | 0,363 | −0,011 [−0,026; 0,005] | 0,132 | 0,091 | 4,4 |
+| SMOTENC parcial 0,2 | C32 | 0,363 | −0,011 [−0,026; 0,004] | 0,132 | 0,091 | 4,4 |
 | SMOTENC parcial 0,4 | C33 | 0,340 | **−0,035 [−0,056; −0,013]** | 0,250 | 0,104 | 4,7 |
 | submuestreo 1:1 | C34 | 0,349 | **−0,026 [−0,045; −0,006]** | 0,669 | 0,188 | 2,3 |
 | submuestreo 1:2 | C35 | 0,372 | −0,012 [−0,030; 0,006] | 0,504 | 0,124 | 2,2 |
 | submuestreo 1:4 | C36 | 0,383 | −0,008 [−0,020; 0,005] | 0,248 | 0,094 | 2,4 |
-| ENN | C37 | 0,382 | −0,002 [−0,018; 0,014] | 0,371 | 0,097 | 3,2 |
+| ENN | C37 | 0,382 | −0,002 [−0,017; 0,014] | 0,371 | 0,097 | 3,2 |
 | Instance Hardness Threshold | C38 | 0,277 | **−0,098 [−0,131; −0,066]** | 0,939 | 0,511 | 3,0 |
 | SMOTE + Tomek 0,3 | C39 | 0,376 | −0,007 [−0,021; 0,009] | 0,135 | 0,091 | 3,3 |
 | EasyEnsemble | C40 | 0,377 | −0,011 [−0,026; 0,003] | 0,692 | 0,186 | 14,7 |
 
 Fuentes: `e02_desbalance.csv` (PR-AUC, recall, Brier y segundos) y
-`registro_experimentos.csv` (nota `vs_C28_ref`).
+`registro_experimentos.csv` (nota `vs_C28_ref`); Δ e IC redondeados desde la tabla de desbalance que imprime el notebook `e02a` (`In [9]`), calculada a precisión completa.
 
 - Ningún tratamiento mejora de forma clara. Tres empeoran claramente.
 - Los tratamientos que suben el recall a 0,5 lo hacen moviendo las
@@ -306,7 +306,7 @@ tener un siniestro.
 - La zona urbana de Arica es más grave que la del resto del país: +2,54 pp
   [1,72; 3,42], estable en los dos períodos.
 - En el mapa solo hay señal débil. Hay 124 hexágonos de 250 m con n ≥ 10, que
-  cubren 3.928 de los 6.129 siniestros:
+  cubren 3.928 de los 4.903 siniestros del entrenamiento:
   - Gi* marca 2 hexágonos calientes por % de graves (n = 37 cada uno), y ninguno
     se separa del resto por sí solo;
   - un hexágono vecino (n = 34) sí se separa.

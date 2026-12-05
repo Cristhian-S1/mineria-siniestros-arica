@@ -7,6 +7,7 @@ siniestro ni hexágonos con menos de 2 siniestros.
 
 import json
 import re
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -80,6 +81,22 @@ def test_pagina_tipo_zona_horario_avisa_que_la_senal_del_mapa_es_debil():
     prueba = _correr(PAGINAS[6])
     assert not prueba.exception
     assert any("señal es débil" in w.value for w in prueba.warning)
+
+
+def test_mapa_de_la_pagina_6_dice_que_cuenta_solo_el_entrenamiento():
+    texto = _textos(_correr(PAGINAS[6]))
+    assert "solo los siniestros del entrenamiento (4.903 de los 6.129)" in texto
+    assert "sobre todo azar" not in texto
+    assert "ninguno de los dos" in texto  # hoy hay 2 calientes; sale del dato
+
+
+@pytest.mark.parametrize("pagina", [PAGINAS[1], PAGINAS[3]], ids=["1", "3"])
+def test_mapas_de_exploracion_y_clustering_avisan_que_el_pct_es_descriptivo(pagina):
+    if str(CARPETA_APP) not in sys.path:
+        sys.path.insert(0, str(CARPETA_APP))
+    import comun
+
+    assert comun.NOTA_PCT_HEXAGONO in _textos(_correr(pagina))
 
 
 def test_navegacion_incluye_las_paginas_nuevas():

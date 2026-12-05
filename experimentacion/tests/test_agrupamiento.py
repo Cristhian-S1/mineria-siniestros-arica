@@ -304,6 +304,21 @@ def test_publicar_hexagonos_oculta_todo_lo_derivado_de_graves():
         agrupamiento.publicar_hexagonos(tabla.assign(n=1), 250)
 
 
+def test_sin_graves_hexagonos_solo_deja_identidad_n_y_clases():
+    completa = agrupamiento.publicar_hexagonos(_grilla_publicable(), 250)
+    salida = agrupamiento.sin_graves_hexagonos(completa)
+    assert list(salida.columns) == [
+        "hex_id",
+        "lado_m",
+        "lat_centro",
+        "lon_centro",
+        "n",
+        "clase",
+        "clase_conteo",
+    ]
+    assert len(salida) == len(completa)
+
+
 def test_publicar_hexagonos_no_depende_de_celdas_chicas():
     """Cambiar los graves de celdas con n < 10 no mueve nada publicado.
 

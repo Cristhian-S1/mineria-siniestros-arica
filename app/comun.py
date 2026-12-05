@@ -19,6 +19,12 @@ CODIFICACION = "utf-8-sig"
 
 MINIMO_PCT_HEX = 10
 LADO_HEX_M = 250
+# Nota que acompaña a todo mapa de hexágonos (páginas 1, 3 y 6).
+NOTA_PCT_HEXAGONO = (
+    "El % de graves de un hexágono es descriptivo, no una predicción: con 10 a "
+    "29 siniestros su intervalo de confianza es ancho, y las diferencias entre "
+    "hexágonos vecinos pueden deberse a pocos casos."
+)
 
 COLOR_GRAVE = "#B83A2E"
 COLOR_NEUTRO = "#4A6670"
@@ -449,7 +455,8 @@ def pie_mapa() -> None:
         "Fuentes del mapa: CONASET, a partir de registros de Carabineros (OS2) · "
         "© OpenStreetMap contributors (ODbL) · fondo © CARTO. Cada hexágono "
         "mide 250 m de lado y solo se muestran los que tienen 2 o más "
-        "siniestros; el % de graves se muestra solo con 10 o más."
+        "siniestros; el % de graves se muestra solo con 10 o más. "
+        + NOTA_PCT_HEXAGONO
     )
 
 

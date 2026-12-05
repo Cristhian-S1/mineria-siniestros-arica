@@ -36,7 +36,7 @@ for carpeta in (RAIZ_PROYECTO, RAIZ_PROYECTO / "experimentacion"):
 
 from exp import graficos_nacional as gf  # noqa: E402
 from exp import nacional as nac  # noqa: E402
-from exp.agrupamiento import exigir_memoria  # noqa: E402
+from exp.agrupamiento import exigir_memoria, sin_graves_hexagonos  # noqa: E402
 
 warnings.filterwarnings("ignore", category=FutureWarning)
 CARPETA = RAIZ_PROYECTO / "experimentacion"
@@ -341,9 +341,9 @@ for ambito in ["Arica", "País"]:
 ruta = gf.figura_serie_anual(serie, FIGURAS / "e05_serie_anual.png")
 print("Figura:", ruta.name)"""
 
-C_HEX_ARICA = r"""hex_arica = pd.read_csv(RESULTADOS / "e03_hot_spots_hex.csv", encoding="utf-8-sig")
+C_HEX_ARICA = r"""hex_arica = pd.read_csv(CARPETA / "datos" / "e03_hot_spots_hex_completo.csv", encoding="utf-8-sig")
 hexagonos = nac.tabla_hexagonos_arica(hex_arica)
-guardar(hexagonos, "e05_hexagonos_arica.csv")
+guardar(sin_graves_hexagonos(hexagonos), "e05_hexagonos_arica.csv")
 print("Hexágonos en e03:", len(hex_arica), "| con n >= 10:", len(hexagonos))
 print("Siniestros en hexágonos con n >= 10:", int(hexagonos["n"].sum()),
       "de", int(es_arica.sum()), "de Arica")

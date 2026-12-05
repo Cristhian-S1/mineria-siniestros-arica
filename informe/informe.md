@@ -581,6 +581,8 @@ Cada página indica sus fuentes («CONASET, a partir de registros de Carabineros
 
 **Prueba de clustering exploratoria.** En la experimentación ampliada, las métricas de prueba de clustering se calcularon cuatro veces, y en la tercera cambió la de los hexágonos Gi*, al fusionar una clase pequeña después de ver la prueba. La comparación con agrupar por tipo solo se midió con el entrenamiento.
 
+**Conteo de zona en la prueba de reglas.** Las reglas calcularon sus métricas de prueba una sola vez; después se hizo un conteo descriptivo de zona sobre 92 filas de la prueba, sin gravedad ni métricas, declarado como exploratorio (`e04_zona_prueba.csv`).
+
 **Hiperparámetros elegidos con datos de 2024.** La comprobación temporal de la experimentación ampliada usa hiperparámetros elegidos en el 80/20 del resto del país, que incluye 2024, así que no es una validación temporal pura y puede favorecer un poco a todos los candidatos.
 
 **Búsqueda limitada.** En la primera ronda, algunos candidatos se buscaron con 6 a 15 combinaciones, y uno mal afinado pudo quedar fuera; las conclusiones valen para los candidatos que llegaron a la lista final. Seis finalistas se compararon con la misma prueba, pero como ninguna mejora es clara, esto no infla ningún resultado.

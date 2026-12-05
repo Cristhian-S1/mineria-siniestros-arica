@@ -280,9 +280,13 @@ def test_e05_hexagonos_arica_son_los_ya_publicados_en_e03():
     e03 = _leer(RESULTADOS / "e03_hot_spots_hex.csv")
     e03 = e03[e03["n"] >= MINIMO_PORCENTAJE].set_index("hex_id")
     assert set(e05["hex_id"]) == set(e03.index)
-    unido = e05.set_index("hex_id").join(e03[["n", "graves"]].add_suffix("_e03"))
+    unido = e05.set_index("hex_id").join(e03[["n", "clase", "clase_conteo"]].add_suffix("_e03"))
     assert (unido["n"] == unido["n_e03"]).all()
-    assert (unido["graves"] == unido["graves_e03"]).all()
+    assert ((unido["clase_e03"] == "caliente") == unido["es_caliente_tasa"]).all()
+    assert (
+        (unido["clase_conteo_e03"] == "caliente") == unido["es_caliente_conteo"]
+    ).all()
+    assert ((unido["clase_e03"] == "frio") == unido["es_frio_tasa"]).all()
     assert (unido["lado_m"] == 250).all()
 
 
@@ -296,3 +300,40 @@ def test_e05_hexagonos_region_vienen_de_la_capa_del_pais():
         resumen["hex_calientes_conteo"].sum()
         == (capa["clase_conteo"] == "caliente").sum()
     )
+
+
+def test_tipologia_de_comunas_no_despeja_la_comuna_omitida_de_una_region():
+    """Total de la región menos graves publicados no deja 1 a 9 siniestros.
+
+    La tipología solo trae comunas con n >= 50 (en Arica y Parinacota queda
+    fuera General Lagos, con 9 siniestros). Si se publicaran los graves de
+    todas las demás, ``e01_resumen_particion.csv`` los dejaría despejables.
+    """
+    tipologia = _leer(RESULTADOS / "e03_tipologia_comunas.csv")
+    resumen = _leer(RESULTADOS / "e01_resumen_particion.csv")
+    totales = resumen[resumen["particion"] == "entrenamiento"].set_index("region")
+    for region, grupo in tipologia.groupby("region"):
+        con_graves = grupo[grupo["graves"].notna()]
+        sin_graves = totales.loc[region, "n"] - con_graves["n"].sum()
+        assert sin_graves == 0 or sin_graves >= MINIMO_PORCENTAJE, region
+        assert (con_graves["graves"].sum() <= totales.loc[region, "graves"]), region
+
+
+def test_suprimir_complemento_oculta_la_comuna_publicada_de_menor_n():
+    from exp import agrupamiento
+
+    tabla = pd.DataFrame(
+        {
+            "region": ["R", "R", "S"],
+            "comuna": ["a", "b", "c"],
+            "n": [100, 60, 80],
+            "graves": [10.0, 9.0, 8.0],
+            "pct_grave": [10.0, 15.0, 10.0],
+            "ic95_inferior": [5.0, 7.0, 5.0],
+        }
+    )
+    n_region = pd.Series({"R": 169, "S": 80})  # a R le faltan 9; a S, 0
+    salida = agrupamiento.suprimir_complemento(tabla, n_region)
+    assert salida.loc[1, ["graves", "pct_grave", "ic95_inferior"]].isna().all()
+    assert salida.loc[[0, 2], ["graves", "pct_grave"]].notna().all().all()
+    assert tabla["graves"].notna().all(), "no modifica la tabla original"

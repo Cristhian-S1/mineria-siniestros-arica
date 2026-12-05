@@ -45,6 +45,8 @@ zona = comun.cargar_csv("nacional/e05_zona.csv")
 franja = comun.cargar_csv("nacional/e05_franja.csv")
 hora_dia = comun.cargar_csv("nacional/e05_hora_dia.csv")
 hexagonos = comun.cargar_csv("nacional/e05_hexagonos_arica.csv")
+region = comun.cargar_csv("nacional/e05_region.csv")
+metricas_prueba = comun.cargar_csv("clasificacion/metricas_prueba.csv")
 
 
 def solo_arica(tabla: pd.DataFrame) -> pd.DataFrame:
@@ -306,11 +308,16 @@ st.markdown(
 # Mapa Gi*
 # ---------------------------------------------------------------------------
 st.header("5. ¿Hay zonas puntuales?")
+n_arica = int(region.loc[region["es_arica"], "n"].iloc[0])
+n_entrenamiento = n_arica - int(metricas_prueba["siniestros"].iloc[0])
 st.markdown(
-    "El mapa agrupa los siniestros en hexágonos de 250 m y muestra solo los que "
-    f"tienen 10 o más ({comun.numero(len(hexagonos))} hexágonos). **No pinta el % "
-    "de graves de cada hexágono**: con 10 a 29 siniestros por hexágono, los más "
-    "oscuros serían sobre todo azar. Marca solo dos cosas: los hexágonos cuyo "
+    "El mapa cuenta **solo los siniestros del entrenamiento "
+    f"({comun.numero(n_entrenamiento)} de los {comun.numero(n_arica)})**, no los "
+    "de la prueba, así que un hexágono puede tener aquí menos siniestros que en "
+    "las páginas de Exploración y Clustering. Los agrupa en hexágonos de 250 m y "
+    f"muestra solo los que tienen 10 o más ({comun.numero(len(hexagonos))} "
+    "hexágonos). **No pinta el % de graves de cada hexágono.** "
+    f"{comun.NOTA_PCT_HEXAGONO} Marca solo dos cosas: los hexágonos cuyo "
     "**vecindario** (el hexágono y sus 6 vecinos más cercanos) concentra más "
     "graves de lo esperable según el estadístico Gi* de Getis-Ord, con control "
     "de falsos descubrimientos del 5 %, y los hexágonos que por sí solos se "
@@ -334,7 +341,13 @@ st.warning(
     f"**La señal es débil.** Solo {comun.numero(n_calientes)} de "
     f"{comun.numero(len(hexagonos))} hexágonos están en un vecindario caliente"
     + (
-        " y ninguno de los dos se separa del resto por sí solo"
+        (
+            " y ese no se separa del resto por sí solo"
+            if n_calientes == 1
+            else " y ninguno de los "
+            f"{'dos' if n_calientes == 2 else comun.numero(n_calientes)} se separa "
+            "del resto por sí solo"
+        )
         if n_calientes and calientes_sin_separar
         else ""
     )
@@ -345,8 +358,8 @@ st.warning(
         else f"; {comun.numero(int(separa.sum()))} hexágonos más se separan del "
         "resto por sí solos"
     )
-    + ". Un mapa invita a ver patrones donde casi no los hay: sirve para "
-    "ubicar la ciudad, no para juzgar una calle o una cuadra."
+    + ". Un mapa invita a ver patrones aunque la señal sea débil: sirve "
+    "para ubicar la ciudad, no para juzgar una calle o una cuadra."
 )
 
 controles = st.columns(2)

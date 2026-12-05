@@ -1231,6 +1231,35 @@ def ocultar_chicos(
     return tabla
 
 
+def suprimir_complemento(
+    tabla: pd.DataFrame,
+    n_region: pd.Series,
+    prefijos=("pct_grave", "graves", "ic95"),
+    minimo: int = MINIMO_PUBLICAR,
+) -> pd.DataFrame:
+    """Oculta los graves de la comuna de menor n si las omitidas se despejan.
+
+    ``n_region`` trae los siniestros de cada región en la misma población de la
+    tabla. Si los graves publicados de una región, restados de su total
+    (``e01_resumen_particion.csv``), dejaran entre 1 y ``minimo - 1``
+    siniestros sin graves publicados, se despejarían los graves de esas
+    comunas omitidas. Se oculta, de a una, la comuna publicada de menor n hasta
+    que el resto sea 0 o de ``minimo`` o más.
+    """
+    tabla = tabla.copy()
+    columnas = [c for c in tabla.columns if c.startswith(prefijos)]
+    for region, grupo in tabla.groupby("region"):
+        while True:
+            visibles = grupo[grupo["graves"].notna()]
+            resto = n_region[region] - visibles["n"].sum()
+            if resto == 0 or resto >= minimo or visibles.empty:
+                break
+            ocultar = visibles["n"].idxmin()
+            tabla.loc[ocultar, columnas] = np.nan
+            grupo = tabla.loc[grupo.index]
+    return tabla
+
+
 # Columnas de una celda que dependen de los graves: con n < 10 van en blanco.
 COLUMNAS_HEX_PUBLICAR = (
     "n",
@@ -1285,6 +1314,31 @@ def publicar_hexagonos(
     salida["lat_centro"], salida["lon_centro"] = centro_latlon(salida["hex_id"], lado_m)
     identidad = ["hex_id", "lado_m", "lat_centro", "lon_centro", *extra]
     return salida[identidad + list(COLUMNAS_HEX_PUBLICAR)].round(4)
+
+
+# Columnas que sí se publican de los hexágonos de 250 m de Arica de la
+# experimentación: identidad, n, etiqueta y clases Gi*. Los graves, los %, el
+# IC y las z de estas tablas cuentan solo el entrenamiento; la app publica el %
+# de todos los siniestros en los mismos ``hex_id``, y restando ambos se
+# despejarían los graves de la parte de prueba.
+COLUMNAS_HEX_ARICA_PUBLICAS = (
+    "hex_id",
+    "lado_m",
+    "lat_centro",
+    "lon_centro",
+    "n",
+    "etiqueta",
+    "clase",
+    "clase_conteo",
+    "es_caliente_tasa",
+    "es_caliente_conteo",
+    "es_frio_tasa",
+)
+
+
+def sin_graves_hexagonos(tabla: pd.DataFrame) -> pd.DataFrame:
+    """Deja de una tabla de hexágonos de Arica solo lo publicable (sin graves)."""
+    return tabla[[c for c in COLUMNAS_HEX_ARICA_PUBLICAS if c in tabla.columns]]
 
 
 def fusionar_chicas(

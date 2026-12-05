@@ -110,7 +110,7 @@ TEXTOS[
     "P10"
 ] = """## 10. Hexágonos peligrosos de Arica
 
-Aquí no se calcula nada nuevo: se reutiliza `e03_hot_spots_hex.csv` de la tarea 5, con hexágonos de 250 m y Gi* calculado solo con los 124 hexágonos de 10 siniestros o más. Esos 124 hexágonos reúnen 3.928 de los 6.129 siniestros de Arica; el resto está en hexágonos con menos de 10 siniestros, que no tienen porcentaje publicado. A la tabla se le agrega solo el intervalo de Wilson y la comparación de cada hexágono con el resto de los hexágonos.
+Aquí no se calcula nada nuevo: se reutiliza la tabla de hexágonos de la tarea 5 (`e03_hot_spots_hex.csv`; el notebook lee su versión completa, que queda en `datos/` sin versionar), con hexágonos de 250 m y Gi* calculado solo con los 124 hexágonos de 10 siniestros o más. Esos 124 hexágonos reúnen 3.928 de los 6.129 siniestros de Arica; el resto está en hexágonos con menos de 10 siniestros, que no tienen porcentaje publicado. A la tabla se le agrega solo el intervalo de Wilson y la comparación de cada hexágono con el resto de los hexágonos.
 
 Hay **dos hexágonos calientes por porcentaje de graves** y **uno por conteo de graves**; el de conteo es uno de los dos anteriores. Cada uno tiene 37 siniestros (18,92 % y 16,22 %), con intervalos anchos (9,48 a 34,20 y 7,65 a 31,14) que incluyen el promedio de los hexágonos: la prueba Gi* los marca por estar rodeados de hexágonos también altos, pero individualmente no se separan (q de 0,46 y 0,59). El único hexágono que sí se separa con claridad del resto es uno vecino, con 34 siniestros y 32,35 % de graves (IC 19,13 a 49,16). De los 124 hexágonos, 74 tienen menos de 30 siniestros («pocos datos»), 49 no se distinguen y 1 es más grave.
 

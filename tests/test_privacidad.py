@@ -227,3 +227,62 @@ def test_ningun_anio_oculto_se_despeja_restando_del_total(ruta):
 @pytest.mark.parametrize("relativo", RESULTADOS_PUBLICADOS)
 def test_el_origen_en_resultados_tampoco_publica_graves_con_n_menor_a_10(relativo):
     assert privacidad.violaciones(_leer(config.RESULTADOS / relativo)) == []
+
+
+# ---------------------------------------------------------------------------
+# Restar tablas con el mismo hex_id pero distinta población despeja graves
+# ---------------------------------------------------------------------------
+
+HEX_REFERENCIA = DATOS_APP / "exploracion" / "hexagonos.csv"
+CARPETAS_CON_HEX = [
+    config.RAIZ / "experimentacion" / "resultados",
+    config.RESULTADOS,
+    DATOS_APP,
+]
+# Tablas de la misma población que la referencia (todos los siniestros
+# 2020-2024): publican los mismos n y %, así que restarlas no despeja nada.
+MISMA_POBLACION = {"hexagonos.csv", "zonas_densas_hex.csv"}
+PREFIJOS_DE_GRAVES = ("graves", "pct_", "ic95", "gi_", "dif_", "q_valor")
+
+
+def _tablas_con_hex_id():
+    for carpeta in CARPETAS_CON_HEX:
+        for ruta in sorted(carpeta.rglob("*.csv")):
+            tabla = _leer(ruta)
+            if "hex_id" in tabla.columns:
+                yield ruta, tabla
+
+
+def test_hex_id_en_comun_con_la_app_no_publican_graves_ni_porcentajes():
+    """Un hex_id que la app publica con su % no lleva graves en otra tabla.
+
+    La experimentación cuenta solo el entrenamiento y la app todos los
+    siniestros. Con los graves de una y el % de la otra se despeja la parte
+    de prueba de cada hexágono (hasta 9 siniestros).
+    """
+    en_la_app = set(_leer(HEX_REFERENCIA)["hex_id"])
+    revisadas = 0
+    for ruta, tabla in _tablas_con_hex_id():
+        if ruta.name in MISMA_POBLACION:
+            continue
+        revisadas += 1
+        comunes = tabla["hex_id"].isin(en_la_app)
+        publicadas = [
+            columna
+            for columna in tabla.columns
+            if columna.startswith(PREFIJOS_DE_GRAVES)
+            and tabla.loc[comunes, columna].notna().any()
+        ]
+        assert not publicadas, f"{ruta.name}: {publicadas}"
+    assert revisadas >= 4
+
+
+def test_las_tablas_de_misma_poblacion_repiten_n_y_porcentaje_de_la_app():
+    referencia = _leer(HEX_REFERENCIA).set_index("hex_id")
+    zonas = _leer(config.RESULTADOS / "clustering" / "zonas_densas_hex.csv")
+    zonas = zonas.set_index("hex_id")
+    assert set(zonas.index) <= set(referencia.index)
+    columnas = ["n", "pct_grave"]
+    pd.testing.assert_frame_equal(
+        zonas[columnas], referencia.loc[zonas.index, columnas]
+    )

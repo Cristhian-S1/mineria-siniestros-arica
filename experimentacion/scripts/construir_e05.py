@@ -343,7 +343,8 @@ print("Figura:", ruta.name)"""
 
 C_HEX_ARICA = r"""hex_arica = pd.read_csv(CARPETA / "datos" / "e03_hot_spots_hex_completo.csv", encoding="utf-8-sig")
 hexagonos = nac.tabla_hexagonos_arica(hex_arica)
-guardar(sin_graves_hexagonos(hexagonos), "e05_hexagonos_arica.csv")
+publicable = sin_graves_hexagonos(hexagonos)
+guardar(publicable, "e05_hexagonos_arica.csv")
 print("Hexágonos en e03:", len(hex_arica), "| con n >= 10:", len(hexagonos))
 print("Siniestros en hexágonos con n >= 10:", int(hexagonos["n"].sum()),
       "de", int(es_arica.sum()), "de Arica")
@@ -351,15 +352,13 @@ print("Calientes por % de graves:", int(hexagonos["es_caliente_tasa"].sum()),
       "| por conteo:", int(hexagonos["es_caliente_conteo"].sum()),
       "| fríos:", int(hexagonos["es_frio_tasa"].sum()))
 ver(
-    hexagonos[hexagonos["es_caliente_tasa"] | hexagonos["es_caliente_conteo"]],
-    ["hex_id", "n", "graves", "pct_grave", "pct_grave_lo", "pct_grave_hi",
-     "pct_resto_hexagonos", "dif_pp", "dif_lo", "dif_hi", "q_valor", "etiqueta",
-     "es_caliente_tasa", "es_caliente_conteo"],
+    publicable[publicable["es_caliente_tasa"] | publicable["es_caliente_conteo"]],
+    list(publicable.columns),
 )
 print("Etiquetas de los hexágonos con n >= 10:", hexagonos["etiqueta"].value_counts().to_dict())
 ver(
-    hexagonos[hexagonos["etiqueta"].str.startswith("más grave")],
-    ["hex_id", "n", "graves", "pct_grave", "pct_grave_lo", "pct_grave_hi", "pct_resto_hexagonos", "q_valor"],
+    publicable[publicable["etiqueta"].str.startswith("más grave")],
+    list(publicable.columns),
 )
 ruta = gf.mapa_hexagonos_arica(hex_arica, hexagonos, FIGURAS / "e05_mapa_hexagonos_arica.png")
 print("Figura:", ruta.name)"""

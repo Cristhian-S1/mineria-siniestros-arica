@@ -8,4 +8,4 @@ $Tmp = Join-Path $env:TEMP "informe_cuerpo.docx"
     (Join-Path $Inf "informe.md") (Join-Path $Inf "formato_informe.docx") $Tmp (Join-Path $Inf "figuras")
 $Ens = Join-Path $env:TEMP "informe_ensamblar.ps1"
 Get-Content (Join-Path $PSScriptRoot "informe_ensamblar.ps1") -Encoding UTF8 | Set-Content $Ens -Encoding UTF8
-& $Ens -Plantilla (Join-Path $Inf "formato_informe.docx") -Cuerpo $Tmp -Salida (Join-Path $Inf "informe.docx") -Pdf ""
+& $Ens -Plantilla (Join-Path $Inf "formato_informe.docx") -Cuerpo $Tmp -Salida (Join-Path $Inf "informe.docx") -Pdf (Join-Path $Inf "informe.pdf")

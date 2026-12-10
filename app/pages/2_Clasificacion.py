@@ -45,7 +45,6 @@ def etiqueta_termino(termino: str, largo: int = 48) -> str:
 
 comun.barra_lateral()
 metricas_cv =comun.cargar_csv("clasificacion/metricas_cv.csv")
-curvas = comun.cargar_csv("clasificacion/curvas_pr.csv")
 prueba = comun.cargar_csv("clasificacion/metricas_prueba.csv").iloc[0]
 temporal = comun.cargar_csv("clasificacion/metricas_temporal_2024.csv").iloc[0]
 importancia = comun.cargar_csv("clasificacion/importancia_permutacion.csv")
@@ -142,69 +141,9 @@ else:
     )
 
 # ---------------------------------------------------------------------------
-# Curvas PR
-# ---------------------------------------------------------------------------
-st.header("2. Curvas de precisión y recall")
-curvas = curvas.copy()
-curvas["nombre"] = curvas.apply(
-    lambda f: (
-        f"{comun.NOMBRES_MODELOS[f['modelo']]}, {n_completo} variables"
-        if f["origen"] == "fuera_de_pliegue"
-        else f"Modelo elegido ({comun.nombre_conjunto(f['conjunto'])}), "
-        + ("validación cruzada" if f["origen"] != "prueba" else "prueba")
-    ),
-    axis=1,
-)
-nombres_curvas = list(dict.fromkeys(curvas["nombre"]))
-elegidas = st.multiselect(
-    "Curvas",
-    nombres_curvas,
-    default=[n for n in nombres_curvas if "Dummy" not in n and "Árbol" not in n],
-    key="curvas_pr",
-)
-if not elegidas:
-    st.warning("Elige al menos una curva.")
-else:
-    figura = go.Figure()
-    for posicion, nombre in enumerate(nombres_curvas):
-        if nombre not in elegidas:
-            continue
-        parte = curvas[curvas["nombre"] == nombre].sort_values("recall")
-        figura.add_trace(
-            go.Scatter(
-                x=parte["recall"],
-                y=parte["precision"],
-                mode="lines",
-                name=nombre,
-                line=dict(
-                    color=comun.PALETA[posicion % len(comun.PALETA)],
-                    dash="dot" if "prueba" in nombre else "solid",
-                ),
-                hovertemplate="recall %{x:.2f}<br>precisión %{y:.2f}<extra></extra>",
-            )
-        )
-    figura.add_hline(
-        y=linea_base,
-        line_dash="dash",
-        line_color="#333333",
-        annotation_text="Azar",
-        annotation_position="bottom right",
-    )
-    figura.update_layout(
-        xaxis_title="Recall de grave", yaxis_title="Precisión", yaxis_range=[0, 1]
-    )
-    st.plotly_chart(comun.estilo_figura(figura, alto=460), width="stretch")
-    st.caption(
-        "Cada punto es un umbral distinto. Más a la derecha el modelo encuentra "
-        "más graves, pero con más falsas alarmas. Las curvas de validación "
-        "usan predicciones fuera de pliegue: cada siniestro lo predice un "
-        "modelo que no lo vio."
-    )
-
-# ---------------------------------------------------------------------------
 # Aporte de cada fuente
 # ---------------------------------------------------------------------------
-st.header("3. Cuánto aporta cada fuente de información")
+st.header("2. Cuánto aporta cada fuente de información")
 st.markdown(
     "Todos los conjuntos parten de las variables **base** (hora, mes, día, "
     "zona, comuna, ruta y pandemia) y suman el **parte** policial (tipo, "
@@ -289,7 +228,7 @@ menos que la variación entre pliegues. El mejor conjunto es
 # ---------------------------------------------------------------------------
 # Modelo elegido y prueba
 # ---------------------------------------------------------------------------
-st.header("4. Modelo elegido y resultado en la prueba")
+st.header("3. Modelo elegido y resultado en la prueba")
 st.markdown(
     f"Se eligió **{comun.NOMBRES_MODELOS[umbral['modelo']]}** "
     f"({comun.NOMBRES_TRATAMIENTOS[umbral['tratamiento']].lower()}) con "
@@ -360,7 +299,7 @@ st.caption(
 # ---------------------------------------------------------------------------
 # Importancia
 # ---------------------------------------------------------------------------
-st.header("5. Qué variables pesan más")
+st.header("4. Qué variables pesan más")
 columnas = st.columns(2)
 with columnas[0]:
     st.markdown("**Importancia por permutación (modelo elegido)**")

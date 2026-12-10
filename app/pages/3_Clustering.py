@@ -13,28 +13,6 @@ if str(CARPETA_APP) not in sys.path:
 
 import comun  # noqa: E402
 
-METRICAS_K = {
-    "silueta": ("Silueta", "Mayor es mejor"),
-    "davies_bouldin": ("Davies-Bouldin", "Menor es mejor"),
-    "calinski_harabasz": ("Calinski-Harabasz", "Mayor es mejor"),
-    "ari_bootstrap_medio": ("ARI bootstrap medio (estabilidad)", "Mayor es mejor"),
-    "ari_bootstrap_minimo": ("ARI bootstrap mínimo", "Mayor es mejor"),
-    "caida_inercia_pct": ("Caída de la inercia (%)", "Buscar un codo"),
-}
-COMPARACIONES_ESTABILIDAD = {
-    "bootstrap_vs_ajuste_completo": (
-        "50 ajustes con remuestreo frente al ajuste completo"
-    ),
-    "bootstrap_entre_pares": "Pares de ajustes con remuestreo",
-    "prueba_centroides_vs_ajuste_solo_prueba": (
-        "Prueba: centroides del entrenamiento frente a un ajuste solo con la "
-        "prueba"
-    ),
-    "peso_igualado_entrenamiento": (
-        "Variables 0/1 con el peso igualado al bloque numérico (entrenamiento)"
-    ),
-    "peso_igualado_prueba": "Lo mismo, en la prueba",
-}
 FRANJAS = {
     "madrugada": "madrugada",
     "manana": "mañana",
@@ -44,9 +22,7 @@ FRANJAS = {
 COLORES_GRUPOS = {0: "#4A6670", 1: "#D08C3C", 2: "#5F8F5A", 3: "#B83A2E"}
 
 comun.barra_lateral()
-seleccion_k = comun.cargar_csv("clustering/seleccion_k.csv")
 perfiles = comun.cargar_csv("clustering/perfiles_kmeans.csv")
-estabilidad = comun.cargar_csv("clustering/estabilidad.csv")
 zonas = comun.cargar_csv("clustering/zonas_densas_hex.csv")
 
 k_elegido = len(perfiles)
@@ -80,60 +56,9 @@ st.markdown(
 )
 
 # ---------------------------------------------------------------------------
-# Elección de k
-# ---------------------------------------------------------------------------
-st.header("1. Cuántos grupos")
-metrica_k = st.selectbox(
-    "Medida",
-    list(METRICAS_K),
-    format_func=lambda m: METRICAS_K[m][0],
-    key="metrica_k",
-)
-figura = go.Figure(
-    go.Scatter(
-        x=seleccion_k["k"],
-        y=seleccion_k[metrica_k],
-        mode="lines+markers",
-        name="Valor para cada k",
-        line=dict(color=comun.COLOR_NEUTRO),
-        hovertemplate="k = %{x}: %{y:.3f}<extra></extra>",
-    )
-)
-elegido = seleccion_k[seleccion_k["k"] == k_elegido]
-figura.add_trace(
-    go.Scatter(
-        x=elegido["k"],
-        y=elegido[metrica_k],
-        mode="markers",
-        marker=dict(size=14, color=comun.COLOR_GRAVE),
-        name=f"k elegido = {k_elegido}",
-        hoverinfo="skip",
-    )
-)
-figura.update_layout(
-    xaxis_title="Número de grupos (k)",
-    yaxis_title=METRICAS_K[metrica_k][0],
-    showlegend=True,
-)
-st.plotly_chart(comun.estilo_figura(figura, alto=360), width="stretch")
-fila_k = elegido.iloc[0] if not elegido.empty else None
-fila_2 = seleccion_k[seleccion_k["k"] == 2]
-if fila_k is not None and not fila_2.empty:
-    st.caption(
-        f"{METRICAS_K[metrica_k][1]}. Con k = 2 la silueta es la mejor "
-        f"({comun.numero(fila_2['silueta'].iloc[0], 3)}), pero solo separa lo "
-        f"rural de lo urbano. Se eligió k = {k_elegido}, el mayor k con una "
-        f"partición estable (ARI medio "
-        f"{comun.numero(fila_k['ari_bootstrap_medio'], 3)}, mínimo "
-        f"{comun.numero(fila_k['ari_bootstrap_minimo'], 3)}). Su silueta de "
-        f"{comun.numero(fila_k['silueta'], 3)} indica una estructura débil: "
-        "son descripciones útiles, no grupos bien separados."
-    )
-
-# ---------------------------------------------------------------------------
 # Perfiles
 # ---------------------------------------------------------------------------
-st.header(f"2. Los {k_elegido} grupos y su gravedad")
+st.header(f"1. Los {k_elegido} grupos y su gravedad")
 figura = go.Figure(
     go.Bar(
         x=perfiles["pct_grave"],
@@ -227,38 +152,9 @@ st.info(
 )
 
 # ---------------------------------------------------------------------------
-# Estabilidad
-# ---------------------------------------------------------------------------
-st.header("3. ¿Son estables los grupos?")
-st.markdown(
-    "El índice ARI vale 1 cuando dos particiones son iguales y cerca de 0 "
-    "cuando coinciden solo por azar."
-)
-tabla_estabilidad = pd.DataFrame(
-    {
-        "Comparación": estabilidad["comparacion"].map(
-            lambda c: COMPARACIONES_ESTABILIDAD.get(c, c)
-        ),
-        "Comparaciones": estabilidad["n_comparaciones"].map(comun.numero),
-        "ARI medio": estabilidad["ari_medio"].map(lambda v: comun.numero(v, 3)),
-        "ARI mínimo": estabilidad["ari_minimo"].map(lambda v: comun.numero(v, 3)),
-    }
-)
-st.dataframe(tabla_estabilidad, hide_index=True, width="stretch")
-peso = estabilidad[estabilidad["comparacion"].str.startswith("peso_igualado")]
-st.caption(
-    "Los grupos casi no cambian al remuestrear ni en la prueba, pero sí al "
-    "cambiar el peso de las variables 0/1 (ARI "
-    + " y ".join(comun.numero(v, 3) for v in peso["ari_medio"])
-    + "). Lo que se mantiene es el grupo rural y el de vías locales; la "
-    "separación por hora entre los grupos urbanos de vía secundaria depende "
-    "de esa decisión de escala."
-)
-
-# ---------------------------------------------------------------------------
 # Mapa de zonas densas
 # ---------------------------------------------------------------------------
-st.header("4. Dónde se concentran")
+st.header("2. Dónde se concentran")
 st.markdown(
     "DBSCAN y HDBSCAN buscan zonas donde los siniestros están cerca unos de "
     "otros. Para no mostrar ubicaciones exactas, el mapa resume cada zona en "

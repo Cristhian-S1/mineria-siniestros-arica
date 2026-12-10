@@ -41,11 +41,11 @@ PREGUNTAS = [
     ),
 ]
 LIMITES = [
-    "🚫 No calcula tu riesgo personal: cuenta siniestros que ya ocurrieron.",
-    "🔗 Los patrones no son causas.",
-    "🔎 No anticipa: usa datos que se anotan después del siniestro.",
-    "📝 Solo están los siniestros que llegaron al parte de Carabineros.",
-    "🧮 No hay datos de población ni de tránsito: no compara «por habitante».",
+    "Describe siniestros registrados, no tu riesgo.",
+    "Un patrón no es una causa.",
+    "No anticipa: usa datos que se anotan después del siniestro.",
+    "Solo cuenta los siniestros que llegaron al parte de Carabineros.",
+    "No hay datos de población ni de tránsito, así que no compara por habitante.",
 ]
 
 
@@ -56,8 +56,8 @@ def pagina_inicio() -> None:
 
     st.title("Siniestros de tránsito en Arica y Parinacota")
     st.markdown(
-        "Bienvenido. Aquí puedes ver, con números simples, cómo han sido los "
-        "siniestros de tránsito de la región entre 2020 y 2024."
+        "Lo que muestran los registros de Carabineros entre 2020 y 2024: "
+        "cuántos siniestros hubo en la región y cuántos terminaron graves."
     )
 
     columnas = st.columns(3)
@@ -66,30 +66,26 @@ def pagina_inicio() -> None:
         f"{comun.ICONO_GRAVE} Graves en Arica", comun.porcentaje(region["pct_grave"])
     )
     columnas[2].metric("Graves en el resto de Chile", comun.porcentaje(region["pct_resto"]))
-    st.caption(
-        "**Grave** quiere decir que hubo al menos un fallecido o un lesionado grave."
-    )
+    st.caption("Grave: hubo al menos un fallecido o un lesionado grave.")
 
     st.header("¿Qué quieres saber?")
-    columnas = st.columns(2)
-    for i, (ruta, pregunta, icono, _) in enumerate(PREGUNTAS):
-        with columnas[i % 2].container(border=True):
-            st.page_link(ruta, label=pregunta, icon=icono)
+    for ruta, pregunta, icono, _ in PREGUNTAS:
+        st.page_link(ruta, label=pregunta, icon=icono)
 
-    st.header("¿Qué no me dice esta app?")
+    st.header("Lo que esta app no dice")
     st.markdown("\n".join(f"- {limite}" for limite in LIMITES))
 
-    st.caption(f"Fuente: {comun.FUENTE}. {comun.NOTA_GENERAL}")
+    st.caption(f"Fuente: {comun.FUENTE}.")
 
 
 st.set_page_config(
     page_title="Siniestros de tránsito en Arica y Parinacota",
-    page_icon="🚗",
+    page_icon=ICO["tipos"],
     layout="centered",
 )
 
 navegacion = st.navigation(
-    [st.Page(pagina_inicio, title="Inicio", icon="🏠", default=True)]
+    [st.Page(pagina_inicio, title="Inicio", icon=ICO["inicio"], default=True)]
     + [
         st.Page(ruta, title=corto, icon=icono)
         for ruta, _, icono, corto in PREGUNTAS

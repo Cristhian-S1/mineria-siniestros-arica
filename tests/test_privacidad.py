@@ -1,5 +1,7 @@
 """Pruebas de privacidad: hexágonos y n mínimo de lo que publica la app."""
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -217,16 +219,30 @@ def test_el_origen_en_resultados_tampoco_publica_graves_con_n_menor_a_10(relativ
 # Restar tablas con el mismo hex_id pero distinta población despeja graves
 # ---------------------------------------------------------------------------
 
-HEX_REFERENCIA = DATOS_APP / "exploracion" / "hexagonos.csv"
+# Un hex_id es texto "q_r": el de 100 m puede coincidir con el de 250 m de otra
+# celda. Cada tabla se compara solo con la referencia de su misma resolución.
+REFERENCIAS_HEX = {
+    250: DATOS_APP / "exploracion" / "hexagonos.csv",
+    100: DATOS_APP / "exploracion" / "hexagonos_100m.csv",
+}
 CARPETAS_CON_HEX = [
     config.RAIZ / "experimentacion" / "resultados",
     config.RESULTADOS,
     DATOS_APP,
 ]
-# Tablas de la misma población que la referencia (todos los siniestros
+# Tablas de la misma población que su referencia (todos los siniestros
 # 2020-2024): publican los mismos n y %, así que restarlas no despeja nada.
-MISMA_POBLACION = {"hexagonos.csv", "zonas_densas_hex.csv"}
+MISMA_POBLACION = {"hexagonos.csv", "hexagonos_100m.csv", "zonas_densas_hex.csv"}
 PREFIJOS_DE_GRAVES = ("graves", "pct_", "ic95", "gi_", "dif_", "q_valor")
+
+
+def _resolucion(ruta, tabla) -> int:
+    """Lado del hexágono de una tabla: columna ``lado_m`` o, si no, el archivo."""
+    if "lado_m" in tabla.columns:
+        lados = set(tabla["lado_m"].dropna().astype(int))
+        assert len(lados) == 1, f"{ruta.name}: lado_m mezclado {lados}"
+        return lados.pop()
+    return 100 if ruta.stem.endswith("_100m") else 250
 
 
 def _tablas_con_hex_id():
@@ -237,32 +253,61 @@ def _tablas_con_hex_id():
                 yield ruta, tabla
 
 
+def _columnas_de_graves_en_hex_comunes(tabla, hex_id_de_la_app) -> list[str]:
+    """Columnas de graves con valor en hexágonos que la app ya publica."""
+    comunes = tabla["hex_id"].isin(hex_id_de_la_app)
+    return [
+        columna
+        for columna in tabla.columns
+        if columna.startswith(PREFIJOS_DE_GRAVES)
+        and tabla.loc[comunes, columna].notna().any()
+    ]
+
+
 def test_hex_id_en_comun_con_la_app_no_publican_graves_ni_porcentajes():
     """Un hex_id que la app publica con su % no lleva graves en otra tabla.
 
     La experimentación cuenta solo el entrenamiento y la app todos los
     siniestros. Con los graves de una y el % de la otra se despeja la parte
-    de prueba de cada hexágono (hasta 9 siniestros).
+    de prueba de cada hexágono (hasta 9 siniestros). Solo se cruzan tablas de
+    la misma resolución.
     """
-    en_la_app = set(_leer(HEX_REFERENCIA)["hex_id"])
+    en_la_app = {
+        lado: set(_leer(ruta)["hex_id"]) for lado, ruta in REFERENCIAS_HEX.items()
+    }
     revisadas = 0
     for ruta, tabla in _tablas_con_hex_id():
         if ruta.name in MISMA_POBLACION:
             continue
         revisadas += 1
-        comunes = tabla["hex_id"].isin(en_la_app)
-        publicadas = [
-            columna
-            for columna in tabla.columns
-            if columna.startswith(PREFIJOS_DE_GRAVES)
-            and tabla.loc[comunes, columna].notna().any()
-        ]
+        publicadas = _columnas_de_graves_en_hex_comunes(
+            tabla, en_la_app.get(_resolucion(ruta, tabla), set())
+        )
         assert not publicadas, f"{ruta.name}: {publicadas}"
     assert revisadas >= 4
 
 
+def test_el_cruce_de_hex_id_sigue_detectando_graves_filtrados():
+    referencia = {"1_1", "2_2"}
+    filtra = pd.DataFrame({"hex_id": ["1_1", "9_9"], "graves": [3, 4]})
+    assert _columnas_de_graves_en_hex_comunes(filtra, referencia) == ["graves"]
+    filtra_pct = pd.DataFrame({"hex_id": ["2_2"], "pct_grave": [12.5]})
+    assert _columnas_de_graves_en_hex_comunes(filtra_pct, referencia)
+    limpia = pd.DataFrame({"hex_id": ["9_9"], "graves": [4]})
+    assert _columnas_de_graves_en_hex_comunes(limpia, referencia) == []
+
+
+def test_un_hex_id_de_100_m_no_se_cruza_con_los_de_250_m():
+    """Mismo texto, otra celda: no es una filtración."""
+    fino = pd.DataFrame({"hex_id": ["1_1"], "pct_grave": [12.5]})
+    assert _resolucion(Path("x_100m.csv"), fino) == 100
+    assert _resolucion(Path("x.csv"), fino) == 250
+    con_lado = fino.assign(lado_m=100)
+    assert _resolucion(Path("x.csv"), con_lado) == 100
+
+
 def test_las_tablas_de_misma_poblacion_repiten_n_y_porcentaje_de_la_app():
-    referencia = _leer(HEX_REFERENCIA).set_index("hex_id")
+    referencia = _leer(REFERENCIAS_HEX[250]).set_index("hex_id")
     zonas = _leer(config.RESULTADOS / "clustering" / "zonas_densas_hex.csv")
     zonas = zonas.set_index("hex_id")
     assert set(zonas.index) <= set(referencia.index)

@@ -40,14 +40,15 @@ if reglas.empty:
     st.stop()
 
 st.markdown(
-    "**Si pasa esto… suele terminar grave.** Estas combinaciones terminan graves "
-    f"entre {comun.numero(reglas['lift'].min(), 1)} y "
+    "Estas combinaciones terminan graves entre "
+    f"{comun.numero(reglas['lift'].min(), 1)} y "
     f"{comun.numero(reglas['lift'].max(), 1)} veces más seguido que el promedio."
 )
-columnas = st.columns(2)
 for i, regla in reglas.iterrows():
-    with columnas[i % 2].container(border=True):
-        st.markdown(f"**{FRASES[regla['antecedente']]}**")
+    if i % 2 == 0:  # una fila nueva cada dos tarjetas, del mismo alto
+        columnas = st.columns(2)
+    with columnas[i % 2].container(border=True, height="stretch"):
+        st.markdown(f"##### {FRASES[regla['antecedente']]}")
         if comun.muy_pocos(regla["n_antecedente"]):
             st.metric("Terminaron graves", "muy pocos casos")
         else:

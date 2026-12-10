@@ -7,10 +7,11 @@ script copia y agrega solo lo necesario, con estas reglas de privacidad:
 - no se publica ninguna fila por siniestro;
 - ningún CSV lleva ``lat``, ``lon``, ``x_utm_m``, ``y_utm_m`` ni
   ``id_siniestro``;
-- los mapas se publican en hexágonos de 250 m con 2 o más siniestros
-  (``siniestros.privacidad.hexagonos``) y solo con el centro de la celda;
-- el porcentaje de graves de un hexágono queda vacío si tiene menos de 10
-  siniestros;
+- los mapas se publican en hexágonos de 250 m y de 100 m con 2 o más
+  siniestros (``siniestros.privacidad.hexagonos``) y solo con el centro de
+  la celda;
+- el porcentaje de graves de un hexágono de 250 m queda vacío si tiene menos
+  de 10 siniestros; el de 100 m no lleva ni el % ni los graves;
 - ninguna tabla publica graves, porcentajes, intervalos, soporte, confianza
   ni lift de un grupo con n < 10 (``privacidad.violaciones``); el script se
   detiene si alguna lo hace;
@@ -43,6 +44,7 @@ DATOS_APP = RAIZ_PROYECTO / "app" / "datos_app"
 CODIFICACION = "utf-8-sig"
 
 LADO_HEX_M = 250
+LADO_HEX_M_FINO = 100
 MINIMO_HEX = 2
 MINIMO_PCT_HEX = 10
 LIMITE_BYTES = 50 * 1024 * 1024
@@ -128,19 +130,19 @@ def centros_a_grados(tabla_hex: pd.DataFrame) -> pd.DataFrame:
     return resultado
 
 
-def hexagonos_periodo(puntos: pd.DataFrame) -> pd.DataFrame:
-    """Hexágonos con 2 o más siniestros y su % de graves si n >= 10."""
+def hexagonos_periodo(puntos: pd.DataFrame, lado_m: int) -> pd.DataFrame:
+    """Hexágonos de ``lado_m`` con 2 o más siniestros y su % de graves si n >= 10."""
     todos = privacidad.hexagonos(
         puntos["x_utm_m"].to_numpy(),
         puntos["y_utm_m"].to_numpy(),
-        lado_m=LADO_HEX_M,
+        lado_m=lado_m,
         minimo=MINIMO_HEX,
     )
     graves = puntos[puntos["grave"] == 1]
     conteo_graves = privacidad.hexagonos(
         graves["x_utm_m"].to_numpy(),
         graves["y_utm_m"].to_numpy(),
-        lado_m=LADO_HEX_M,
+        lado_m=lado_m,
         minimo=1,
     )[["hex_id", "n"]].rename(columns={"n": "graves"})
     tabla = todos.merge(conteo_graves, on="hex_id", how="left")
@@ -151,8 +153,8 @@ def hexagonos_periodo(puntos: pd.DataFrame) -> pd.DataFrame:
     return tabla.drop(columns=["graves"])
 
 
-def exportar_hexagonos_exploracion() -> pd.DataFrame:
-    """Hexágonos de un solo período: todo 2020-2024.
+def exportar_hexagonos_exploracion() -> dict[int, pd.DataFrame]:
+    """Hexágonos de 250 m y de 100 m, de un solo período: todo 2020-2024.
 
     No se publican períodos parciales. Si hubiera varios que se solapan,
     restándolos se podrían reconstruir hexágonos con 1 siniestro.
@@ -164,23 +166,23 @@ def exportar_hexagonos_exploracion() -> pd.DataFrame:
         on="id_siniestro",
         validate="one_to_one",
     )
-    tabla = hexagonos_periodo(puntos)
-    tabla.insert(0, "anio_hasta", int(puntos["anio"].max()))
-    tabla.insert(0, "anio_desde", int(puntos["anio"].min()))
-    resultado = centros_a_grados(tabla)
-    resultado = resultado[
-        [
-            "anio_desde",
-            "anio_hasta",
-            "hex_id",
-            "lat_centro",
-            "lon_centro",
-            "n",
-            "pct_grave",
-        ]
-    ]
-    escribir_csv(resultado, DATOS_APP / "exploracion" / "hexagonos.csv")
-    return resultado
+    columnas = ["anio_desde", "anio_hasta", "hex_id", "lat_centro", "lon_centro"]
+    columnas += ["n", "pct_grave"]
+    resultados = {}
+    for lado_m, archivo in (
+        (LADO_HEX_M, "hexagonos.csv"),
+        (LADO_HEX_M_FINO, "hexagonos_100m.csv"),
+    ):
+        tabla = hexagonos_periodo(puntos, lado_m)
+        tabla.insert(0, "anio_hasta", int(puntos["anio"].max()))
+        tabla.insert(0, "anio_desde", int(puntos["anio"].min()))
+        resultado = centros_a_grados(tabla)[columnas]
+        if lado_m == LADO_HEX_M_FINO:
+            # La app no pinta el % y así se reduce la exposición de graves.
+            resultado = resultado.drop(columns=["pct_grave"])
+        escribir_csv(resultado, DATOS_APP / "exploracion" / archivo)
+        resultados[lado_m] = resultado
+    return resultados
 
 
 def exportar_zonas_densas() -> pd.DataFrame:
@@ -267,6 +269,10 @@ def verificar() -> int:
         prohibidas = set(tabla.columns) & COLUMNAS_PROHIBIDAS
         if prohibidas:
             raise ValueError(f"{archivo.name}: columnas {prohibidas}")
+        if archivo.name == "hexagonos_100m.csv" and {"pct_grave", "graves"} & set(
+            tabla.columns
+        ):
+            raise ValueError(f"{archivo.name}: no debe llevar % ni graves")
         if "hex_id" in tabla.columns:
             if (tabla["n"] < MINIMO_HEX).any():
                 raise ValueError(f"{archivo.name}: hexágonos con n < 2")
@@ -277,10 +283,11 @@ def verificar() -> int:
         chicas = privacidad.violaciones(tabla, MINIMO_PCT_HEX)
         if chicas:
             raise ValueError(f"{archivo.name}: {chicas}")
-    hexagonos = leer_csv(DATOS_APP / "exploracion" / "hexagonos.csv")
-    periodos = hexagonos[["anio_desde", "anio_hasta"]].drop_duplicates()
-    if len(periodos) != 1:
-        raise ValueError("hexagonos.csv debe tener un solo período")
+    for archivo in sorted((DATOS_APP / "exploracion").glob("hexagonos*.csv")):
+        hexagonos = leer_csv(archivo)
+        periodos = hexagonos[["anio_desde", "anio_hasta"]].drop_duplicates()
+        if len(periodos) != 1:
+            raise ValueError(f"{archivo.name} debe tener un solo período")
     total = sum(a.stat().st_size for a in archivos)
     if total > LIMITE_BYTES:
         raise ValueError(f"datos_app pesa {total} bytes (> 50 MB)")
@@ -297,10 +304,11 @@ def main() -> None:
     exportar_captura()
     total = verificar()
 
-    print(
-        "Hexágonos de exploración 2020-2024 (único período): "
-        f"{len(hexagonos)} celdas, {int(hexagonos['n'].sum())} siniestros"
-    )
+    for lado_m, tabla in hexagonos.items():
+        print(
+            f"Hexágonos de {lado_m} m, 2020-2024 (único período): "
+            f"{len(tabla)} celdas, {int(tabla['n'].sum())} siniestros"
+        )
     print(f"Zonas densas del clustering: {len(zonas)} hexágonos")
     print(f"Puntos de curvas PR: {len(curvas)}")
     for archivo in sorted(DATOS_APP.rglob("*")):

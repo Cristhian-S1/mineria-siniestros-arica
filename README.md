@@ -34,11 +34,12 @@ proyecto/
 ├── scripts/                  descargar_siniestros.py, descargar_osm.py, exportar_app.py, generar_informe.ps1 (+ informe_cuerpo.py, informe_ensamblar.ps1),
 │                             construir_presentacion.js (pptxgenjs) y generadores/ de los notebooks 04 a 06 (ver scripts/README.md)
 ├── informe/                  informe.md (fuente), informe.docx e informe.pdf (plantilla UTA: formato_informe.docx) y figuras/
-├── presentacion/             presentacion_final.pptx y .pdf, capturas_app/ y la presentación de la fase 1
+├── presentacion/             presentacion_final.pptx y .pdf (7 diapositivas), presentacion_extendida.pptx y .pdf
+│                             (19 diapositivas, respaldo), capturas_app/ y la presentación de la fase 1
 ├── docs/                     explicación simple: qué se hizo y por qué
-├── entregable/               copia entregada en la fase 1 (no se edita a mano)
-├── entregable_final/         copia lista para la entrega final: informe, presentación, notebooks,
-│                             código, app, datos, resultados y README propio
+├── entregable_fase1/         copia entregada en la fase 1 (no se edita a mano)
+├── entregable/               entrega final: informe, presentación, app, notebooks,
+│                             código, datos, resultados y README propio
 ├── referencias/              comparacion_datasets_conaset.docx (referencia técnica)
 └── .beads/                   tareas (bd)
 ```
@@ -75,7 +76,7 @@ uv run --no-project --python 3.12 --with-requirements requirements.txt python sc
 ### Qué está versionado y qué no
 
 - **Versionado:** el código, los notebooks (con sus salidas), el informe, la presentación, `resultados/`, `app/datos_app/` (sin coordenadas por siniestro) y el snapshot de OpenStreetMap `datos/crudos/osm_arica_<fecha>.json.gz`.
-- **No versionado:** ningún CSV de `datos/crudos/` ni de `datos/procesados/`, ni de `entregable/datos/` ni de `entregable_final/datos/`. Los crudos pesan más de 100 MB. Los procesados traen coordenadas, fecha, hora y datos del conductor de cada siniestro, y el proyecto se comprometió a no publicar siniestros individuales. Están en `.gitignore`.
+- **No versionado:** ningún CSV de `datos/crudos/` ni de `datos/procesados/`, ni de `entregable_fase1/datos/` ni de `entregable/datos/`. Los crudos pesan más de 100 MB. Los procesados traen coordenadas, fecha, hora y datos del conductor de cada siniestro, y el proyecto se comprometió a no publicar siniestros individuales. Están en `.gitignore`.
 - **Cómo regenerarlos:** con los pasos 1 y 2 de arriba. Los scripts de descarga (`scripts/descargar_siniestros.py` y `scripts/descargar_osm.py`) crean los crudos, y los notebooks 01 a 03 crean los CSV de `datos/procesados/`. Los notebooks 04 a 07 y los pasos siguientes necesitan esos CSV.
 - **Pruebas en un clon nuevo:** las que leen `datos/procesados/` se saltan solas si faltan los CSV. Regenera los datos para correrlas todas.
 
@@ -100,13 +101,14 @@ uv run --no-project --python 3.12 --with-requirements app/requirements.txt pytho
 o, con un entorno que tenga las dependencias instaladas, `streamlit run app/Inicio.py`. La app está pensada para vecinos, conductores y peatones y tiene siete páginas: Inicio y seis preguntas (tipos de siniestro, cuándo, dónde, combinaciones, si se pueden anticipar, y Arica frente al resto de Chile). Solo lee `app/datos_app/`. Se presenta en local; publicarla es opcional. Detalle y pasos: [`app/README.md`](app/README.md).
 
 - **App:** se ejecuta en local (`streamlit run app/Inicio.py`); publicarla es opcional.
+- **`local/`:** visor aparte con los puntos exactos, solo para análisis privado; no se publica ni se integra a la app ([`local/README.md`](local/README.md)).
 - **Repositorio:** github.com/Cristhian-S1/mineria-siniestros-arica.
 
 ## Informe, explicación y tareas
 
-- [`informe/informe.md`](informe/informe.md): informe final con estructura de artículo (resumen, capítulos I a VIII y referencias). El `.docx` se genera con `powershell -ExecutionPolicy Bypass -File scripts/generar_informe.ps1` (requiere Word). El informe de la fase 1 está en `entregable/informe_fase1.docx`.
-- [`presentacion/presentacion_final.pptx`](presentacion/presentacion_final.pptx): presentación final (15 diapositivas), con su PDF y las capturas de la app en `presentacion/capturas_app/`.  Se regenera con `scripts/construir_presentacion.js` (pasos en [`scripts/README.md`](scripts/README.md)).
-- [`entregable_final/`](entregable_final/README.md): copia para la entrega final, con su propio README para reproducir todo de punta a punta.
+- [`informe/informe.md`](informe/informe.md): informe final con estructura de artículo (resumen, capítulos I a VIII y referencias). El `.docx` se genera con `powershell -ExecutionPolicy Bypass -File scripts/generar_informe.ps1` (requiere Word). El informe de la fase 1 está en `entregable_fase1/informe_fase1.docx`.
+- [`presentacion/presentacion_final.pptx`](presentacion/presentacion_final.pptx): presentación final de 7 diapositivas para 5 minutos, con su PDF y las capturas de la app en `presentacion/capturas_app/`. La versión larga de 19 diapositivas queda como respaldo en `presentacion/presentacion_extendida.pptx`; esa versión se regenera con `scripts/construir_presentacion.js` (pasos en [`scripts/README.md`](scripts/README.md)).
+- [`entregable/`](entregable/README.md): copia para la entrega final, con su propio README para reproducir todo de punta a punta.
 - [`docs/`](docs/): explicación simple para humanos: qué se hizo y por qué.
 - [`docs/diccionario_datos.md`](docs/diccionario_datos.md): definición de cada columna de la base integrada y de las vistas. Se mantiene a mano, no lo genera ningún notebook.
 - Tareas con beads: `bd ready` (trabajo disponible) y `bd list`. Detalle en [`AGENTS.md`](AGENTS.md).

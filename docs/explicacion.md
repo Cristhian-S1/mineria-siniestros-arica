@@ -99,7 +99,7 @@ CRISP-DM permite volver atrás, y eso nos pasó: algunos cortes y descartes del 
 
 ## 5. Qué encontramos: respuestas a las preguntas
 
-El detalle está en [`04_clasificacion.md`](04_clasificacion.md), [`05_clustering.md`](05_clustering.md), [`06_reglas.md`](06_reglas.md) y [`07_contexto_nacional.md`](07_contexto_nacional.md). El informe final está en [`informe/informe.md`](../informe/informe.md); la copia del informe de la entrega parcial quedó en `entregable/informe_fase1.docx`.
+El detalle está en [`04_clasificacion.md`](04_clasificacion.md), [`05_clustering.md`](05_clustering.md), [`06_reglas.md`](06_reglas.md) y [`07_contexto_nacional.md`](07_contexto_nacional.md). El informe final está en [`informe/informe.md`](../informe/informe.md); la copia del informe de la entrega parcial quedó en `entregable_fase1/informe_fase1.docx`.
 
 - **RQ1.** Lo que más se asocia a que un siniestro sea grave es el tipo (atropello y volcadura), que participe una motocicleta, la causa (imprudencia del peatón, velocidad, alcohol) y la hora. El parte policial es la fuente que más aporta: con él la PR-AUC sube de 0,17 a 0,38. El conductor ayuda solo si falta el parte, y OSM casi no suma. El mejor modelo (HGB) encuentra 69 de los 144 graves de la prueba con una precisión de 0,37. Sirve para describir, no para anticipar, porque el parte se escribe después del choque.
 - **RQ2.** Hay un grupo rural (volcaduras en vías troncales) con 18,1 % de graves y tres grupos urbanos con 9 % a 12 %, que casi no se diferencian. La ciudad de Arica es una sola gran zona de concentración, y los siniestros aislados del campo tienen el doble de graves. Las celdas con más siniestros tienden a tener menos graves.

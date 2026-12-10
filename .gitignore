@@ -11,16 +11,16 @@ datos/crudos/*.csv
 datos/procesados/*.csv
 __pycache__/
 .ipynb_checkpoints/
-entregable/datos/crudos/*.csv
+entregable_fase1/datos/crudos/*.csv
 
 # Herramientas locales
 .superpowers/
 .pytest_cache/
 .playwright-mcp/
 
-entregable_final/datos/crudos/*.csv
-entregable_final/datos/procesados/*.csv
+entregable/datos/crudos/*.csv
 entregable/datos/procesados/*.csv
+entregable_fase1/datos/procesados/*.csv
 
 # Experimentación: vistas nacionales con coordenadas por siniestro (se regeneran con e01)
 **/experimentacion/datos/

@@ -38,8 +38,7 @@ comun.como_leerlo(
     "En rojo, la que se destaca."
 )
 st.markdown(
-    "Es una **señal débil**: solo esta franja se separa del resto del país y la "
-    "diferencia es pequeña."
+    "Es una señal débil: solo esta franja se separa del resto del país, y por poco."
 )
 
 st.subheader("¿Y según el día?")

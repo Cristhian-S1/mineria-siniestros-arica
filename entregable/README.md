@@ -1,74 +1,115 @@
-# Siniestros de tránsito en Arica y Parinacota (2020-2024): fase 1
+# Entrega final — Siniestros de tránsito en Arica y Parinacota (2020–2024)
 
-Esta entrega corresponde a la primera fase del proyecto: comprensión y preparación de los datos. Se integran tres fuentes públicas (siniestros y personas y vehículos de CONASET, y la red vial de OpenStreetMap) y se prepara una vista de los datos para cada técnica: clasificación, clustering y reglas de asociación.
+Proyecto de curso de Minería de Datos (UTA). Esta carpeta reúne los tres entregables y el material para reproducirlos. Todo en español.
 
-## Contenido
+## Los tres entregables
 
-| Archivo o carpeta | Qué contiene |
-| :---- | :---- |
-| `informe_fase1.docx` | Informe de la fase 1 |
-| `presentacion_fase1.pptx` | Presentación de la fase 1 |
-| `notebooks/` | Los tres notebooks del trabajo, que se ejecutan en orden |
-| `datos/crudos/` | Datos tal como se descargaron (no se editan) |
-| `datos/procesados/` | Datos que generan los notebooks |
-| `datos/diccionario_datos.md` | Definición de cada columna de los datos procesados |
-| `scripts/` | Scripts para volver a descargar los datos crudos |
-| `notebooks/requirements.txt` | Versiones de las bibliotecas de Python |
+| Entregable | Archivos | Qué contiene |
+|---|---|---|
+| Informe final | `informe_final.docx` · `informe_final.pdf` | Informe con estructura de artículo, 48 páginas, con las tablas y figuras de la experimentación. |
+| Presentación | `presentacion_final.pptx` · `presentacion_final.pdf` | Versión de 7 diapositivas para una exposición de 5 minutos, con notas del orador. |
+| Aplicación | `app/` | App Streamlit para público general: Inicio y seis preguntas, sin jerga técnica. Se ejecuta en local. |
 
-Notebooks
+La versión larga de la presentación, de 19 diapositivas, queda como respaldo para preguntas en `presentacion_extendida.pptx` y `presentacion_extendida.pdf`.
 
-1. `01_integracion.ipynb`: une siniestros, personas y OpenStreetMap, y crea la variable `grave`. Genera `base_integrada.csv` y `extra_2025_siniestros.csv`.  
-2. `02_eda.ipynb`: análisis exploratorio. Genera `resumen_eda.csv` y las figuras del informe (en `informe/figuras/`, carpeta que se crea al ejecutarlo).  
-3. `03_preprocesamiento.ipynb`: control de fuga, partición temporal (2020-2022 entrenamiento, 2023 validación, 2024 prueba) y una vista por técnica. Genera `vista_clasificacion.csv`, `vista_clustering.csv` y `transacciones_reglas.csv`.
+## Cómo ver cada entregable
 
-Todas las cifras del informe salen de estos notebooks.
+### Informe
+
+Abre `informe_final.pdf` o `informe_final.docx`. La fuente editable es `informe/informe.md`; el `.docx` se genera con Word usando `scripts/generar_informe.ps1`.
+
+### Presentación
+
+Abre `presentacion_final.pdf` o `presentacion_final.pptx`. La presentación incluye notas del orador con el guion y los tiempos. La versión larga está en `presentacion_extendida.*`.
+
+### Aplicación
+
+Desde esta carpeta:
+
+```bash
+uv run --no-project --python 3.12 --with-requirements app/requirements.txt python -m streamlit run app/Inicio.py
+```
+
+La app se abre en el navegador (por defecto, http://localhost:8501). Solo lee `app/datos_app/`, así que no necesita los datos crudos ni los procesados. Publicarla en Streamlit Community Cloud es opcional; el enunciado solo la exige funcionando y con una demostración en vivo.
+
+## Qué contiene la carpeta
+
+```text
+entregable/
+├── informe_final.docx / .pdf        informe para entregar
+├── presentacion_final.pptx / .pdf   presentación de 5 minutos (7 diapositivas)
+├── presentacion_extendida.pptx/.pdf respaldo de 19 diapositivas
+├── app/                             aplicación Streamlit y sus datos agregados
+├── informe/                         fuente del informe, figuras y plantilla UTA
+├── notebooks/                       01 a 07, con sus salidas
+├── resultados/                      tablas y modelo de los notebooks 04 a 07
+├── experimentacion/                 código, resultados y REPORTE.md de la experimentación ampliada
+├── scripts/                         descargas, exportación de la app y generación del informe
+├── siniestros/                      paquete común: configuración, métricas, privacidad y reglas
+├── tests/                           pruebas del proyecto y de la app
+├── datos/                           diccionario y datos crudos/procesados (los CSV no se versionan)
+└── requirements.txt                 dependencias de scripts, notebooks, pruebas y app
+```
 
 ## Cómo reproducir
 
-Se necesita Python 3.12. Los comandos se ejecutan desde esta carpeta.
+Desde esta carpeta, con [uv](https://docs.astral.sh/uv/) instalado. En Windows, el `python` del PATH es un alias de Microsoft Store: usa `uv`.
 
-Con [uv](https://docs.astral.sh/uv/):
+1. Descargar los datos crudos (si no están en `datos/crudos/`):
 
-```sh
-uv run --no-project --python 3.12 --with-requirements requirements.txt python -m jupyter nbconvert --to notebook --execute --inplace notebooks/01_integracion.ipynb
-uv run --no-project --python 3.12 --with-requirements requirements.txt python -m jupyter nbconvert --to notebook --execute --inplace notebooks/02_eda.ipynb
-uv run --no-project --python 3.12 --with-requirements requirements.txt python -m jupyter nbconvert --to notebook --execute --inplace notebooks/03_preprocesamiento.ipynb
+```bash
+uv run --no-project --python 3.12 --with-requirements requirements.txt python scripts/descargar_siniestros.py
+uv run --no-project --python 3.12 --with-requirements requirements.txt python scripts/descargar_osm.py
 ```
 
-Con pip:
+2. Ejecutar los notebooks en orden (el 04 tarda unos 15 minutos):
 
-```sh
-python -m venv .venv
-.venv\Scripts\activate          # en Linux o macOS: source .venv/bin/activate
-pip install -r requirements.txt
-python -m jupyter nbconvert --to notebook --execute --inplace notebooks/01_integracion.ipynb
-python -m jupyter nbconvert --to notebook --execute --inplace notebooks/02_eda.ipynb
-python -m jupyter nbconvert --to notebook --execute --inplace notebooks/03_preprocesamiento.ipynb
+```bash
+uv run --no-project --python 3.12 --with-requirements requirements.txt python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/01_integracion.ipynb
+uv run --no-project --python 3.12 --with-requirements requirements.txt python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/02_eda.ipynb
+uv run --no-project --python 3.12 --with-requirements requirements.txt python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/03_preprocesamiento.ipynb
+uv run --no-project --python 3.12 --with-requirements requirements.txt python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/04_clasificacion.ipynb
+uv run --no-project --python 3.12 --with-requirements requirements.txt python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/05_clustering.ipynb
+uv run --no-project --python 3.12 --with-requirements requirements.txt python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/06_reglas.ipynb
+uv run --no-project --python 3.12 --with-requirements requirements.txt python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/07_contexto_nacional.ipynb
 ```
 
-## Datos
+3. Actualizar los datos que lee la app (opcional; la copia incluida ya está generada):
 
-Los datos crudos se incluyen para que los resultados se puedan repetir exactamente.
-
-| Archivo | Fuente | Descarga |
-| :---- | :---- | :---- |
-| `siniestros_arica_2020_2025.csv` | CONASET, Base de siniestros | 22-10-2026 |
-| `siniestros_nacional_2020_2025.csv` | CONASET, Base de siniestros (todo el país, solo como contexto) | 09-11-2026 |
-| `personas_vehiculos_2020_2024.csv` | CONASET, Base de personas y vehículos | 10-11-2026 |
-| `osm_arica_2026-11-13.json.gz` | OpenStreetMap, mediante Overpass API | 13-11-2026 |
-
-Para volver a descargarlos:
-
-```sh
-python scripts/descargar_siniestros.py --out datos/crudos/siniestros_arica_2020_2025.csv
-python scripts/descargar_siniestros.py --nacional --out datos/crudos/siniestros_nacional_2020_2025.csv
-python scripts/descargar_siniestros.py --personas --nacional --out datos/crudos/personas_vehiculos_2020_2024.csv
-python scripts/descargar_osm.py
+```bash
+uv run --no-project --python 3.12 --with-requirements requirements.txt python scripts/exportar_app.py
 ```
 
-OpenStreetMap cambia con el tiempo, así que una descarga nueva puede dar cifras algo distintas a las del informe.
+### Qué se versiona y qué no
 
-## Fuentes y licencias
+- **Versionado:** el código, los notebooks con sus salidas, el informe, la presentación, `resultados/`, `app/datos_app/` (sin coordenadas por siniestro) y el snapshot de OpenStreetMap `datos/crudos/osm_arica_2026-11-13.json.gz`.
+- **No versionado:** los CSV de `datos/crudos/` y de `datos/procesados/`, y las vistas nacionales de `experimentacion/datos/`. Pesan más de 100 MB y los procesados traen coordenadas, fecha, hora y datos del conductor de cada siniestro. Los crudos se descargan con los scripts y los procesados se regeneran con los notebooks 01 a 03.
+- **Privacidad:** la app y los resultados publicados no incluyen coordenadas por siniestro ni identificadores individuales. Los porcentajes de gravedad solo se publican en grupos con 10 o más siniestros.
 
-- CONASET, Base de Siniestros y Base de Personas y Vehículos, a partir de registros de Carabineros (OS2), ArcGIS Hub. Datos públicos, sin nombres ni RUT.  
-- © OpenStreetMap contributors, bajo licencia ODbL.
+## Pruebas
+
+Desde esta carpeta:
+
+```bash
+# Proyecto y app: 127 pruebas
+uv run --no-project --python 3.12 --with-requirements requirements.txt python -m pytest tests -q
+
+# Experimentación ampliada: 216 pruebas (212 pasan y 4 se saltan si faltan las vistas nacionales)
+uv run --no-project --python 3.12 --with-requirements experimentacion/requirements.txt python -m pytest experimentacion/tests -q
+```
+
+Las pruebas que leen `datos/procesados/` se saltan solas si faltan esos CSV.
+
+## Fuentes y cita
+
+| Fuente | Qué trae | Enlace |
+|---|---|---|
+| CONASET · Base de Siniestros 2020–2025 | Una fila por siniestro (registros OS2 de Carabineros) | [ArcGIS CONASET](https://services3.arcgis.com/vaJl1B5HEzZj7154/ArcGIS/rest/services) |
+| CONASET · Base de Personas y Vehículos | Una fila por persona o vehículo involucrado | [ArcGIS CONASET](https://services3.arcgis.com/vaJl1B5HEzZj7154/ArcGIS/rest/services) |
+| OpenStreetMap | Red vial, colegios y centros de salud de Arica (ODbL) | [openstreetmap.org](https://www.openstreetmap.org) |
+
+Cita: «CONASET, Base de Siniestros y Base de Personas y Vehículos, a partir de registros de Carabineros (OS2), ArcGIS Hub, descarga del 10-11-2026. © OpenStreetMap contributors.»
+
+Ámbito: Arica y Parinacota, 2020–2024; 2025 aparte. Partición: 80 % entrenamiento y 20 % prueba, estratificadas por año y gravedad; validación cruzada de 5 pliegues dentro del entrenamiento.
+
+Repositorio: github.com/Cristhian-S1/mineria-siniestros-arica.

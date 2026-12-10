@@ -24,8 +24,8 @@ izquierda, derecha = st.columns(2)
 izquierda.metric("Arica", comun.porcentaje(region["pct_grave"]))
 derecha.metric("Resto de Chile", comun.porcentaje(region["pct_resto"]))
 st.markdown(
-    f"**En Arica, unos {comun.numero(region['dif_pp'])} siniestros más por cada "
-    "100 terminan graves** que en el resto del país."
+    f"En Arica, unos {comun.numero(region['dif_pp'])} siniestros más por cada "
+    "100 terminan graves que en el resto del país."
 )
 
 st.subheader("¿De dónde viene la diferencia?")

@@ -1,0 +1,13 @@
+# Los CSV crudos y procesados no se versionan: pesan más de 100 MB y los
+# procesados traen coordenadas por siniestro. Se regeneran con los scripts y
+# los notebooks 01 a 03 (ver README.md).
+datos/crudos/*.csv
+datos/procesados/*.csv
+
+# Vistas nacionales de la experimentación con coordenadas por siniestro.
+experimentacion/datos/
+
+# Cachés de Python, Jupyter y pytest.
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/

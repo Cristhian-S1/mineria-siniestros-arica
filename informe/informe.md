@@ -1,4 +1,4 @@
-<!-- Fuente del informe final (estructura de artículo). El .docx se genera con scripts/generar_informe.ps1 y la plantilla informe/formato_informe.docx. La copia del informe de la fase 1 está en entregable/informe_fase1.docx. -->
+<!-- Fuente del informe final (estructura de artículo). El .docx se genera con scripts/generar_informe.ps1 y la plantilla informe/formato_informe.docx. La copia del informe de la fase 1 está en entregable_fase1/informe_fase1.docx. -->
 
 # RESUMEN
 

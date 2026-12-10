@@ -18,21 +18,34 @@ CODIFICACION = "utf-8-sig"
 # Con menos siniestros no se muestra ninguna cifra de graves.
 MINIMO_N = 10
 LADO_HEX_M = 250
+LADO_HEX_M_FINO = 100
 
-COLOR_GRAVE = "#B83A2E"
-COLOR_NEUTRO = "#9AA5A9"
-COLOR_OSCURO = "#4A6670"
+# Rojo solo para lo grave; grises de asfalto para lo demás (igual que config.toml).
+COLOR_GRAVE = "#C62B1E"
+COLOR_NEUTRO = "#8A9296"
+COLOR_OSCURO = "#2E3438"
+COLOR_CLARO = "#E1E3E4"
 
-# Los mismos iconos en todas las páginas.
-ICONO_GRAVE = "⚠️"
+# Íconos Material (monocromos), los mismos en todas las páginas.
+ICONO_GRAVE = ":material/warning:"
 ICONOS = {
-    "tipos": "🚦",
-    "cuando": "🕒",
-    "donde": "📍",
-    "combinaciones": "🔗",
-    "anticipar": "🔎",
-    "chile": "🗺️",
+    "inicio": ":material/home:",
+    "tipos": ":material/traffic:",
+    "cuando": ":material/schedule:",
+    "donde": ":material/location_on:",
+    "combinaciones": ":material/rule:",
+    "anticipar": ":material/visibility:",
+    "chile": ":material/compare_arrows:",
 }
+
+# Divisor como línea de eje de calzada. La tipografía y los colores van en
+# .streamlit/config.toml.
+ESTILO = """
+<style>
+hr { border: 0 !important; border-top: 3px dashed #B9BEC0 !important; }
+h1 { letter-spacing: -0.01em; }
+</style>
+"""
 
 FUENTE = "CONASET, a partir de registros de Carabineros (OS2)"
 NOTA_GENERAL = (
@@ -77,13 +90,19 @@ def muy_pocos(n: float) -> bool:
 
 
 def estilo_figura(figura: go.Figure, alto: int) -> go.Figure:
+    # La fuente la pone el tema de Streamlit; aquí solo tamaño y color de texto.
     figura.update_layout(
         separators=",.",
         height=alto,
         margin=dict(l=10, r=10, t=10, b=10),
-        font=dict(size=14),
-        plot_bgcolor="white",
+        font=dict(size=14, color=COLOR_OSCURO),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
         showlegend=False,
+    )
+    figura.update_xaxes(showgrid=False, zeroline=False)
+    figura.update_yaxes(
+        showgrid=False, zeroline=False, tickfont=dict(size=14, color=COLOR_OSCURO)
     )
     return figura
 
@@ -93,7 +112,7 @@ def barras(
     valores: list[float | None],
     textos: list[str],
     hovers: list[str],
-    colores: list[str] | str = COLOR_GRAVE,
+    colores: list[str] | str = COLOR_NEUTRO,
 ) -> go.Figure:
     """Barras horizontales sin ejes, con el texto al final de cada barra."""
     conocidos = [v for v in valores if v is not None and not math.isnan(v)]
@@ -120,15 +139,20 @@ def barras(
 def barras_graves(
     tabla: pd.DataFrame,
     columna: str,
-    colores: list[str] | str = COLOR_GRAVE,
+    colores: list[str] | str | None = None,
 ) -> go.Figure:
     """«De cada 100, cuántos son graves» por categoría.
 
     La tabla trae ``pct_grave`` y ``n``. Con menos de 10 siniestros no se
-    muestra el valor: dice «muy pocos casos».
+    muestra el valor: dice «muy pocos casos». Sin ``colores``, todas las
+    barras van en gris y la más alta en rojo.
     """
     pocos = [muy_pocos(n) for n in tabla["n"]]
     valores = [None if p else v for p, v in zip(pocos, tabla["pct_grave"])]
+    if colores is None:
+        conocidos = [v for v in valores if v is not None]
+        mayor = max(conocidos, default=None)
+        colores = [COLOR_GRAVE if v == mayor else COLOR_NEUTRO for v in valores]
     textos = [
         "muy pocos casos" if p else de_cada_100(v) for p, v in zip(pocos, valores)
     ]
@@ -150,8 +174,10 @@ VISTAS_MAPA = {
 }
 
 
-def _vertices_hexagono(lat: float, lon: float) -> list[list[float]]:
-    """Vértices de un hexágono de punta arriba de 250 m de lado.
+def _vertices_hexagono(
+    lat: float, lon: float, lado_m: float = LADO_HEX_M
+) -> list[list[float]]:
+    """Vértices de un hexágono de punta arriba de ``lado_m`` metros de lado.
 
     Los hexágonos se calcularon en UTM 19S. A esta escala basta con pasar los
     metros a grados con la aproximación local (el error es menor a 1 m).
@@ -161,15 +187,15 @@ def _vertices_hexagono(lat: float, lon: float) -> list[list[float]]:
     vertices = []
     for angulo in (30, 90, 150, 210, 270, 330, 30):
         radianes = math.radians(angulo)
-        dx = LADO_HEX_M * math.cos(radianes)
-        dy = LADO_HEX_M * math.sin(radianes)
+        dx = lado_m * math.cos(radianes)
+        dy = lado_m * math.sin(radianes)
         vertices.append(
             [lon + dx / metros_por_grado_lon, lat + dy / metros_por_grado_lat]
         )
     return vertices
 
 
-def geojson_hexagonos(tabla: pd.DataFrame) -> dict:
+def geojson_hexagonos(tabla: pd.DataFrame, lado_m: float = LADO_HEX_M) -> dict:
     caracteristicas = [
         {
             "type": "Feature",
@@ -177,7 +203,9 @@ def geojson_hexagonos(tabla: pd.DataFrame) -> dict:
             "properties": {},
             "geometry": {
                 "type": "Polygon",
-                "coordinates": [_vertices_hexagono(fila.lat_centro, fila.lon_centro)],
+                "coordinates": [
+                    _vertices_hexagono(fila.lat_centro, fila.lon_centro, lado_m)
+                ],
             },
         }
         for fila in tabla.itertuples()
@@ -186,18 +214,22 @@ def geojson_hexagonos(tabla: pd.DataFrame) -> dict:
 
 
 def mapa_hexagonos(
-    tabla: pd.DataFrame, destacados: pd.Series, vista: str
+    tabla: pd.DataFrame,
+    vista: str,
+    lado_m: float = LADO_HEX_M,
+    destacados: pd.Series | None = None,
 ) -> go.Figure:
-    """Hexágonos en gris según cuántos siniestros hubo; los destacados en rojo.
+    """Hexágonos de ``lado_m`` metros de lado.
 
-    ``tabla`` trae ``hex_id``, ``lat_centro``, ``lon_centro`` y ``n``.
-    ``destacados`` (booleana, mismo índice) marca los hexágonos que el análisis
-    espacial señaló con más graves de lo esperado. El mapa no pinta ni muestra
-    el % de graves de ningún hexágono.
+    ``tabla`` trae ``hex_id``, ``lat_centro``, ``lon_centro`` y ``n``. Sin
+    ``destacados`` los hexágonos van en grises según cuántos siniestros hubo.
+    Con ``destacados`` (booleana, mismo índice) todos van en un solo gris y los
+    marcados por el análisis espacial, en rojo. El mapa no pinta ni muestra el
+    % de graves de ningún hexágono.
     """
     tabla = tabla.reset_index(drop=True)
-    destacados = destacados.reset_index(drop=True)
-    geojson = geojson_hexagonos(tabla)
+    por_cantidad = destacados is None
+    geojson = geojson_hexagonos(tabla, lado_m)
     figura = go.Figure()
 
     def capa(parte, z, escala, hover, nombre, opacidad, con_escala):
@@ -217,31 +249,46 @@ def mapa_hexagonos(
                 text=hover,
                 hovertemplate="%{text}<extra></extra>",
                 name=nombre,
-                showlegend=not con_escala,
+                showlegend=bool(nombre),
                 colorbar=dict(title=dict(text="Siniestros"), thickness=12),
             )
         )
 
-    capa(
-        tabla,
-        tabla["n"],
-        [[0, "#E8ECED"], [1, COLOR_OSCURO]],
-        [f"{numero(n)} siniestros" for n in tabla["n"]],
-        "",
-        0.75,
-        True,
-    )
-    rojos = tabla[destacados]
-    if not rojos.empty:
+    hover = [f"{numero(n)} siniestros" for n in tabla["n"]]
+    if por_cantidad:
         capa(
-            rojos,
-            [1] * len(rojos),
-            [[0, COLOR_GRAVE], [1, COLOR_GRAVE]],
-            [f"{numero(n)} siniestros<br>más graves de lo esperado" for n in rojos["n"]],
-            "Más graves de lo esperado",
-            0.9,
+            tabla,
+            tabla["n"],
+            [[0, COLOR_CLARO], [1, COLOR_OSCURO]],
+            hover,
+            "",
+            0.8,
+            True,
+        )
+    else:
+        capa(
+            tabla,
+            [0] * len(tabla),
+            [[0, "#B9BEC0"], [1, "#B9BEC0"]],
+            hover,
+            "",
+            0.7,
             False,
         )
+        rojos = tabla[destacados.reset_index(drop=True)]
+        if not rojos.empty:
+            capa(
+                rojos,
+                [1] * len(rojos),
+                [[0, COLOR_GRAVE], [1, COLOR_GRAVE]],
+                [
+                    f"{numero(n)} siniestros<br>más graves de lo esperado"
+                    for n in rojos["n"]
+                ],
+                "Más graves de lo esperado",
+                0.9,
+                False,
+            )
 
     centro = VISTAS_MAPA[vista]
     figura.update_layout(
@@ -251,17 +298,19 @@ def mapa_hexagonos(
         margin=dict(l=0, r=0, t=0, b=0),
         height=460,
         separators=",.",
+        font=dict(color=COLOR_OSCURO),
+        paper_bgcolor="rgba(0,0,0,0)",
         legend=dict(orientation="h", yanchor="bottom", y=0.01, x=0.01),
     )
     return figura
 
 
-def pie_mapa() -> None:
+def pie_mapa(lado_m: int = LADO_HEX_M) -> None:
     """Atribución obligatoria bajo el mapa, en el cuerpo de la página."""
     st.caption(
-        f"Mapa: {FUENTE} · © OpenStreetMap contributors (ODbL) · fondo © CARTO. "
-        "Cada hexágono mide 250 m y solo se muestran los que tienen 2 o más "
-        "siniestros."
+        f"Mapa: {FUENTE}. © OpenStreetMap contributors (ODbL), fondo © CARTO. "
+        f"Cada hexágono tiene {lado_m} m de lado y solo se muestran los que "
+        "reúnen 2 o más siniestros."
     )
 
 
@@ -271,9 +320,12 @@ def pie_mapa() -> None:
 
 
 def barra_lateral() -> None:
+    st.html(ESTILO)
     with st.sidebar:
-        st.markdown("**Siniestros de tránsito en Arica y Parinacota, 2020-2024**")
-        st.caption(f"Datos: {FUENTE}.")
+        st.caption(
+            "Siniestros de tránsito en Arica y Parinacota, 2020-2024. "
+            f"Datos: {FUENTE}."
+        )
 
 
 def como_leerlo(texto: str) -> None:

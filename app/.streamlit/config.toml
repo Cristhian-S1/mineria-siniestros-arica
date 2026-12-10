@@ -1,10 +1,21 @@
+# Paleta: rojo señal para lo grave, grises de asfalto para el resto.
+# Tipografía: Overpass, de la familia de las letras de los carteles viales.
+# Se baja de Google Fonts; sin conexión, Streamlit usa una sans serif.
 [theme]
 base = "light"
-primaryColor = "#B83A2E"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F4F1EE"
-textColor = "#1F2328"
-font = "sans serif"
+primaryColor = "#C62B1E"
+backgroundColor = "#F3F4F4"
+secondaryBackgroundColor = "#E4E6E6"
+textColor = "#1F2326"
+borderColor = "#C4C8C9"
+linkColor = "#1F2326"
+baseRadius = "small"
+font = "Overpass:https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap"
+headingFont = "Overpass:https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap"
+headingFontWeights = [800, 800, 600, 600, 600, 600]
+metricValueFontWeight = 800
+chartCategoricalColors = ["#C62B1E", "#8A9296", "#2E3438", "#B9BEC0"]
+chartSequentialColors = ["#E1E3E4", "#B9BEC0", "#8A9296", "#5A6267", "#2E3438"]
 
 [browser]
 gatherUsageStats = false

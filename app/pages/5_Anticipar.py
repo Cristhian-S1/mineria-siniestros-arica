@@ -21,9 +21,9 @@ porcentaje_revisado = round(FRACCION * 100)
 
 st.title("¿Se puede saber qué siniestros serán graves?")
 st.markdown(
-    "**Con lo que Carabineros anota en el parte, los siniestros se ordenan "
-    "bien. Pero no se pueden anticipar antes de que pasen**, porque el tipo y "
-    "la causa se anotan después."
+    "Con lo que Carabineros anota en el parte, el modelo ordena bien los "
+    "siniestros. No sirve para anticiparlos, porque el tipo y la causa se "
+    "anotan después de que ocurren."
 )
 
 st.metric(
@@ -49,10 +49,10 @@ comun.como_leerlo(
     "de todos los siniestros graves, cuántos caen en el montón que se aparta."
 )
 st.markdown(
-    f"Es como separar fruta: apilas el {porcentaje_revisado} % que se ve más "
-    f"oscuro y ahí caen {comun.numero(capturados)} de las "
-    f"{comun.numero(fila['graves_totales'])} podridas (los siniestros graves). "
-    f"Al azar, caerían unas {comun.numero(fila['pct_al_azar'])} de cada 100."
+    f"Es como separar fruta: en el {porcentaje_revisado} % más oscuro caen "
+    f"{comun.numero(capturados)} de las {comun.numero(fila['graves_totales'])} "
+    "podridas (los graves). Al azar, caerían unas "
+    f"{comun.numero(fila['pct_al_azar'])} de cada 100."
 )
 st.markdown(
     "La información que más ayuda es el tipo de siniestro (sobre todo el "

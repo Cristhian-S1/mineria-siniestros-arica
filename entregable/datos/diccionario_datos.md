@@ -1,6 +1,6 @@
 # Diccionario de datos
 
-Definición de cada columna de los archivos que generan los notebooks en `datos/procesados/`.
+Definición de cada columna de los archivos que generan los notebooks en `datos/procesados/`. Los términos técnicos están en [glosario.md](glosario.md).
 
 ## base_integrada.csv
 
@@ -11,7 +11,7 @@ Una fila por siniestro de Arica y Parinacota, 2020-2024 (6.129 filas). Lo genera
 | `id_siniestro` | identificador | int64 | 0,0 % | ID del siniestro (único con anio) |
 | `anio` | identificador | int64 | 0,0 % | Año |
 | `fecha` | identificador | str | 0,0 % | Fecha AAAA-MM-DD |
-| `particion` | identificador | str | 0,0 % | entrenamiento (2020-22), validacion (2023), prueba (2024) o extra_2025 |
+| `particion` | identificador | str | 0,0 % | entrenamiento (80 % de 2020-2024) o prueba (20 %), estratificadas por año y gravedad con semilla 42; extra_2025 en el archivo de 2025 |
 | `osm_way_id` | identificador | int64 | 0,0 % | ID OSM de la vía más cercana |
 | `dia_semana` | base | str | 0,0 % | Día de la semana |
 | `mes` | base | int32 | 0,0 % | Mes (1-12) |
@@ -61,7 +61,7 @@ Las genera `03_preprocesamiento.ipynb`. El rol indica para qué se usa la column
 |---|---|---|---|---|
 | `id_siniestro` | control | - | int64 | ID del siniestro (único con anio) |
 | `anio` | control | - | int64 | Año |
-| `particion` | control | - | str | entrenamiento (2020-22), validacion (2023), prueba (2024) o extra_2025 |
+| `particion` | control | - | str | entrenamiento (80 % de 2020-2024) o prueba (20 %), estratificadas por año y gravedad con semilla 42; extra_2025 en el archivo de 2025 |
 | `dist_via_cat` | control | - | str | Distancia a la vía: <=10m, 10-50m, >50m |
 | `grave` | objetivo | - | int64 | 1 si hay fallecidos o graves (variable objetivo) |
 | `hora` | predictor | base | int64 | Hora aproximada (0-23) |
@@ -93,7 +93,7 @@ Las genera `03_preprocesamiento.ipynb`. El rol indica para qué se usa la column
 | Columna | Rol | Conjunto | Tipo | Descripción |
 |---|---|---|---|---|
 | `id_siniestro` | control | - | int64 | ID del siniestro (único con anio) |
-| `particion` | control | - | str | entrenamiento (2020-22), validacion (2023), prueba (2024) o extra_2025 |
+| `particion` | control | - | str | entrenamiento (80 % de 2020-2024) o prueba (20 %), estratificadas por año y gravedad con semilla 42; extra_2025 en el archivo de 2025 |
 | `grave` | perfilado | - | int64 | 1 si hay fallecidos o graves (variable objetivo) |
 | `lat` | referencia (mapas) | - | float64 | Latitud (WGS84) |
 | `lon` | referencia (mapas) | - | float64 | Longitud (WGS84) |
@@ -128,6 +128,6 @@ Las genera `03_preprocesamiento.ipynb`. El rol indica para qué se usa la column
 | Columna | Rol | Conjunto | Tipo | Descripción |
 |---|---|---|---|---|
 | `id_siniestro` | control | - | int64 | ID del siniestro (único con anio) |
-| `particion` | control | - | str | entrenamiento (2020-22), validacion (2023), prueba (2024) o extra_2025 |
+| `particion` | control | - | str | entrenamiento (80 % de 2020-2024) o prueba (20 %), estratificadas por año y gravedad con semilla 42; extra_2025 en el archivo de 2025 |
 | `n_items` | control | - | int64 | N.º de ítems |
 | `items` | transacción | - | str | Ítems atributo=valor, con ; |

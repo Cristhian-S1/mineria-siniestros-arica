@@ -1,4 +1,5 @@
-// Construye proyecto/presentacion/presentacion_final.pptx con pptxgenjs.
+// Construye proyecto/presentacion/presentacion_extendida.pptx con pptxgenjs
+// (19 diapositivas; respaldo de la presentación final de 7 diapositivas).
 // Las cifras vienen de proyecto/informe/informe.md (informe final revisado).
 //
 // Uso, desde proyecto/ (pptxgenjs no está instalado: ver scripts/README.md):
@@ -20,7 +21,7 @@ const applyTheme = fs.existsSync(RUTA_APPLY_THEME)
 const PROYECTO = path.resolve(__dirname, "..").replace(/\\/g, "/");
 const FIG = PROYECTO + "/informe/figuras/";
 const CAP = PROYECTO + "/presentacion/capturas_app/";
-const SALIDA = process.argv[2] || PROYECTO + "/presentacion/presentacion_final.pptx";
+const SALIDA = process.argv[2] || PROYECTO + "/presentacion/presentacion_extendida.pptx";
 
 const THEME = {
   name: "Siniestros Arica",

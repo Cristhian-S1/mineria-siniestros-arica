@@ -2,8 +2,8 @@
 
 Cada página debe correr sin excepciones y sin jerga técnica, y
 ``app/datos_app/`` no puede llevar coordenadas por siniestro ni hexágonos con
-menos de 2 siniestros. La app no tiene filtros que puedan quedar vacíos; la
-única advertencia (``st.warning``) es la de la página 4 sin reglas.
+menos de 2 siniestros. Ninguna página muestra emojis de color. La única
+advertencia (``st.warning``) es la de la página 4 sin reglas.
 """
 
 import json
@@ -72,7 +72,7 @@ def _texto_renderizado(prueba: AppTest) -> str:
     """Todo lo que la página muestra: textos, cifras, enlaces y gráficos."""
     return "\n".join(
         text_format.MessageToString(hoja.proto, as_utf8=True)
-        for hoja in _hojas(prueba.main)
+        for hoja in [*_hojas(prueba.main), *_hojas(prueba.sidebar)]
     )
 
 
@@ -93,6 +93,31 @@ def test_ninguna_pagina_muestra_jerga_tecnica(pagina):
     assert len(texto) > 200, "no se pudo leer el texto de la página"
     encontrados = [t for t in TERMINOS_PROHIBIDOS if re.search(t, texto)]
     assert not encontrados, encontrados
+
+
+# Pictográficos y símbolos que se dibujan como emoji de color, más el
+# selector de variación que los fuerza. Los íconos Material son monocromos.
+EMOJI_DE_COLOR = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F]")
+
+
+@pytest.mark.parametrize("pagina", PAGINAS, ids=[p.stem for p in PAGINAS])
+def test_ninguna_pagina_muestra_emojis_de_color(pagina):
+    texto = _texto_renderizado(_correr(pagina))
+    assert len(texto) > 200, "no se pudo leer el texto de la página"
+    assert not EMOJI_DE_COLOR.findall(texto)
+
+
+def test_el_codigo_de_la_app_no_trae_emojis_de_color():
+    """Cubre lo que AppTest no dibuja: ícono de pestaña y de la navegación."""
+    for archivo in CARPETA_APP.rglob("*.py"):
+        encontrados = EMOJI_DE_COLOR.findall(archivo.read_text(encoding="utf-8"))
+        assert not encontrados, f"{archivo.name}: {encontrados}"
+
+
+def test_la_deteccion_de_emojis_de_color_funciona():
+    assert EMOJI_DE_COLOR.search("⚠️ Graves")
+    assert EMOJI_DE_COLOR.search("🚗")
+    assert not EMOJI_DE_COLOR.search(":material/warning: Graves © · →")
 
 
 def test_la_navegacion_enlaza_todas_las_paginas():
@@ -120,10 +145,64 @@ def test_grupos_con_menos_de_10_siniestros_dicen_muy_pocos_casos():
     assert figura.data[0].x[0] is None
 
 
+def _hexagonos_del_mapa(prueba: AppTest) -> list[int]:
+    """Cantidad de hexágonos que dibuja cada capa del mapa de la página."""
+    figura = json.loads(prueba.get("plotly_chart")[0].proto.spec)
+    return [len(capa["locations"]) for capa in figura["data"]]
+
+
+def _filas(archivo: str) -> int:
+    ruta = DATOS_APP / "exploracion" / archivo
+    return len(pd.read_csv(ruta, encoding="utf-8-sig"))
+
+
 def test_pagina_donde_cambia_de_vista_sin_fallar():
     prueba = _correr(PAGINAS[3])
     prueba.radio(key="vista_mapa").set_value("Toda la región").run()
     assert not prueba.exception
+
+
+def test_selector_de_mapa_empieza_en_cuantos_siniestros_de_250_m():
+    prueba = _correr(PAGINAS[3])
+    selector = prueba.radio(key="tipo_mapa")
+    assert selector.options == ["Cuántos siniestros", "Más detalle", "Zonas que destacan"]
+    assert selector.value == "Cuántos siniestros"
+    assert _hexagonos_del_mapa(prueba) == [_filas("hexagonos.csv")]
+
+
+def test_selector_de_mapa_cambia_de_tipo_y_de_vista_sin_fallar():
+    prueba = _correr(PAGINAS[3])
+    for vista in ("Ciudad de Arica", "Toda la región"):
+        for tipo in ("Más detalle", "Zonas que destacan", "Cuántos siniestros"):
+            prueba.radio(key="vista_mapa").set_value(vista).run()
+            prueba.radio(key="tipo_mapa").set_value(tipo).run()
+            assert not prueba.exception, (vista, tipo)
+
+
+def test_mapa_de_mas_detalle_usa_los_hexagonos_de_100_m():
+    prueba = _correr(PAGINAS[3])
+    prueba.radio(key="tipo_mapa").set_value("Más detalle").run()
+    assert _hexagonos_del_mapa(prueba) == [_filas("hexagonos_100m.csv")]
+    texto = _texto_renderizado(prueba)
+    assert "100 m de lado" in texto
+    assert "sigue sin mostrar ubicaciones exactas" in texto
+
+
+def test_mapa_de_zonas_que_destacan_pinta_250_m_en_gris_y_3_zonas_en_rojo():
+    prueba = _correr(PAGINAS[3])
+    prueba.radio(key="tipo_mapa").set_value("Zonas que destacan").run()
+    assert _hexagonos_del_mapa(prueba) == [_filas("hexagonos.csv"), 3]
+
+
+def test_el_mapa_no_pinta_el_pct_de_graves_en_ninguna_resolucion():
+    """La escala del mapa de cantidad lleva n, nunca el % de graves."""
+    comun = _comun()
+    for archivo, lado in (("hexagonos.csv", 250), ("hexagonos_100m.csv", 100)):
+        tabla = pd.read_csv(
+            DATOS_APP / "exploracion" / archivo, encoding="utf-8-sig"
+        )
+        figura = comun.mapa_hexagonos(tabla, "Ciudad de Arica", lado)
+        assert list(figura.data[0].z) == list(tabla["n"]), archivo
 
 
 def test_pagina_anticipar_usa_la_captura_publicada():
@@ -164,15 +243,36 @@ def test_hexagonos_publicados_tienen_al_menos_dos_siniestros():
     assert archivos_hex >= 2
 
 
-def test_hexagonos_de_exploracion_tienen_un_solo_periodo():
-    """Con períodos que se solapan se podrían reconstruir celdas con n = 1."""
+HEXAGONOS_EXPLORACION = ["hexagonos.csv", "hexagonos_100m.csv"]
+
+
+@pytest.mark.parametrize("archivo", HEXAGONOS_EXPLORACION)
+def test_hexagonos_de_exploracion_cumplen_las_reglas_de_privacidad(archivo):
+    """Un solo período (con períodos solapados se reconstruyen celdas con
+    n = 1), hex_id único, n >= 2, % vacío con n < 10 (solo el de 250 m; el de
+    100 m no publica % ni graves) y sin coordenadas."""
     hexagonos = pd.read_csv(
-        DATOS_APP / "exploracion" / "hexagonos.csv", encoding="utf-8-sig"
+        DATOS_APP / "exploracion" / archivo, encoding="utf-8-sig"
     )
     periodos = hexagonos[["anio_desde", "anio_hasta"]].drop_duplicates()
     assert len(periodos) == 1
     assert periodos.iloc[0].tolist() == [2020, 2024]
     assert hexagonos["hex_id"].is_unique
+    assert (hexagonos["n"] >= 2).all()
+    if archivo == "hexagonos_100m.csv":
+        assert not {"pct_grave", "graves"} & set(hexagonos.columns)
+    else:
+        assert hexagonos.loc[hexagonos["n"] < 10, "pct_grave"].isna().all()
+    assert not set(hexagonos.columns) & COLUMNAS_PROHIBIDAS
+
+
+def test_hexagonos_de_100_m_son_mas_chicos_que_los_de_250_m():
+    fino, grueso = (
+        pd.read_csv(DATOS_APP / "exploracion" / a, encoding="utf-8-sig")
+        for a in ("hexagonos_100m.csv", "hexagonos.csv")
+    )
+    assert len(fino) > len(grueso)
+    assert fino["n"].max() < grueso["n"].max()
 
 
 def test_datos_app_pesa_menos_de_50_mb_y_no_trae_el_modelo():

@@ -1,8 +1,0 @@
-# Los CSV crudos pesan más de 100 MB: se entregan en disco, no en git.
-# Se vuelven a descargar con scripts/descargar_siniestros.py.
-datos/crudos/*.csv
-
-# Cachés de Python, Jupyter y pytest
-__pycache__/
-.ipynb_checkpoints/
-.pytest_cache/

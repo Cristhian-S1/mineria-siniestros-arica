@@ -4,8 +4,8 @@ Proyecto de curso de Minería de Datos (Universidad de Tarapacá). Autores: Cris
 
 El proyecto identifica los factores asociados a la gravedad de 6.129 siniestros de tránsito registrados en Arica y Parinacota entre 2020 y 2024. Integra la base de siniestros y la de personas y vehículos de CONASET con la red vial de OpenStreetMap, y aplica clasificación, clustering y reglas de asociación. Los resultados se publican en una aplicación Streamlit.
 
-- **Enlace de la app:** pendiente de publicación.
-- **Repositorio:** github.com/Cristhian-S1/mineria-siniestros-arica (privado).
+- **App:** se ejecuta en local (`streamlit run app/Inicio.py`); publicarla es opcional.
+- **Repositorio:** github.com/Cristhian-S1/mineria-siniestros-arica.
 
 ## Contenido
 
@@ -90,7 +90,7 @@ uv run --no-project --python 3.12 --with-requirements app/requirements.txt pytho
 
 o, con el entorno de pip activado, `streamlit run app/Inicio.py`. La app se abre en el navegador (por defecto en `http://localhost:8501`). Tiene ocho páginas: Inicio, Exploración, Clasificación, Clustering, Reglas y Conclusiones, más dos de la experimentación ampliada: la 6, «Gravedad por tipo, zona y horario», y la 7, «Arica y Parinacota frente al país», que leen las tablas de `app/datos_app/nacional/`. No entrena modelos ni lee los datos crudos: solo lee `app/datos_app/`.
 
-**Enlace de la app publicada:** pendiente de publicación. Las instrucciones para publicarla en Streamlit Community Cloud están en `app/README.md`.
+**Publicación:** opcional; la app se presenta en local. Las instrucciones para publicarla en Streamlit Community Cloud están en `app/README.md`.
 
 ## Datos
 

@@ -137,6 +137,8 @@ OpenStreetMap. Los cambios respecto de Arica son:
   `resultados/e02b_oof/` (OOF, temporal, sensibilidad y probabilidades de
   prueba de los finalistas, sin ids ni coordenadas), `e02b_ronda2.csv`,
   `e02_temporal.csv`, `e02_prueba_arica.csv` y `e02_prueba_nacional.csv`.
+  `scripts/captura_prueba.py` escribe `e02_captura_prueba.csv`: qué parte de
+  los graves de prueba cae en el 10, 20 y 30 % más riesgoso de cada finalista.
 
 ## Reglas de asociación (tarea 6)
 

@@ -188,7 +188,7 @@ Los finalistas y sus umbrales se escribieron en un archivo congelado (`finalista
 
 El trabajo se ejecuta en Python 3.12, gestionado con `uv`, en notebooks que se ejecutan completos con `nbconvert` en un computador portátil con Windows 11, sin GPU. Las versiones están fijadas en `requirements.txt`: pandas 3.1.1, numpy 2.5.4, scikit-learn 1.9.1 (incluye HDBSCAN y HistGradientBoosting), imbalanced-learn 0.14.2 (SMOTENC), mlxtend 0.25.0 (FP-Growth), scipy 1.18.1 (pruebas de Fisher y chi cuadrado, y Benjamini-Hochberg), shapely 2.2.0 y pyproj 3.8.0 (unión espacial), matplotlib 3.11.2, joblib 1.6.0 y pytest 9.2.0. La aplicación usa streamlit 1.67.0, plotly 7.1.0 y pydeck 0.9.3. La experimentación ampliada suma, en `experimentacion/requirements.txt`, lightgbm 4.7.0, catboost 1.2.10, interpret-core 0.7.8 (EBM), kmodes 0.12.2, pysubgroup 0.8.0 (subgrupos), y esda 2.10.0 y libpysal 4.15.1 (Gi*).
 
-Toda operación aleatoria usa la semilla 42. Los notebooks se ejecutan en orden (`01_integracion` a `07_contexto_nacional`) y regeneran las vistas, los archivos de `resultados/` y las figuras. El código, la configuración de los algoritmos y las instrucciones de reproducción están en el repositorio del equipo (https://github.com/Cristhian-S1/mineria-siniestros-arica, privado).
+Toda operación aleatoria usa la semilla 42. Los notebooks se ejecutan en orden (`01_integracion` a `07_contexto_nacional`) y regeneran las vistas, los archivos de `resultados/` y las figuras. El código, la configuración de los algoritmos y las instrucciones de reproducción están en el repositorio del equipo (https://github.com/Cristhian-S1/mineria-siniestros-arica).
 
 # IV. RESULTADOS
 
@@ -289,7 +289,7 @@ El HGB de la sección 4.1.3 sigue siendo el modelo de referencia. Con el protoco
 
 ![Figura 6. Diferencia de PR-AUC de cada finalista contra el modelo de referencia en validación cruzada, en la comprobación temporal y en la prueba, con intervalos pareados del 95 %.](figuras/fig22_comparativo_clasificacion.png)
 
-El resultado principal de esta etapa es C24, un LightGBM entrenado con los siniestros del país y de Arica, con el detalle del parte y la composición de vehículos. Su mejora es clara en validación cruzada (+0,052 [0,021; 0,078]), pero no se confirma en la comprobación temporal (+0,007 [−0,056; 0,070]) ni en la prueba (+0,039 [−0,019; 0,094]): en ambos casos el intervalo incluye el 0. Lo mismo ocurre con C26. Los modelos con solo datos de Arica no se separan del de referencia en ningún nivel. Como la prueba tiene poca potencia (sección 7.3), la conclusión es acotada: con estas fuentes y los candidatos probados, la PR-AUC de Arica se queda cerca de 0,40. El modelo que solo usa lugar, fecha, hora y vía (C27) empeora claramente en los tres niveles y queda cerca del azar en la prueba (0,166 frente a 0,118).
+El resultado principal de esta etapa es C24, un LightGBM entrenado con los siniestros del país y de Arica, con el detalle del parte y la composición de vehículos. Su mejora es clara en validación cruzada (+0,052 [0,021; 0,078]), pero no se confirma en la comprobación temporal (+0,007 [−0,056; 0,070]) ni en la prueba (+0,039 [−0,019; 0,094]): en ambos casos el intervalo incluye el 0. Lo mismo ocurre con C26. Los modelos con solo datos de Arica no se separan del de referencia en ningún nivel. Como la prueba tiene poca potencia (sección 7.3), la conclusión es acotada: con estas fuentes y los candidatos probados, la PR-AUC de Arica se queda cerca de 0,40. El modelo que solo usa lugar, fecha, hora y vía (C27) empeora claramente en los tres niveles y queda cerca del azar en la prueba (0,166 frente a 0,118). En términos prácticos, el 20 % de los siniestros de prueba que C24 marca como más riesgosos reúne 90 de los 144 graves (62,5 %, IC 95 % [55,0; 70,6]), tres veces lo que se encontraría al azar; con solo lugar, fecha y hora (C27), ese 20 % reúne el 29,2 % (`e02_captura_prueba.csv`).
 
 La Tabla 8 resume los 13 tratamientos del desbalance, aplicados dentro de cada pliegue y comparados con la misma vista sin corregir. Ninguno mejora de forma clara, y tres empeoran claramente. Con datos del país pasa lo mismo: C26, que submuestrea 1:4 los no graves y recalibra, queda igual que C24 (0,411 frente a 0,412).
 
@@ -514,9 +514,9 @@ Se sabía de antemano que los atropellos y las rutas rurales eran graves. El est
 
 # VI. APLICACIÓN WEB
 
-**Enlace de la aplicación: [enlace de la app: pendiente de publicación]**
+**Ejecución de la aplicación:** en local, desde la carpeta del proyecto, con `streamlit run app/Inicio.py`. Publicarla en Streamlit Community Cloud es opcional y los pasos están en `app/README.md`.
 
-La aplicación pone los resultados a disposición de la ciudadanía. Se diseñó para explorar y entender los resultados. No se evaluó con usuarios, por lo que no se afirma que mejore la toma de decisiones. El código fuente está en el repositorio del equipo (https://github.com/Cristhian-S1/mineria-siniestros-arica, privado), en la carpeta `app/`.
+La aplicación pone los resultados a disposición de la ciudadanía. Se diseñó para explorar y entender los resultados. No se evaluó con usuarios, por lo que no se afirma que mejore la toma de decisiones. El código fuente está en el repositorio del equipo (https://github.com/Cristhian-S1/mineria-siniestros-arica), en la carpeta `app/`.
 
 ## 6.1. Arquitectura
 

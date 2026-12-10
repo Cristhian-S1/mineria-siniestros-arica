@@ -58,6 +58,12 @@ Arica se queda cerca de 0,40. El mejor finalista llega a 0,417 [0,345; 0,502] en
 144 graves en la prueba, el IC mide ±0,08, y una ganancia de 0,04 no se puede
 confirmar.
 
+**En términos prácticos.** El 20 % de los siniestros de prueba que C24 marca
+como más riesgosos reúne 90 de los 144 graves: 62,5 % [55,0; 70,6], tres veces
+lo que daría el azar. Con solo lugar, fecha y hora (C27), ese 20 % reúne el
+29,2 %. Es una descripción del finalista ya congelado, no una nueva elección
+(`e02_captura_prueba.csv`, `scripts/captura_prueba.py`).
+
 **Para el profesor.** Lo honesto es esto:
 
 - Con solo datos de Arica, ninguno de los algoritmos probados supera al actual.

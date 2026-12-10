@@ -4,11 +4,9 @@ La aplicación solo lee ``app/datos_app/``, que genera
 ``scripts/exportar_app.py``. No entrena ni carga modelos.
 """
 
-import json
 import math
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
@@ -17,98 +15,33 @@ CARPETA_APP = Path(__file__).resolve().parent
 DATOS = CARPETA_APP / "datos_app"
 CODIFICACION = "utf-8-sig"
 
-MINIMO_PCT_HEX = 10
+# Con menos siniestros no se muestra ninguna cifra de graves.
+MINIMO_N = 10
 LADO_HEX_M = 250
-# Nota que acompaña a todo mapa de hexágonos (páginas 1, 3 y 6).
-NOTA_PCT_HEXAGONO = (
-    "El % de graves de un hexágono es descriptivo, no una predicción: con 10 a "
-    "29 siniestros su intervalo de confianza es ancho, y las diferencias entre "
-    "hexágonos vecinos pueden deberse a pocos casos."
-)
 
 COLOR_GRAVE = "#B83A2E"
-COLOR_NEUTRO = "#4A6670"
-COLOR_SIN_DATO = "#BDBDBD"
-PALETA = ["#4A6670", "#B83A2E", "#D08C3C", "#5F8F5A", "#7A5C8E", "#8C8C8C"]
+COLOR_NEUTRO = "#9AA5A9"
+COLOR_OSCURO = "#4A6670"
 
-AUTORES = "Cristhian Sánchez, Joshua Jara y Fabian Quezada"
-
-RQ = {
-    "RQ1": (
-        "¿Qué atributos del siniestro, del conductor y de la vía se asocian a "
-        "que un siniestro sea grave, y cuánto mejora la clasificación al sumar "
-        "la información del parte policial, del conductor y de OSM?"
-    ),
-    "RQ2": (
-        "¿Qué tipologías de siniestros existen en Arica y Parinacota, dónde se "
-        "concentran y cómo se distribuye la gravedad en cada una?"
-    ),
-    "RQ3": (
-        "¿Qué combinaciones de condiciones (tipo, causa, horario, zona, vía y "
-        "conductor) se asocian con que un siniestro sea grave, y cuáles de "
-        "ellas se repiten en los distintos años del período 2020-2024?"
-    ),
+# Los mismos iconos en todas las páginas.
+ICONO_GRAVE = "⚠️"
+ICONOS = {
+    "tipos": "🚦",
+    "cuando": "🕒",
+    "donde": "📍",
+    "combinaciones": "🔗",
+    "anticipar": "🔎",
+    "chile": "🗺️",
 }
 
-CITA_CONASET = (
-    "CONASET, Base de Siniestros y Base de Personas y Vehículos, a partir de "
-    "registros de Carabineros (OS2), ArcGIS Hub, descarga del 10-11-2026."
+FUENTE = "CONASET, a partir de registros de Carabineros (OS2)"
+NOTA_GENERAL = (
+    "Esta app describe siniestros registrados; no calcula tu riesgo personal."
 )
-CITA_OSM = "© OpenStreetMap contributors (ODbL)."
-
-# La limitación de OSM lleva {pct_velocidad}, que ``limitaciones()`` rellena
-# con el % de siniestros sin velocidad máxima leído de los datos.
-_LIMITACIONES = [
-    "Son siniestros registrados por Carabineros. Los casos que no llegan al "
-    "parte no están, y CONASET cuenta como fallecidos solo a quienes mueren "
-    "dentro de las 48 horas.",
-    "Tipo, causa y ubicación se anotan después del siniestro. Los modelos y "
-    "las reglas describen asociaciones; no anticipan siniestros ni prueban "
-    "causas.",
-    "Los ilesos casi no se registran: los porcentajes por rol valen solo para "
-    "las personas registradas y no son un riesgo de la población.",
-    "OpenStreetMap es una captura de 2026, posterior a los siniestros, y sus "
-    "etiquetas están incompletas (la velocidad máxima falta en el "
-    "{pct_velocidad} de los siniestros). Los nulos se dejan como "
-    "«desconocido».",
-    "No hay datos de población, tránsito ni parque vehicular: no se calculan "
-    "tasas por habitante ni por kilómetro.",
-    "El registro de fugas y de vehículos de dos ruedas cambió desde 2023, y "
-    "2020-2021 estuvieron afectados por restricciones de movilidad.",
-    "Las diferencias con el resto del país pueden deberse en parte a qué tan "
-    "completo es el registro en cada región.",
-]
-
-NOMBRES_MODELOS = {
-    "dummy": "Línea base (Dummy)",
-    "logistica": "Regresión logística",
-    "arbol": "Árbol de decisión",
-    "random_forest": "Random Forest",
-    "hgb": "Gradient boosting (HGB)",
-}
-NOMBRES_TRATAMIENTOS = {
-    "sin_corregir": "Sin corregir",
-    "class_weight": "Peso por clase",
-    "smotenc": "SMOTENC",
-}
-NOMBRES_METRICAS = {
-    "pr_auc": "PR-AUC",
-    "roc_auc": "ROC-AUC",
-    "f1": "F1",
-    "recall": "Recall de grave",
-    "precision": "Precisión",
-    "brier": "Brier",
-}
-NOMBRES_GRUPOS_VARIABLES = {
-    "base": "Base (cuándo y dónde)",
-    "parte": "Parte policial",
-    "conductor": "Conductor",
-    "osm": "Vía (OpenStreetMap)",
-}
 
 
 # ---------------------------------------------------------------------------
-# Carga de datos
+# Datos y formato
 # ---------------------------------------------------------------------------
 
 
@@ -118,113 +51,8 @@ def cargar_csv(relativo: str) -> pd.DataFrame:
     return pd.read_csv(DATOS / relativo, encoding=CODIFICACION)
 
 
-@st.cache_data(show_spinner=False)
-def cargar_json(relativo: str) -> dict:
-    return json.loads((DATOS / relativo).read_text(encoding="utf-8"))
-
-
-def limitaciones() -> list[str]:
-    """Limitaciones comunes, con las cifras leídas de ``datos_app/``."""
-    siniestros = cargar_csv("exploracion/siniestros.csv")
-    pct_velocidad = 100.0 * siniestros["maxspeed"].isna().mean()
-    return [
-        texto.replace("{pct_velocidad}", porcentaje(pct_velocidad))
-        for texto in _LIMITACIONES
-    ]
-
-
-FRANJAS = [
-    (0, 6, "Madrugada (0 a 6 h)"),
-    (7, 12, "Mañana (7 a 12 h)"),
-    (13, 19, "Tarde (13 a 19 h)"),
-    (20, 23, "Noche (20 a 23 h)"),
-]
-
-
-def _franja(hora: float) -> str:
-    for desde, hasta, nombre in FRANJAS:
-        if desde <= hora <= hasta:
-            return nombre
-    return "Desconocida"
-
-
-def _edad_tramo(edad: float) -> str:
-    if pd.isna(edad):
-        return "Desconocida"
-    if edad < 25:
-        return "Menos de 25"
-    if edad < 45:
-        return "25 a 44"
-    if edad < 65:
-        return "45 a 64"
-    return "65 o más"
-
-
-@st.cache_data(show_spinner=False)
-def cargar_siniestros() -> pd.DataFrame:
-    """Siniestros 2020-2024 con columnas derivadas para la exploración."""
-    tabla = cargar_csv("exploracion/siniestros.csv").copy()
-    tabla["franja"] = tabla["hora"].map(_franja)
-    tabla["edad_tramo"] = tabla["edad_conductor"].map(_edad_tramo)
-    tabla["velocidad"] = tabla["maxspeed"].map(
-        lambda v: "Desconocida" if pd.isna(v) else f"{int(v)} km/h"
-    )
-    tabla["pistas"] = tabla["lanes"].map(
-        lambda v: "Desconocido" if pd.isna(v) else f"{int(v)}"
-    )
-    tabla["en_ruta_txt"] = tabla["en_ruta"].map({1: "En ruta", 0: "Calle"})
-    tabla["motocicleta_txt"] = tabla["motocicleta"].map({1: "Sí", 0: "No"})
-    tabla["sexo_txt"] = tabla["sexo_conductor"].fillna("Sin conductor")
-    tabla["vehiculo_txt"] = tabla["vehiculo_conductor"].fillna("Sin conductor")
-    tabla["anio_txt"] = tabla["anio"].astype(str)
-    return tabla
-
-
-# ---------------------------------------------------------------------------
-# Estadística
-# ---------------------------------------------------------------------------
-
-
-def wilson(exitos: float, n: float) -> tuple[float, float]:
-    """Intervalo de Wilson al 95 % (0 a 1). Igual que ``siniestros.evaluacion``.
-
-    Se repite aquí porque la aplicación no instala scikit-learn.
-    """
-    if n == 0:
-        return (float("nan"), float("nan"))
-    z = 1.959964
-    proporcion = exitos / n
-    denominador = 1.0 + z**2 / n
-    centro = (proporcion + z**2 / (2.0 * n)) / denominador
-    margen = (
-        z
-        * math.sqrt(proporcion * (1.0 - proporcion) / n + z**2 / (4.0 * n**2))
-        / denominador
-    )
-    return (max(0.0, centro - margen), min(1.0, centro + margen))
-
-
-def tasa_graves(tabla: pd.DataFrame, columna: str) -> pd.DataFrame:
-    """Siniestros, graves y % de graves con IC de Wilson por categoría."""
-    resumen = (
-        tabla.groupby(columna, dropna=False)["grave"]
-        .agg(n="size", graves="sum")
-        .reset_index()
-    )
-    intervalos = [wilson(g, n) for g, n in zip(resumen["graves"], resumen["n"])]
-    resumen["pct"] = 100.0 * resumen["graves"] / resumen["n"]
-    resumen["ic_inf"] = [100.0 * i[0] for i in intervalos]
-    resumen["ic_sup"] = [100.0 * i[1] for i in intervalos]
-    return resumen
-
-
-# ---------------------------------------------------------------------------
-# Formato en español
-# ---------------------------------------------------------------------------
-
-
 def numero(valor: float, decimales: int = 0) -> str:
-    """Número con punto de miles y coma decimal: 6.129 o 0,375."""
+    """Número con punto de miles y coma decimal: 6.129 o 11,8."""
     if valor is None or (isinstance(valor, float) and math.isnan(valor)):
         return "s/d"
     texto = f"{valor:,.{decimales}f}"
@@ -235,102 +63,90 @@ def porcentaje(valor: float, decimales: int = 1) -> str:
     return f"{numero(valor, decimales)} %"
 
 
-def intervalo(inferior: float, superior: float, decimales: int = 1) -> str:
-    return f"{numero(inferior, decimales)} a {numero(superior, decimales)}"
+def de_cada_100(valor: float) -> str:
+    return f"{numero(valor)} de cada 100"
 
 
-def nombre_conjunto(conjunto: str) -> str:
-    return conjunto.replace("+", " + ")
-
-
-def formatear(tabla: pd.DataFrame, decimales: dict[str, int]) -> pd.DataFrame:
-    """Copia de la tabla con las columnas numéricas como texto en español."""
-    resultado = tabla.copy()
-    for columna, cifras in decimales.items():
-        resultado[columna] = resultado[columna].map(
-            lambda v, c=cifras: numero(v, c)
-        )
-    return resultado
-
-
-def diferencia_pp(
-    valor: float, inferior: float, superior: float, decimales: int = 1
-) -> str:
-    """Diferencia en puntos porcentuales con signo e IC: +2,5 pp (IC 1,7 a 3,4)."""
-
-    def con_signo(v: float) -> str:
-        return numero(v, decimales).replace("-", "−")
-
-    signo = "+" if valor > 0 else ""
-    return (
-        f"{signo}{con_signo(valor)} pp "
-        f"(IC 95 % {con_signo(inferior)} a {con_signo(superior)})"
-    )
-
-
-def estilo_figura(figura: go.Figure, alto: int = 420) -> go.Figure:
-    """Formato común: coma decimal, márgenes cortos y leyenda arriba."""
-    figura.update_layout(
-        separators=",.",
-        height=alto,
-        margin=dict(l=10, r=10, t=40, b=10),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
-        font=dict(size=13),
-        plot_bgcolor="white",
-    )
-    figura.update_xaxes(gridcolor="#E6E6E6", zerolinecolor="#BDBDBD")
-    figura.update_yaxes(gridcolor="#E6E6E6", zerolinecolor="#BDBDBD")
-    return figura
-
-
-def barras_tasa(
-    resumen: pd.DataFrame, columna: str, referencia: float, titulo: str
-) -> go.Figure:
-    """Barras horizontales de % de graves con su IC 95 % y la tasa general."""
-    orden = resumen.sort_values("pct", kind="stable")
-    figura = go.Figure(
-        go.Bar(
-            x=orden["pct"],
-            y=orden[columna].astype(str),
-            orientation="h",
-            marker_color=COLOR_GRAVE,
-            error_x=dict(
-                type="data",
-                symmetric=False,
-                array=orden["ic_sup"] - orden["pct"],
-                arrayminus=orden["pct"] - orden["ic_inf"],
-                color="#555555",
-            ),
-            customdata=np.stack(
-                [orden["n"], orden["graves"], orden["ic_inf"], orden["ic_sup"]],
-                axis=-1,
-            ),
-            hovertemplate=(
-                "%{y}<br>%{x:.1f} % graves"
-                "<br>IC 95 %: %{customdata[2]:.1f} a %{customdata[3]:.1f}"
-                "<br>%{customdata[1]} graves de %{customdata[0]}<extra></extra>"
-            ),
-        )
-    )
-    figura.add_vline(
-        x=referencia,
-        line_dash="dash",
-        line_color="#333333",
-        annotation_text=f"Selección: {numero(referencia, 1)} %",
-        annotation_position="bottom right",
-    )
-    figura.update_layout(title=titulo, xaxis_title="% de siniestros graves")
-    alto = max(300, 60 + 34 * len(orden))
-    return estilo_figura(figura, alto=min(alto, 900))
+def muy_pocos(n: float) -> bool:
+    return n < MINIMO_N
 
 
 # ---------------------------------------------------------------------------
-# Mapas de hexágonos
+# Gráficos simples
+# ---------------------------------------------------------------------------
+
+
+def estilo_figura(figura: go.Figure, alto: int) -> go.Figure:
+    figura.update_layout(
+        separators=",.",
+        height=alto,
+        margin=dict(l=10, r=10, t=10, b=10),
+        font=dict(size=14),
+        plot_bgcolor="white",
+        showlegend=False,
+    )
+    return figura
+
+
+def barras(
+    etiquetas: list[str],
+    valores: list[float | None],
+    textos: list[str],
+    hovers: list[str],
+    colores: list[str] | str = COLOR_GRAVE,
+) -> go.Figure:
+    """Barras horizontales sin ejes, con el texto al final de cada barra."""
+    conocidos = [v for v in valores if v is not None and not math.isnan(v)]
+    figura = go.Figure(
+        go.Bar(
+            x=valores,
+            y=etiquetas,
+            orientation="h",
+            marker_color=colores,
+            text=textos,
+            textposition="outside",
+            cliponaxis=False,
+            hovertext=hovers,
+            hoverinfo="text",
+        )
+    )
+    figura.update_layout(
+        yaxis=dict(autorange="reversed", automargin=True),
+        xaxis=dict(visible=False, range=[0, max(conocidos, default=1) * 1.6]),
+    )
+    return estilo_figura(figura, 60 + 46 * len(etiquetas))
+
+
+def barras_graves(
+    tabla: pd.DataFrame,
+    columna: str,
+    colores: list[str] | str = COLOR_GRAVE,
+) -> go.Figure:
+    """«De cada 100, cuántos son graves» por categoría.
+
+    La tabla trae ``pct_grave`` y ``n``. Con menos de 10 siniestros no se
+    muestra el valor: dice «muy pocos casos».
+    """
+    pocos = [muy_pocos(n) for n in tabla["n"]]
+    valores = [None if p else v for p, v in zip(pocos, tabla["pct_grave"])]
+    textos = [
+        "muy pocos casos" if p else de_cada_100(v) for p, v in zip(pocos, valores)
+    ]
+    hovers = [f"{numero(n)} siniestros registrados" for n in tabla["n"]]
+    return barras(list(tabla[columna]), valores, textos, hovers, colores)
+
+
+def mostrar(figura: go.Figure) -> None:
+    st.plotly_chart(figura, width="stretch", config=dict(displayModeBar=False))
+
+
+# ---------------------------------------------------------------------------
+# Mapa de hexágonos
 # ---------------------------------------------------------------------------
 
 VISTAS_MAPA = {
     "Ciudad de Arica": dict(lat=-18.475, lon=-70.300, zoom=11.3),
-    "Región completa": dict(lat=-18.45, lon=-69.75, zoom=7.4),
+    "Toda la región": dict(lat=-18.45, lon=-69.75, zoom=7.4),
 }
 
 
@@ -370,71 +186,62 @@ def geojson_hexagonos(tabla: pd.DataFrame) -> dict:
 
 
 def mapa_hexagonos(
-    tabla: pd.DataFrame,
-    color: str,
-    titulo_color: str,
-    texto_hover: list[str],
-    vista: str,
-    categorico: dict[object, str] | None = None,
+    tabla: pd.DataFrame, destacados: pd.Series, vista: str
 ) -> go.Figure:
-    """Mapa de hexágonos sobre fondo CARTO.
+    """Hexágonos en gris según cuántos siniestros hubo; los destacados en rojo.
 
-    ``color`` es la columna que pinta cada celda. Las celdas sin valor (por
-    ejemplo, % de graves con menos de 10 siniestros) se dibujan en gris.
-    ``texto_hover`` trae una línea por hexágono. Con ``categorico`` (valor →
-    color) se dibuja una capa por categoría.
+    ``tabla`` trae ``hex_id``, ``lat_centro``, ``lon_centro`` y ``n``.
+    ``destacados`` (booleana, mismo índice) marca los hexágonos que el análisis
+    espacial señaló con más graves de lo esperado. El mapa no pinta ni muestra
+    el % de graves de ningún hexágono.
     """
-    tabla = tabla.reset_index(drop=True).copy()
-    tabla["_hover"] = texto_hover
+    tabla = tabla.reset_index(drop=True)
+    destacados = destacados.reset_index(drop=True)
     geojson = geojson_hexagonos(tabla)
     figura = go.Figure()
 
-    def capa(parte, z, escala, mostrar_escala, nombre, opacidad=0.75):
+    def capa(parte, z, escala, hover, nombre, opacidad, con_escala):
         figura.add_trace(
             go.Choroplethmap(
                 geojson=geojson,
                 featureidkey="id",
                 locations=parte["hex_id"],
                 z=z,
+                zmin=0 if con_escala else None,
+                zmax=float(tabla["n"].quantile(0.95)) if con_escala else None,
                 colorscale=escala,
-                showscale=mostrar_escala,
+                showscale=con_escala,
                 marker_opacity=opacidad,
                 marker_line_width=0.4,
                 marker_line_color="white",
-                text=parte["_hover"],
+                text=hover,
                 hovertemplate="%{text}<extra></extra>",
                 name=nombre,
-                showlegend=not mostrar_escala and nombre != "",
-                colorbar=dict(title=dict(text=titulo_color), thickness=12),
+                showlegend=not con_escala,
+                colorbar=dict(title=dict(text="Siniestros"), thickness=12),
             )
         )
 
-    if categorico:
-        for valor, tono in categorico.items():
-            parte = tabla[tabla[color] == valor]
-            if parte.empty:
-                continue
-            capa(
-                parte,
-                [1] * len(parte),
-                [[0, tono], [1, tono]],
-                False,
-                f"{titulo_color} {valor}",
-            )
-    else:
-        sin_valor = tabla[tabla[color].isna()]
-        con_valor = tabla[tabla[color].notna()]
-        if not sin_valor.empty:
-            capa(
-                sin_valor,
-                [0] * len(sin_valor),
-                [[0, COLOR_SIN_DATO], [1, COLOR_SIN_DATO]],
-                False,
-                "Sin dato (menos de 10 siniestros)",
-                opacidad=0.5,
-            )
-        if not con_valor.empty:
-            capa(con_valor, con_valor[color], "YlOrRd", True, "")
+    capa(
+        tabla,
+        tabla["n"],
+        [[0, "#E8ECED"], [1, COLOR_OSCURO]],
+        [f"{numero(n)} siniestros" for n in tabla["n"]],
+        "",
+        0.75,
+        True,
+    )
+    rojos = tabla[destacados]
+    if not rojos.empty:
+        capa(
+            rojos,
+            [1] * len(rojos),
+            [[0, COLOR_GRAVE], [1, COLOR_GRAVE]],
+            [f"{numero(n)} siniestros<br>más graves de lo esperado" for n in rojos["n"]],
+            "Más graves de lo esperado",
+            0.9,
+            False,
+        )
 
     centro = VISTAS_MAPA[vista]
     figura.update_layout(
@@ -442,7 +249,7 @@ def mapa_hexagonos(
         map_center=dict(lat=centro["lat"], lon=centro["lon"]),
         map_zoom=centro["zoom"],
         margin=dict(l=0, r=0, t=0, b=0),
-        height=520,
+        height=460,
         separators=",.",
         legend=dict(orientation="h", yanchor="bottom", y=0.01, x=0.01),
     )
@@ -450,13 +257,11 @@ def mapa_hexagonos(
 
 
 def pie_mapa() -> None:
-    """Atribución obligatoria bajo cada mapa, en el cuerpo de la página."""
+    """Atribución obligatoria bajo el mapa, en el cuerpo de la página."""
     st.caption(
-        "Fuentes del mapa: CONASET, a partir de registros de Carabineros (OS2) · "
-        "© OpenStreetMap contributors (ODbL) · fondo © CARTO. Cada hexágono "
-        "mide 250 m de lado y solo se muestran los que tienen 2 o más "
-        "siniestros; el % de graves se muestra solo con 10 o más. "
-        + NOTA_PCT_HEXAGONO
+        f"Mapa: {FUENTE} · © OpenStreetMap contributors (ODbL) · fondo © CARTO. "
+        "Cada hexágono mide 250 m y solo se muestran los que tienen 2 o más "
+        "siniestros."
     )
 
 
@@ -468,30 +273,15 @@ def pie_mapa() -> None:
 def barra_lateral() -> None:
     with st.sidebar:
         st.markdown("**Siniestros de tránsito en Arica y Parinacota, 2020-2024**")
-        st.caption(
-            "Datos: CONASET, a partir de registros de Carabineros (OS2). "
-            "Vía: © OpenStreetMap contributors (ODbL)."
-        )
-        st.caption(f"Equipo: {AUTORES}.")
+        st.caption(f"Datos: {FUENTE}.")
 
 
-def aviso_sesgo_registro() -> None:
-    """Cómo leer los % de las páginas que comparan Arica con el país."""
-    st.info(
-        "**Cómo leer estas cifras.** Cada número es el **% de los siniestros "
-        "registrados que fueron graves**, con su intervalo de confianza (IC) "
-        "al 95 % y el número de siniestros (n). No mide cuántos siniestros "
-        "ocurren ni cuánto le pasa a una persona: no hay datos de población "
-        "ni de tránsito. «Más grave» o «menos grave» se escribe solo cuando el "
-        "intervalo lo sostiene; si no, dice «sin diferencia clara». Hay un "
-        "**sesgo de registro**: solo están los siniestros que llegaron al "
-        "parte de Carabineros, y qué tan completo es ese registro puede "
-        "variar entre regiones. Parte de las diferencias entre Arica y el "
-        "país puede venir de ahí."
-    )
+def como_leerlo(texto: str) -> None:
+    """Una línea bajo cada gráfico."""
+    st.caption(f"Cómo leerlo: {texto}")
 
 
-def fuentes_pagina(texto_extra: str = "") -> None:
-    """Pie de página con las fuentes de los datos de la página."""
+def nota(texto: str) -> None:
+    """Cierre de página: la única advertencia que importa en esa página."""
     st.divider()
-    st.caption(f"Fuentes: {CITA_CONASET} Datos de la vía: {CITA_OSM} {texto_extra}")
+    st.caption(f"{texto} {NOTA_GENERAL}")

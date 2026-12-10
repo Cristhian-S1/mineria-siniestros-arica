@@ -1,0 +1,4 @@
+﻿id,fraccion_revisada,siniestros_revisados,graves_totales,pct_graves_capturados,ic95_inferior,ic95_superior,pct_al_azar
+R2_C24,0.1,123,144,38.9,31.3,46.3,10.0
+R2_C24,0.2,245,144,62.5,55.0,70.6,20.0
+R2_C24,0.3,368,144,76.4,69.3,82.9,30.0

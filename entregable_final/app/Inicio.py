@@ -1,4 +1,4 @@
-"""Punto de entrada de la aplicación: navegación y página de inicio.
+"""Punto de entrada de la aplicación: navegación e inicio.
 
 Ejecutar desde ``proyecto/``:
     streamlit run app/Inicio.py
@@ -15,172 +15,84 @@ if str(CARPETA_APP) not in sys.path:
 
 import comun  # noqa: E402
 
+ICO = comun.ICONOS
+# (archivo, pregunta, icono, nombre corto para el menú lateral)
+PREGUNTAS = [
+    ("pages/1_Tipos.py", "¿Qué tipos de siniestro terminan peor?", ICO["tipos"], "Tipos"),
+    ("pages/2_Cuando.py", "¿Cuándo pasan los más graves?", ICO["cuando"], "Cuándo"),
+    ("pages/3_Donde.py", "¿Dónde se concentran?", ICO["donde"], "Dónde"),
+    (
+        "pages/4_Combinaciones.py",
+        "¿Qué combinaciones suelen terminar mal?",
+        ICO["combinaciones"],
+        "Combinaciones",
+    ),
+    (
+        "pages/5_Anticipar.py",
+        "¿Se puede saber qué siniestros serán graves?",
+        ICO["anticipar"],
+        "Anticipar",
+    ),
+    (
+        "pages/6_Arica_y_Chile.py",
+        "¿Es Arica distinta del resto de Chile?",
+        ICO["chile"],
+        "Arica y Chile",
+    ),
+]
+LIMITES = [
+    "🚫 No calcula tu riesgo personal: cuenta siniestros que ya ocurrieron.",
+    "🔗 Los patrones no son causas.",
+    "🔎 No anticipa: usa datos que se anotan después del siniestro.",
+    "📝 Solo están los siniestros que llegaron al parte de Carabineros.",
+    "🧮 No hay datos de población ni de tránsito: no compara «por habitante».",
+]
+
 
 def pagina_inicio() -> None:
     comun.barra_lateral()
-    siniestros = comun.cargar_siniestros()
-    nacional = comun.cargar_csv("contexto/comparacion_nacional.csv")
-
-    total = len(siniestros)
-    graves = int(siniestros["grave"].sum())
-    pct_graves = 100.0 * graves / total
-    por_zona = comun.tasa_graves(siniestros, "zona").set_index("zona")
-    pais = nacional[
-        (nacional["dimension"] == "total")
-        & (nacional["ambito"] == "País")
-        & (nacional["anio"] == "2020-2024")
-    ].iloc[0]
-    anios = sorted(siniestros["anio"].unique())
+    region = comun.cargar_csv("nacional/e05_region.csv")
+    region = region[region["es_arica"]].iloc[0]
 
     st.title("Siniestros de tránsito en Arica y Parinacota")
     st.markdown(
-        f"**Qué condiciones se asocian a los siniestros graves, "
-        f"{anios[0]}-{anios[-1]}.** Proyecto del curso de Minería de Datos "
-        f"({comun.AUTORES})."
+        "Bienvenido. Aquí puedes ver, con números simples, cómo han sido los "
+        "siniestros de tránsito de la región entre 2020 y 2024."
     )
 
     columnas = st.columns(3)
-    columnas[0].metric("Siniestros registrados", comun.numero(total))
-    columnas[1].metric("Siniestros graves", comun.numero(graves))
-    columnas[2].metric("% de graves", comun.porcentaje(pct_graves, 2))
+    columnas[0].metric("Siniestros registrados", comun.numero(region["n"]))
+    columnas[1].metric(
+        f"{comun.ICONO_GRAVE} Graves en Arica", comun.porcentaje(region["pct_grave"])
+    )
+    columnas[2].metric("Graves en el resto de Chile", comun.porcentaje(region["pct_resto"]))
     st.caption(
-        "Un siniestro es **grave** si dejó al menos un fallecido o un lesionado "
-        "grave."
+        "**Grave** quiere decir que hubo al menos un fallecido o un lesionado grave."
     )
 
-    st.header("El problema")
-    st.markdown(
-        f"""
-Arica y Parinacota es la región más al norte de Chile. Entre {anios[0]} y
-{anios[-1]} Carabineros registró en ella {comun.numero(total)} siniestros de
-tránsito, el {comun.porcentaje(100.0 * total / pais["n"], 2)} de los
-{comun.numero(pais["n"])} del país. De ellos, {comun.numero(graves)}
-({comun.porcentaje(pct_graves, 2)}) fueron graves.
+    st.header("¿Qué quieres saber?")
+    columnas = st.columns(2)
+    for i, (ruta, pregunta, icono, _) in enumerate(PREGUNTAS):
+        with columnas[i % 2].container(border=True):
+            st.page_link(ruta, label=pregunta, icon=icono)
 
-La gravedad no se reparte igual: en la zona rural fue grave el
-{comun.porcentaje(por_zona.loc["RURAL", "pct"])} de los siniestros y en la
-urbana el {comun.porcentaje(por_zona.loc["URBANA", "pct"])}. Saber qué
-condiciones acompañan a los siniestros graves ayuda a orientar la
-fiscalización, el diseño de las vías y la información a la ciudadanía.
+    st.header("¿Qué no me dice esta app?")
+    st.markdown("\n".join(f"- {limite}" for limite in LIMITES))
 
-Los datos son públicos, pero están dispersos: CONASET publica por separado
-los siniestros y las personas o vehículos involucrados, y ninguna de las dos
-tablas describe la vía. Este proyecto las une entre sí y con la red vial de
-OpenStreetMap.
-"""
-    )
-
-    st.header("Objetivo")
-    st.markdown(
-        """
-Identificar y caracterizar, mediante clasificación, clustering y reglas de
-asociación, los factores asociados a la gravedad de los siniestros de tránsito
-en Arica y Parinacota (2020-2024), integrando la base de siniestros y la de
-personas y vehículos de CONASET con la red vial de OpenStreetMap, y ponerlos a
-disposición de la ciudadanía en esta aplicación. El total nacional se usa solo
-como contexto.
-"""
-    )
-
-    st.header("Preguntas de investigación")
-    for clave, pregunta in comun.RQ.items():
-        st.markdown(f"**{clave}.** {pregunta}")
-    st.info(
-        "Ninguna pregunta busca causas ni riesgo por habitante: no hay datos "
-        "de población ni de tránsito. Todo lo que muestra la aplicación son "
-        "asociaciones entre siniestros registrados."
-    )
-
-    st.header("Fuentes de datos")
-    st.markdown(
-        """
-| Fuente | Qué aporta | Procedencia y licencia |
-|---|---|---|
-| Base de Siniestros (CONASET) | Fecha, hora, comuna, zona, tipo, causa, ubicación y número de víctimas de cada siniestro | CONASET, a partir de registros de Carabineros (OS2), ArcGIS Hub. Descarga del 10-11-2026. No se encontró una licencia explícita; se atribuye a la institución. |
-| Base de Personas y Vehículos (CONASET) | Sexo, edad y vehículo del conductor | Mismo servicio y misma atribución. Se usa solo el conductor, porque los ilesos casi no se registran. |
-| OpenStreetMap | Clase de vía, velocidad máxima, pistas y distancia a colegios y centros de salud | © OpenStreetMap contributors, licencia ODbL. Captura de 2026. |
-"""
-    )
-    st.caption(
-        "Los mapas usan además el fondo cartográfico de CARTO (© CARTO). "
-        "Ningún mapa muestra la ubicación exacta de un siniestro: se agrupan "
-        "en hexágonos de 250 m con 2 o más casos."
-    )
-
-    st.header("Cómo recorrer la aplicación")
-    st.markdown(
-        """
-1. **Exploración**: filtra los siniestros por año, comuna, zona y tipo; mira
-   el % de graves con su intervalo de confianza, los valores faltantes y el
-   mapa.
-2. **Clasificación** (RQ1): qué tan bien se separan los siniestros graves y
-   cuánto aporta cada fuente de datos.
-3. **Clustering** (RQ2): tipologías de siniestros y zonas donde se
-   concentran.
-4. **Reglas** (RQ3): combinaciones de condiciones asociadas a la gravedad y
-   si se repiten cada año.
-5. **Conclusiones**: respuestas a las tres preguntas, recomendaciones y
-   limitaciones.
-6. **Tipo, zona y horario**: el % de siniestros registrados que fueron graves
-   según el tipo, la zona y la hora, con Arica y el país lado a lado, y un
-   mapa donde la señal es débil.
-7. **Arica y el país**: cuánto más grave es la región que el resto del país y
-   de dónde viene la diferencia.
-"""
-    )
-
-    with st.expander("Limitaciones que conviene tener presentes"):
-        st.markdown(
-            "\n".join(f"- {limitacion}" for limitacion in comun.limitaciones())
-        )
-
-    comun.fuentes_pagina()
+    st.caption(f"Fuente: {comun.FUENTE}. {comun.NOTA_GENERAL}")
 
 
 st.set_page_config(
     page_title="Siniestros de tránsito en Arica y Parinacota",
-    page_icon=":material/traffic:",
-    layout="wide",
+    page_icon="🚗",
+    layout="centered",
 )
 
 navegacion = st.navigation(
-    [
-        st.Page(pagina_inicio, title="Inicio", icon=":material/home:", default=True),
-        st.Page(
-            "pages/1_Exploracion.py",
-            title="Exploración",
-            icon=":material/query_stats:",
-        ),
-        st.Page(
-            "pages/2_Clasificacion.py",
-            title="Clasificación",
-            icon=":material/rule:",
-        ),
-        st.Page(
-            "pages/3_Clustering.py",
-            title="Clustering",
-            icon=":material/bubble_chart:",
-        ),
-        st.Page(
-            "pages/4_Reglas.py",
-            title="Reglas de asociación",
-            icon=":material/account_tree:",
-        ),
-        st.Page(
-            "pages/5_Conclusiones.py",
-            title="Conclusiones",
-            icon=":material/flag:",
-        ),
-        st.Page(
-            "pages/6_Peligro_por_tipo_zona_horario.py",
-            title="Tipo, zona y horario",
-            icon=":material/schedule:",
-        ),
-        st.Page(
-            "pages/7_Arica_y_el_pais.py",
-            title="Arica y el país",
-            icon=":material/compare_arrows:",
-        ),
+    [st.Page(pagina_inicio, title="Inicio", icon="🏠", default=True)]
+    + [
+        st.Page(ruta, title=corto, icon=icono)
+        for ruta, _, icono, corto in PREGUNTAS
     ]
 )
 navegacion.run()

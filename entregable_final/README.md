@@ -1,50 +1,62 @@
-# Siniestros de tránsito en Arica y Parinacota (2020-2024): entrega final
+# Siniestros de tránsito en Arica y Parinacota (2020–2024)
 
-Proyecto de curso de Minería de Datos (Universidad de Tarapacá). Autores: Cristhian Sánchez, Joshua Jara y Fabian Quezada.
+Proyecto de curso de Minería de Datos (UTA). Busca los factores asociados a la gravedad de los siniestros y de sus víctimas, con clasificación, clustering y reglas de asociación. Todo en español.
 
-El proyecto identifica los factores asociados a la gravedad de 6.129 siniestros de tránsito registrados en Arica y Parinacota entre 2020 y 2024. Integra la base de siniestros y la de personas y vehículos de CONASET con la red vial de OpenStreetMap, y aplica clasificación, clustering y reglas de asociación. Los resultados se publican en una aplicación Streamlit.
+## Fuentes
 
-- **App:** se ejecuta en local (`streamlit run app/Inicio.py`); publicarla es opcional.
-- **Repositorio:** github.com/Cristhian-S1/mineria-siniestros-arica.
+| Fuente | Qué trae | Enlace |
+|---|---|---|
+| CONASET · Base de Siniestros 2020–2025 | Una fila por siniestro (registros OS2 de Carabineros) | [ArcGIS CONASET](https://services3.arcgis.com/vaJl1B5HEzZj7154/ArcGIS/rest/services) |
+| CONASET · Base de Personas y Vehículos | Una fila por persona o vehículo involucrado | [ArcGIS CONASET](https://services3.arcgis.com/vaJl1B5HEzZj7154/ArcGIS/rest/services) |
+| OpenStreetMap | Red vial, colegios y centros de salud de Arica (ODbL) | [openstreetmap.org](https://www.openstreetmap.org) |
 
-## Contenido
+Ámbito: Arica y Parinacota, 2020–2024; 2025 aparte. Partición: 80 % entrenamiento y 20 % prueba, estratificadas por año y gravedad; validación cruzada de 5 pliegues dentro del entrenamiento.
 
-| Archivo o carpeta | Qué contiene |
-| :---- | :---- |
-| `informe_final.docx`, `informe_final.pdf` | Informe final con estructura de artículo |
-| `presentacion_final.pptx`, `presentacion_final.pdf` | Presentación final, con la demostración de la app |
-| `notebooks/` | Los siete notebooks del trabajo, que se ejecutan en orden |
-| `siniestros/` | Paquete común: rutas, grupos de variables, métricas, privacidad y reglas |
-| `app/` | Código de la aplicación Streamlit; `app/datos_app/` tiene los únicos datos que lee |
-| `scripts/` | Descarga de los datos crudos, exportación de datos para la app y generación del informe |
-| `tests/` | Pruebas con pytest del paquete, de los resultados y de la app |
-| `datos/crudos/` | Datos tal como se descargaron (no se editan) |
-| `datos/procesados/` | Datos que generan los notebooks 01 a 03 |
-| `datos/diccionario_datos.md` | Definición de cada columna de los datos procesados |
-| `resultados/` | Tablas de resultados de los notebooks 04 a 07 y el modelo entrenado (`clasificacion/modelo_final.joblib`) |
-| `informe/` | Fuente del informe (`informe.md`), plantilla UTA (`formato_informe.docx`) y `figuras/` (24 figuras: la 1 a la 21 las generan los notebooks y la 22 a la 24 vienen de `experimentacion/figuras/`). `scripts/generar_informe.ps1` arma el `.docx` desde aquí (requiere Word) |
-| `experimentacion/` | Experimentación ampliada (92 experimentos de clasificación, clustering y reglas, con datos de Arica y del país): código, notebooks `e01` a `e05`, resultados, figuras, pruebas y `REPORTE.md`. No incluye `experimentacion/datos/` (vistas nacionales con coordenadas por siniestro), que se regenera con `e01`; ver `experimentacion/README.md` |
-| `requirements.txt` | Versiones de las bibliotecas de Python |
+Cita: "CONASET, Base de Siniestros y Base de Personas y Vehículos, a partir de registros de Carabineros (OS2), ArcGIS Hub, descarga del 10-11-2026. © OpenStreetMap contributors."
 
-## Notebooks
+## Estructura
 
-1. `01_integracion.ipynb`: une siniestros, personas y OpenStreetMap, y crea la variable `grave`. Genera `base_integrada.csv` y `extra_2025_siniestros.csv`.
-2. `02_eda.ipynb`: análisis exploratorio. Genera `resumen_eda.csv` y las figuras 1 a 9.
-3. `03_preprocesamiento.ipynb`: control de fuga, partición estratificada (80 % entrenamiento y 20 % prueba) y una vista por técnica. Genera `vista_clasificacion.csv`, `vista_clustering.csv` y `transacciones_reglas.csv`.
-4. `04_clasificacion.ipynb`: compara cinco clasificadores y el aporte de cada fuente (RQ1). Genera `resultados/clasificacion/`, con `modelo_final.joblib`, y las figuras 10 a 13.
-5. `05_clustering.ipynb`: k-means, DBSCAN y HDBSCAN (RQ2). Genera `resultados/clustering/` y las figuras 14 a 17.
-6. `06_reglas.ipynb`: reglas de asociación hacia `grave = 1` con FP-Growth (RQ3). Genera `resultados/reglas/` y las figuras 18 y 19.
-7. `07_contexto_nacional.ipynb`: compara Arica con el Norte, el Centro-Sur y el país. Genera `resultados/contexto/` y las figuras 20 y 21.
-
-Los notebooks generan las figuras 1 a 21 del informe; las figuras 22 a 24 (comparativo de clasificación, descomposición de la brecha con el país y horarios) vienen de la experimentación ampliada, en `experimentacion/`. Las cifras del informe salen de estos notebooks y de los resultados de `experimentacion/`. Toda operación aleatoria usa la semilla 42.
+```text
+proyecto/
+├── README.md                 cómo reproducir y estructura
+├── proyecto_de_curso_miner_a_de_datos.md   enunciado (no editar)
+├── requirements.txt          dependencias de scripts, notebooks, pruebas y app
+├── datos/crudos/             descargas de CONASET y OSM (no editar)
+├── datos/procesados/         salidas de los notebooks 01 a 03
+├── notebooks/                01_integracion → 02_eda → 03_preprocesamiento → 04_clasificacion
+│                             → 05_clustering → 06_reglas → 07_contexto_nacional
+├── resultados/               tablas de los notebooks 04 a 07 (clasificacion/, clustering/, reglas/, contexto/)
+│                             y el modelo entrenado clasificacion/modelo_final.joblib
+├── siniestros/               paquete común: configuración, métricas, privacidad y reglas
+├── tests/                    pruebas con pytest del paquete, de los resultados y de la app
+├── app/                      aplicación Streamlit (Inicio.py, pages/, comun.py y datos_app/)
+├── .streamlit/               tema de Streamlit (copia de app/.streamlit/; Community Cloud lo lee desde la raíz)
+├── scripts/                  descargar_siniestros.py, descargar_osm.py, exportar_app.py, generar_informe.ps1 (+ informe_cuerpo.py, informe_ensamblar.ps1),
+│                             construir_presentacion.js (pptxgenjs) y generadores/ de los notebooks 04 a 06 (ver scripts/README.md)
+├── informe/                  informe.md (fuente), informe.docx e informe.pdf (plantilla UTA: formato_informe.docx) y figuras/
+├── presentacion/             presentacion_final.pptx y .pdf, capturas_app/ y la presentación de la fase 1
+├── docs/                     explicación simple: qué se hizo y por qué
+├── entregable/               copia entregada en la fase 1 (no se edita a mano)
+├── entregable_final/         copia lista para la entrega final: informe, presentación, notebooks,
+│                             código, app, datos, resultados y README propio
+├── referencias/              comparacion_datasets_conaset.docx (referencia técnica)
+└── .beads/                   tareas (bd)
+```
 
 ## Cómo reproducir
 
-Se necesita Python 3.12. Los comandos se ejecutan desde esta carpeta.
+Desde esta carpeta, con [uv](https://docs.astral.sh/uv/) instalado. En Windows, el `python` del PATH es un alias de Microsoft Store: usa `uv`.
 
-Con [uv](https://docs.astral.sh/uv/) (en Windows, el `python` del PATH suele ser un alias de Microsoft Store, así que conviene usar `uv`):
+1. Descargar los datos crudos:
 
-```sh
+```bash
+uv run --no-project --python 3.12 --with-requirements requirements.txt python scripts/descargar_siniestros.py
+uv run --no-project --python 3.12 --with-requirements requirements.txt python scripts/descargar_osm.py
+```
+
+2. Ejecutar los notebooks en orden (el 04 tarda unos 15 minutos):
+
+```bash
 uv run --no-project --python 3.12 --with-requirements requirements.txt python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/01_integracion.ipynb
 uv run --no-project --python 3.12 --with-requirements requirements.txt python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/02_eda.ipynb
 uv run --no-project --python 3.12 --with-requirements requirements.txt python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/03_preprocesamiento.ipynb
@@ -54,68 +66,48 @@ uv run --no-project --python 3.12 --with-requirements requirements.txt python -m
 uv run --no-project --python 3.12 --with-requirements requirements.txt python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/07_contexto_nacional.ipynb
 ```
 
-Con pip:
+3. Actualizar los datos que lee la app:
 
-```sh
-python -m venv .venv
-.venv\Scripts\activate          # en Linux o macOS: source .venv/bin/activate
-pip install -r requirements.txt
-python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/01_integracion.ipynb
-# ... y así con los notebooks 02 a 07, en orden
-```
-
-El notebook 04 es el más lento (unos 15 minutos en un portátil sin GPU, por la búsqueda de hiperparámetros); los demás tardan entre segundos y pocos minutos.
-
-Después de volver a ejecutar los notebooks, los datos de la app se actualizan con:
-
-```sh
+```bash
 uv run --no-project --python 3.12 --with-requirements requirements.txt python scripts/exportar_app.py
 ```
 
+### Qué está versionado y qué no
+
+- **Versionado:** el código, los notebooks (con sus salidas), el informe, la presentación, `resultados/`, `app/datos_app/` (sin coordenadas por siniestro) y el snapshot de OpenStreetMap `datos/crudos/osm_arica_<fecha>.json.gz`.
+- **No versionado:** ningún CSV de `datos/crudos/` ni de `datos/procesados/`, ni de `entregable/datos/` ni de `entregable_final/datos/`. Los crudos pesan más de 100 MB. Los procesados traen coordenadas, fecha, hora y datos del conductor de cada siniestro, y el proyecto se comprometió a no publicar siniestros individuales. Están en `.gitignore`.
+- **Cómo regenerarlos:** con los pasos 1 y 2 de arriba. Los scripts de descarga (`scripts/descargar_siniestros.py` y `scripts/descargar_osm.py`) crean los crudos, y los notebooks 01 a 03 crean los CSV de `datos/procesados/`. Los notebooks 04 a 07 y los pasos siguientes necesitan esos CSV.
+- **Pruebas en un clon nuevo:** las que leen `datos/procesados/` se saltan solas si faltan los CSV. Regenera los datos para correrlas todas.
+
 ## Pruebas
 
-```sh
+Desde esta carpeta, con las dependencias de `requirements.txt`:
+
+```bash
 uv run --no-project --python 3.12 --with-requirements requirements.txt python -m pytest tests -q
 ```
 
-Las pruebas cubren la configuración de rutas y grupos de variables, las métricas, el bootstrap, la agregación en hexágonos, las reglas, los archivos de resultados de los notebooks 04, 05 y 07, y que la app no publique coordenadas ni identificadores.
+Las pruebas cubren la configuración de rutas y grupos de variables, las métricas binarias, el bootstrap, la agregación en hexágonos, las reglas, los archivos de resultados de los notebooks 04, 05 y 07, y que la app no publique coordenadas ni identificadores.
 
-## Cómo ejecutar la aplicación
+## Aplicación
 
 Desde esta carpeta:
 
-```sh
+```bash
 uv run --no-project --python 3.12 --with-requirements app/requirements.txt python -m streamlit run app/Inicio.py
 ```
 
-o, con el entorno de pip activado, `streamlit run app/Inicio.py`. La app se abre en el navegador (por defecto en `http://localhost:8501`). Tiene ocho páginas: Inicio, Exploración, Clasificación, Clustering, Reglas y Conclusiones, más dos de la experimentación ampliada: la 6, «Gravedad por tipo, zona y horario», y la 7, «Arica y Parinacota frente al país», que leen las tablas de `app/datos_app/nacional/`. No entrena modelos ni lee los datos crudos: solo lee `app/datos_app/`.
+o, con un entorno que tenga las dependencias instaladas, `streamlit run app/Inicio.py`. La app está pensada para vecinos, conductores y peatones y tiene siete páginas: Inicio y seis preguntas (tipos de siniestro, cuándo, dónde, combinaciones, si se pueden anticipar, y Arica frente al resto de Chile). Solo lee `app/datos_app/`. Se presenta en local; publicarla es opcional. Detalle y pasos: [`app/README.md`](app/README.md).
 
-**Publicación:** opcional; la app se presenta en local. Las instrucciones para publicarla en Streamlit Community Cloud están en `app/README.md`.
+- **App:** se ejecuta en local (`streamlit run app/Inicio.py`); publicarla es opcional.
+- **Repositorio:** github.com/Cristhian-S1/mineria-siniestros-arica.
 
-## Datos
+## Informe, explicación y tareas
 
-Los datos crudos se incluyen en esta entrega para que los resultados se puedan repetir exactamente. Los CSV de `datos/crudos/` pesan más de 100 MB y no van al repositorio de git (están en `.gitignore`); se entregan junto a esta carpeta. Los CSV de `datos/procesados/` tampoco van a git, porque traen coordenadas por siniestro: se regeneran con los notebooks 01 a 03 (ver arriba).
-
-| Archivo | Fuente | Descarga |
-| :---- | :---- | :---- |
-| `siniestros_arica_2020_2025.csv` | CONASET, Base de siniestros | 22-10-2026 |
-| `siniestros_nacional_2020_2025.csv` | CONASET, Base de siniestros (todo el país, para el contexto nacional) | 09-11-2026 |
-| `personas_vehiculos_2020_2024.csv` | CONASET, Base de personas y vehículos | 10-11-2026 |
-| `osm_arica_2026-11-13.json.gz` | OpenStreetMap, mediante Overpass API | 13-11-2026 |
-
-Para volver a descargarlos:
-
-```sh
-uv run --no-project --python 3.12 --with-requirements requirements.txt python scripts/descargar_siniestros.py --out datos/crudos/siniestros_arica_2020_2025.csv
-uv run --no-project --python 3.12 --with-requirements requirements.txt python scripts/descargar_siniestros.py --nacional --out datos/crudos/siniestros_nacional_2020_2025.csv
-uv run --no-project --python 3.12 --with-requirements requirements.txt python scripts/descargar_siniestros.py --personas --nacional --out datos/crudos/personas_vehiculos_2020_2024.csv
-uv run --no-project --python 3.12 --with-requirements requirements.txt python scripts/descargar_osm.py
-```
-
-CONASET y OpenStreetMap cambian con el tiempo, así que una descarga nueva puede dar cifras algo distintas a las del informe.
-
-## Fuentes y licencias
-
-- CONASET, Base de Siniestros y Base de Personas y Vehículos, a partir de registros de Carabineros (OS2), ArcGIS Hub. Datos públicos, sin nombres ni RUT.
-- © OpenStreetMap contributors, bajo licencia ODbL.
-- Los mapas no muestran ubicaciones exactas: agregan los siniestros en hexágonos de 250 m y solo muestran los que tienen 2 o más.
+- [`informe/informe.md`](informe/informe.md): informe final con estructura de artículo (resumen, capítulos I a VIII y referencias). El `.docx` se genera con `powershell -ExecutionPolicy Bypass -File scripts/generar_informe.ps1` (requiere Word). El informe de la fase 1 está en `entregable/informe_fase1.docx`.
+- [`presentacion/presentacion_final.pptx`](presentacion/presentacion_final.pptx): presentación final (15 diapositivas), con su PDF y las capturas de la app en `presentacion/capturas_app/`.  Se regenera con `scripts/construir_presentacion.js` (pasos en [`scripts/README.md`](scripts/README.md)).
+- [`entregable_final/`](entregable_final/README.md): copia para la entrega final, con su propio README para reproducir todo de punta a punta.
+- [`docs/`](docs/): explicación simple para humanos: qué se hizo y por qué.
+- [`docs/diccionario_datos.md`](docs/diccionario_datos.md): definición de cada columna de la base integrada y de las vistas. Se mantiene a mano, no lo genera ningún notebook.
+- Tareas con beads: `bd ready` (trabajo disponible) y `bd list`. Detalle en [`AGENTS.md`](AGENTS.md).
+- Reglas de datos (fuga, sesgo de registro, direcciones): ver la skill `proyecto-siniestros`.

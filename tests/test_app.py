@@ -1,8 +1,9 @@
 """Pruebas de la aplicación Streamlit y de los datos que publica.
 
-Cada página debe correr sin excepciones, los filtros vacíos deben avisar
-con ``st.warning`` y ``app/datos_app/`` no puede llevar coordenadas por
-siniestro ni hexágonos con menos de 2 siniestros.
+Cada página debe correr sin excepciones y sin jerga técnica, y
+``app/datos_app/`` no puede llevar coordenadas por siniestro ni hexágonos con
+menos de 2 siniestros. La app no tiene filtros que puedan quedar vacíos; la
+única advertencia (``st.warning``) es la de la página 4 sin reglas.
 """
 
 import json
@@ -12,6 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
+from google.protobuf import text_format
 from streamlit.testing.v1 import AppTest
 
 RAIZ_PROYECTO = Path(__file__).resolve().parent.parent
@@ -20,15 +22,13 @@ DATOS_APP = CARPETA_APP / "datos_app"
 
 PAGINAS = [
     CARPETA_APP / "Inicio.py",
-    CARPETA_APP / "pages" / "1_Exploracion.py",
-    CARPETA_APP / "pages" / "2_Clasificacion.py",
-    CARPETA_APP / "pages" / "3_Clustering.py",
-    CARPETA_APP / "pages" / "4_Reglas.py",
-    CARPETA_APP / "pages" / "5_Conclusiones.py",
-    CARPETA_APP / "pages" / "6_Peligro_por_tipo_zona_horario.py",
-    CARPETA_APP / "pages" / "7_Arica_y_el_pais.py",
+    CARPETA_APP / "pages" / "1_Tipos.py",
+    CARPETA_APP / "pages" / "2_Cuando.py",
+    CARPETA_APP / "pages" / "3_Donde.py",
+    CARPETA_APP / "pages" / "4_Combinaciones.py",
+    CARPETA_APP / "pages" / "5_Anticipar.py",
+    CARPETA_APP / "pages" / "6_Arica_y_Chile.py",
 ]
-PAGINAS_NUEVAS = PAGINAS[6:]
 
 COLUMNAS_PROHIBIDAS = {"lat", "lon", "x_utm_m", "y_utm_m", "id_siniestro"}
 TIEMPO_MAXIMO_S = 120
@@ -52,93 +52,89 @@ def test_cada_pagina_corre_sin_excepciones(pagina):
     assert not prueba.exception, [e.value for e in prueba.exception]
 
 
-def _textos(prueba: AppTest) -> str:
-    """Todo el texto visible de una página (sin los gráficos)."""
-    elementos = (
-        list(prueba.title)
-        + list(prueba.header)
-        + list(prueba.subheader)
-        + list(prueba.markdown)
-        + list(prueba.caption)
-        + list(prueba.info)
-        + list(prueba.warning)
-    )
-    return " ".join(e.value for e in elementos)
-
-
-@pytest.mark.parametrize(
-    "pagina", PAGINAS_NUEVAS, ids=[p.stem for p in PAGINAS_NUEVAS]
-)
-def test_paginas_nuevas_hablan_de_siniestros_registrados_y_no_de_riesgo(pagina):
-    texto = _textos(_correr(pagina)).lower()
-    assert "siniestros registrados" in texto
-    assert "riesgo" not in texto
-    assert "probabilidad" not in texto
-    assert "sesgo de registro" in texto
-
-
-def test_pagina_tipo_zona_horario_avisa_que_la_senal_del_mapa_es_debil():
-    prueba = _correr(PAGINAS[6])
-    assert not prueba.exception
-    assert any("señal es débil" in w.value for w in prueba.warning)
-
-
-def test_mapa_de_la_pagina_6_dice_que_cuenta_solo_el_entrenamiento():
-    texto = _textos(_correr(PAGINAS[6]))
-    assert "solo los siniestros del entrenamiento (4.903 de los 6.129)" in texto
-    assert "sobre todo azar" not in texto
-    assert "ninguno de los dos" in texto  # hoy hay 2 calientes; sale del dato
-
-
-@pytest.mark.parametrize("pagina", [PAGINAS[1], PAGINAS[3]], ids=["1", "3"])
-def test_mapas_de_exploracion_y_clustering_avisan_que_el_pct_es_descriptivo(pagina):
+def _comun():
     if str(CARPETA_APP) not in sys.path:
         sys.path.insert(0, str(CARPETA_APP))
     import comun
 
-    assert comun.NOTA_PCT_HEXAGONO in _textos(_correr(pagina))
+    return comun
 
 
-def test_navegacion_incluye_las_paginas_nuevas():
-    texto = (CARPETA_APP / "Inicio.py").read_text(encoding="utf-8")
-    for pagina in PAGINAS_NUEVAS:
-        assert f"pages/{pagina.name}" in texto
+def _hojas(nodo):
+    for hijo in nodo.children.values():
+        if hasattr(hijo, "children"):
+            yield from _hojas(hijo)
+        else:
+            yield hijo
 
 
-def test_exploracion_sin_comunas_avisa_y_no_falla():
-    prueba = _correr(PAGINAS[1])
-    prueba.multiselect(key="filtro_comuna").set_value([]).run()
-    assert not prueba.exception
-    assert len(prueba.warning) > 0
-
-
-def test_exploracion_combinacion_sin_casos_avisa_y_no_falla():
-    """General Lagos no tiene atropellos en 2020-2024: quedan 0 filas."""
-    siniestros = pd.read_csv(
-        DATOS_APP / "exploracion" / "siniestros.csv", encoding="utf-8-sig"
+def _texto_renderizado(prueba: AppTest) -> str:
+    """Todo lo que la página muestra: textos, cifras, enlaces y gráficos."""
+    return "\n".join(
+        text_format.MessageToString(hoja.proto, as_utf8=True)
+        for hoja in _hojas(prueba.main)
     )
-    combinacion = siniestros[
-        (siniestros["comuna"] == "General Lagos")
-        & (siniestros["tipo"] == "ATROPELLO")
-    ]
-    assert combinacion.empty
 
-    prueba = _correr(PAGINAS[1])
-    prueba.multiselect(key="filtro_comuna").set_value(["General Lagos"])
-    prueba.multiselect(key="filtro_tipo").set_value(["ATROPELLO"])
-    prueba.run()
+
+# Jerga que un vecino no debe ver en ninguna página.
+TERMINOS_PROHIBIDOS = [
+    r"pr-auc", r"\broc\b", r"\bf1\b", r"recall", r"precisi[oó]n", r"brier",
+    r"\blift\b", r"soporte", r"confianza", r"silueta", r"gi\*", r"\bk\b",
+    r"k-?means", r"dbscan", r"random forest", r"regresi[oó]n log[ií]stica",
+    r"fp-?growth", r"gradient", r"\bhgb\b", r"[aá]rbol de decisi[oó]n",
+    r"validaci[oó]n cruzada", r"entrenamiento", r"conjunto de prueba",
+    r"datos de prueba", r"\brq[123]\b", r"miner[ií]a de datos",
+]  # fmt: skip
+
+
+@pytest.mark.parametrize("pagina", PAGINAS, ids=[p.stem for p in PAGINAS])
+def test_ninguna_pagina_muestra_jerga_tecnica(pagina):
+    texto = _texto_renderizado(_correr(pagina)).lower()
+    assert len(texto) > 200, "no se pudo leer el texto de la página"
+    encontrados = [t for t in TERMINOS_PROHIBIDOS if re.search(t, texto)]
+    assert not encontrados, encontrados
+
+
+def test_la_navegacion_enlaza_todas_las_paginas():
+    texto = (CARPETA_APP / "Inicio.py").read_text(encoding="utf-8")
+    for pagina in PAGINAS[1:]:
+        assert f"pages/{pagina.name}" in texto
+    assert len(list((CARPETA_APP / "pages").glob("*.py"))) == len(PAGINAS) - 1
+
+
+def test_ninguna_pagina_carga_la_tabla_por_siniestro():
+    for pagina in [*PAGINAS, CARPETA_APP / "comun.py"]:
+        assert "siniestros.csv" not in pagina.read_text(encoding="utf-8")
+
+
+def test_el_mapa_no_pinta_el_pct_de_graves_por_hexagono():
+    import inspect
+
+    assert "pct_grave" not in inspect.getsource(_comun().mapa_hexagonos)
+
+
+def test_grupos_con_menos_de_10_siniestros_dicen_muy_pocos_casos():
+    tabla = pd.DataFrame({"tipo": ["A", "B"], "n": [5, 500], "pct_grave": [60.0, 12.0]})
+    figura = _comun().barras_graves(tabla, "tipo")
+    assert figura.data[0].text == ("muy pocos casos", "12 de cada 100")
+    assert figura.data[0].x[0] is None
+
+
+def test_pagina_donde_cambia_de_vista_sin_fallar():
+    prueba = _correr(PAGINAS[3])
+    prueba.radio(key="vista_mapa").set_value("Toda la región").run()
     assert not prueba.exception
-    assert len(prueba.warning) > 0
 
 
-def test_reglas_filtro_sin_reglas_avisa_y_no_falla():
-    """El máximo del deslizador de lift supera el lift de todas las reglas."""
-    prueba = _correr(PAGINAS[4])
-    deslizador = prueba.slider(key="filtro_lift")
-    deslizador.set_value(deslizador.max).run()
-    assert not prueba.exception
-    assert len(prueba.warning) > 0
-
+def test_pagina_anticipar_usa_la_captura_publicada():
+    captura = pd.read_csv(
+        DATOS_APP / "clasificacion" / "captura_prueba.csv", encoding="utf-8-sig"
+    )
+    assert set(captura["id"]) == {"R2_C24"}
+    fila = captura[captura["fraccion_revisada"] == 0.2].iloc[0]
+    assert (fila["graves_totales"], fila["pct_graves_capturados"]) == (144, 62.5)
+    texto = _texto_renderizado(_correr(PAGINAS[5]))
+    assert "90 de las 144" in texto
 
 def test_datos_app_existe_y_tiene_csv():
     assert DATOS_APP.is_dir()
@@ -179,20 +175,6 @@ def test_hexagonos_de_exploracion_tienen_un_solo_periodo():
     assert hexagonos["hex_id"].is_unique
 
 
-def test_wilson_de_la_app_coincide_con_la_del_paquete():
-    """La app repite ``wilson`` para no instalar scikit-learn en la nube."""
-    import sys
-
-    if str(CARPETA_APP) not in sys.path:
-        sys.path.insert(0, str(CARPETA_APP))
-    import comun
-
-    from siniestros.evaluacion import wilson
-
-    for exitos, n in [(0, 10), (1, 2), (721, 6129), (54, 123), (10, 10)]:
-        assert comun.wilson(exitos, n) == pytest.approx(wilson(exitos, n))
-
-
 def test_datos_app_pesa_menos_de_50_mb_y_no_trae_el_modelo():
     archivos = [a for a in DATOS_APP.rglob("*") if a.is_file()]
     assert sum(a.stat().st_size for a in archivos) <= LIMITE_BYTES
@@ -225,3 +207,13 @@ def test_requirements_de_la_app_son_minimos_y_con_las_versiones_de_la_raiz():
     assert set(app) <= permitidas
     for paquete, version in app.items():
         assert raiz[paquete] == version, paquete
+
+
+def test_la_descomposicion_respalda_el_texto_de_arica_y_chile():
+    """«Cerca de la mitad» (tipo) y «casi toda es de gravedad» (tipo × zona)."""
+    tabla = pd.read_csv(
+        DATOS_APP / "nacional" / "e05_descomposicion.csv", encoding="utf-8-sig"
+    ).set_index("nivel")
+    por_tipo, por_tipo_zona = tabla.loc["tipo"], tabla.loc["tipo × zona"]
+    assert 0.4 < por_tipo["efecto_mezcla_pp"] / por_tipo["diferencia_pp"] < 0.6
+    assert por_tipo_zona["efecto_gravedad_pp"] / por_tipo_zona["diferencia_pp"] > 0.8

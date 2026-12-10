@@ -4,6 +4,7 @@ La aplicación se publica en GitHub y en Streamlit Community Cloud, donde no
 están ``datos/procesados/`` (ignorado por git) ni el modelo entrenado. Este
 script copia y agrega solo lo necesario, con estas reglas de privacidad:
 
+- no se publica ninguna fila por siniestro;
 - ningún CSV lleva ``lat``, ``lon``, ``x_utm_m``, ``y_utm_m`` ni
   ``id_siniestro``;
 - los mapas se publican en hexágonos de 250 m con 2 o más siniestros
@@ -48,35 +49,6 @@ LIMITE_BYTES = 50 * 1024 * 1024
 PUNTOS_MAXIMOS_CURVA = 300
 
 COLUMNAS_PROHIBIDAS = {"lat", "lon", "x_utm_m", "y_utm_m", "id_siniestro"}
-
-# Columnas por siniestro que se publican para la página de exploración.
-# No hay fecha exacta, coordenadas ni identificadores.
-COLUMNAS_SINIESTROS = [
-    "anio",
-    "mes",
-    "dia_semana",
-    "hora",
-    "comuna",
-    "zona",
-    "en_ruta",
-    "tipo",
-    "tipo_siniestro",
-    "causa",
-    "ubicacion",
-    "bicicleta",
-    "motocicleta",
-    "grave",
-    "sexo_conductor",
-    "edad_conductor",
-    "vehiculo_conductor",
-    "simetria_vehicular",
-    "clase_via",
-    "surface",
-    "maxspeed",
-    "lanes",
-    "lit",
-    "oneway",
-]
 
 # Resultados que se copian tal cual: (carpeta de resultados, archivo).
 COPIAS = [
@@ -142,22 +114,6 @@ def limpiar_destino() -> None:
     if DATOS_APP.exists():
         shutil.rmtree(DATOS_APP)
     DATOS_APP.mkdir(parents=True)
-
-
-def exportar_siniestros() -> pd.DataFrame:
-    """Tabla por siniestro sin coordenadas, fecha exacta ni identificador."""
-    base = leer_csv(config.PROCESADOS / "base_integrada.csv")
-    vista = leer_csv(config.PROCESADOS / "vista_clasificacion.csv")
-    tipos = vista[["id_siniestro", "tipo_grupo"]].rename(
-        columns={"tipo_grupo": "tipo"}
-    )
-    tabla = base.merge(tipos, on="id_siniestro", validate="one_to_one")
-    tabla = tabla[COLUMNAS_SINIESTROS]
-    # Se baraja con semilla fija para que el orden no delate el original.
-    tabla = tabla.sample(frac=1.0, random_state=config.SEMILLA)
-    tabla = tabla.reset_index(drop=True)
-    escribir_csv(tabla, DATOS_APP / "exploracion" / "siniestros.csv")
-    return tabla
 
 
 def centros_a_grados(tabla_hex: pd.DataFrame) -> pd.DataFrame:
@@ -275,6 +231,15 @@ def exportar_nacional() -> None:
     escribir_csv(hexagonos, carpeta / HEXAGONOS_GI)
 
 
+def exportar_captura() -> None:
+    """Captura de graves de la elección R2_C24, la que muestra la página 5."""
+    tabla = leer_csv(ORIGEN_NACIONAL / "e02_captura_prueba.csv")
+    escribir_csv(
+        tabla[tabla["id"] == "R2_C24"],
+        DATOS_APP / "clasificacion" / "captura_prueba.csv",
+    )
+
+
 def copiar_resultados() -> None:
     for carpeta, archivo in COPIAS:
         origen = config.RESULTADOS / carpeta / archivo
@@ -324,15 +289,14 @@ def verificar() -> int:
 
 def main() -> None:
     limpiar_destino()
-    siniestros = exportar_siniestros()
     hexagonos = exportar_hexagonos_exploracion()
     zonas = exportar_zonas_densas()
     curvas = exportar_curvas_pr()
     copiar_resultados()
     exportar_nacional()
+    exportar_captura()
     total = verificar()
 
-    print(f"Siniestros publicados: {len(siniestros)} filas")
     print(
         "Hexágonos de exploración 2020-2024 (único período): "
         f"{len(hexagonos)} celdas, {int(hexagonos['n'].sum())} siniestros"

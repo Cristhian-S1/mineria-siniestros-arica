@@ -97,7 +97,7 @@ Desde esta carpeta:
 uv run --no-project --python 3.12 --with-requirements app/requirements.txt python -m streamlit run app/Inicio.py
 ```
 
-o, con un entorno que tenga las dependencias instaladas, `streamlit run app/Inicio.py`. La app tiene ocho páginas (Inicio, Exploración, Clasificación, Clustering, Reglas, Conclusiones, Peligro por tipo, zona y horario, y Arica y el país) y solo lee `app/datos_app/`. Se presenta en local; publicarla es opcional. Detalle y pasos: [`app/README.md`](app/README.md).
+o, con un entorno que tenga las dependencias instaladas, `streamlit run app/Inicio.py`. La app está pensada para vecinos, conductores y peatones y tiene siete páginas: Inicio y seis preguntas (tipos de siniestro, cuándo, dónde, combinaciones, si se pueden anticipar, y Arica frente al resto de Chile). Solo lee `app/datos_app/`. Se presenta en local; publicarla es opcional. Detalle y pasos: [`app/README.md`](app/README.md).
 
 - **App:** se ejecuta en local (`streamlit run app/Inicio.py`); publicarla es opcional.
 - **Repositorio:** github.com/Cristhian-S1/mineria-siniestros-arica.

@@ -106,7 +106,7 @@ El detalle está en [`04_clasificacion.md`](04_clasificacion.md), [`05_clusterin
 - **RQ3.** Quedaron 186 reglas que terminan en grave y se repiten casi todos los años. De las 15 finales, 12 hablan de atropellos o de la imprudencia del peatón (de noche, de madrugada, en fin de semana) y 3 de motocicletas.
 - **Contexto nacional.** Arica tiene más graves que el resto del país (11,76 % frente a 9,99 %), pero la diferencia está solo en la zona urbana, y cerca de la mitad se explica porque Arica tiene más atropellos. En todos los ámbitos los atropellos y las volcaduras son los tipos más graves, el choque el menos grave, y la zona rural tiene más graves que la urbana.
 
-Falta publicar la aplicación Streamlit en Streamlit Community Cloud y poner el enlace en el informe.
+La aplicación se presenta en local (`streamlit run app/Inicio.py`); publicarla en Streamlit Community Cloud es opcional.
 
 ## 6. ¿Dónde está cada cosa?
 

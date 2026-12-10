@@ -146,31 +146,15 @@ def test_mapa_gi_no_publica_el_porcentaje_ni_la_columna_con_nombre_enganoso():
     assert (tabla["n"] >= 10).all()
 
 
-# Archivos que se excluyen de la regla «sin graves con n < 10», por decisión
-# del controlador: ``exploracion/siniestros.csv`` es una fila por siniestro
-# (sin coordenadas, sin fecha exacta, con las filas barajadas) y deriva de los
-# datos abiertos de CONASET, que ya se publican fila a fila. Agregarlo con n
-# mínimo 10 destruiría la página de exploración y no protege nada nuevo.
-EXCEPCIONES = {
-    "siniestros.csv": "microdato sin coordenadas derivado de datos abiertos de CONASET",
-}
-
-
 def test_ningun_csv_de_la_app_publica_graves_con_n_menor_a_10():
     archivos = sorted(DATOS_APP.rglob("*.csv"))
     assert len(archivos) >= 20
     for archivo in archivos:
-        if archivo.name in EXCEPCIONES:
-            continue
         assert privacidad.violaciones(_leer(archivo)) == [], archivo.name
 
 
-def test_la_unica_excepcion_es_el_microdato_sin_coordenadas():
-    tabla = _leer(DATOS_APP / "exploracion" / "siniestros.csv")
-    assert list(EXCEPCIONES) == ["siniestros.csv"]
-    assert not {"lat", "lon", "x_utm_m", "y_utm_m", "id_siniestro"} & set(
-        tabla.columns
-    )
+def test_la_app_no_publica_una_fila_por_siniestro():
+    assert not (DATOS_APP / "exploracion" / "siniestros.csv").exists()
 
 
 def test_anular_con_por_oculta_un_segundo_grupo_si_solo_hay_uno_oculto():
